@@ -127,7 +127,13 @@ const TOOLS = [
             properties: {
                 address: { type: 'string', description: 'machine IP, if Luban is not connected yet' },
                 from: { type: 'string', enum: ['printing', 'laser', 'cnc'], description: 'which G-code: the last print slice, laser or CNC job (default: the mode shown)' },
-                use_loaded: { type: 'boolean', description: 'start the G-code already loaded in the workspace instead of the last slice' }
+                use_loaded: { type: 'boolean', description: 'start the G-code already loaded in the workspace instead of the last slice' },
+                laser_focus: {
+                    type: 'string',
+                    enum: ['current_height', 'material_thickness'],
+                    description: 'Snapmaker 2.0 lasers only: focus at the height the user set by hand, or from the material thickness'
+                },
+                material_thickness_mm: { type: 'number', description: 'with laser_focus "material_thickness"' }
             }
         }
     },
@@ -413,7 +419,7 @@ function createServer({ luban, cwd = process.cwd(), guideText, request = null })
         find_machines: async ({ seconds }) => toContent(await callCommand('machine.discover', seconds ? { seconds } : {})),
         machine_status: async () => toContent(await callCommand('machine.status', {})),
         connect_machine: async ({ address, name }) => toContent(await callCommand('machine.connect', { ...(address ? { address } : {}), ...(name ? { name } : {}) })),
-        start_job: async ({ address, from, use_loaded: useLoaded = false }) => {
+        start_job: async ({ address, from, use_loaded: useLoaded = false, laser_focus: laserFocus, material_thickness_mm: materialThicknessMm }) => {
             const status = await callCommand('machine.status', {});
             const steps = [];
             if (!status.result.connected) {
@@ -425,7 +431,14 @@ function createServer({ luban, cwd = process.cwd(), guideText, request = null })
             if (!useLoaded) {
                 steps.push({ id: 'machine.job.load', params: from ? { from } : {} });
             }
-            steps.push({ id: 'machine.job.start', params: {} });
+            const start = {};
+            if (laserFocus) {
+                start.laserFocus = laserFocus;
+            }
+            if (materialThicknessMm !== undefined) {
+                start.materialThicknessMm = materialThicknessMm;
+            }
+            steps.push({ id: 'machine.job.start', params: start });
             const reply = await batchOf(steps);
             const last = reply.result.completed[reply.result.completed.length - 1];
             return toContent({ result: last.result, context: reply.context });

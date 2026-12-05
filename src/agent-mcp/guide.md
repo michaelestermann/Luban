@@ -21,6 +21,8 @@ models. "This model" means the selection.
 2. `list_materials` — then **ask the user which filament is loaded** (name the choices from the list). Never guess the material.
 3. `print_model {files, material, quality?}` — imports (adds to the plate), arranges, sets the material, slices. Check the
    reply: `printTimeSeconds` > 0 and the models' sizes are plausible (a model in metres instead of mm is 1000× too large).
+   A model with `warnings` is damaged (`call_command printing.models.repair`, then slice again) or outside the build
+   volume: tell the user before printing.
 4. `preview` to show the user the plate or the sliced preview.
 5. To print: `start_job` (see below).
 
@@ -33,6 +35,12 @@ models. "This model" means the selection.
    generates the G-code. Check the object sizes in mm (an SVG without units may come out far too small or large) and
    `estimatedTimeSeconds` > 0.
 3. `preview` to show the canvas; the objects are placed at the canvas centre. Moving or scaling them: `find_commands`.
+4. Before starting: the material must lie on the machine, and the laser needs its focus.
+   - Artisan, Ray, J1 and other newer machines: the job uses the **work origin and focus set on the machine**. Ask the
+     user to place the material and set the origin (with focus or thickness measurement) on the touchscreen first.
+   - Snapmaker 2.0: ask whether they focused the laser by hand (`laser_focus: "current_height"`) or Luban should focus
+     from the material thickness (`laser_focus: "material_thickness"`, `material_thickness_mm`).
+   - Remind them: laser safety glasses, enclosure closed, never leave a laser job alone.
 
 ## The machine
 
@@ -45,6 +53,8 @@ models. "This model" means the selection.
   Under "Ask first" the user approves the job once (in your client, or in a Luban dialog); if they decline, stop.
 - `pause_job` and `stop_job` always work, without approval. If the user says stop, call `stop_job` at once.
 - After starting, check `machine_status` (workflowStatus `running`, progress) and report it.
+- After a stop, some machines report `stopped` or `completed` until the user confirms it on the touchscreen; a new
+  job starts only from `idle`.
 
 ## Commands
 

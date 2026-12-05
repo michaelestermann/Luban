@@ -154,3 +154,20 @@ test('luban-mcp: without elicitation Luban asks in its own dialog', async (t) =>
     t.deepEqual(luban.calls.map(c => c.method), ['call', 'approval.dialog', 'call']);
     t.end();
 });
+
+test('luban-mcp: start_job connects, loads and starts with the laser focus in one batch', async (t) => {
+    const luban = fakeLuban({
+        call: async () => ({ result: { connected: false }, context: {} }),
+        batch: async ({ steps }) => ({ result: { completed: steps.map(step => ({ id: step.id, result: { started: step.id } })) }, context: {} })
+    });
+    const server = createServer({ luban, guideText: () => '' });
+    const r = await callTool(server, 'start_job', { address: '10.0.0.5', from: 'laser', laser_focus: 'material_thickness', material_thickness_mm: 3 });
+    t.notOk(r.result.isError);
+    const { steps } = luban.calls.find(c => c.method === 'batch').params;
+    t.deepEqual(steps, [
+        { id: 'machine.connect', params: { address: '10.0.0.5' } },
+        { id: 'machine.job.load', params: { from: 'laser' } },
+        { id: 'machine.job.start', params: { laserFocus: 'material_thickness', materialThicknessMm: 3 } }
+    ]);
+    t.end();
+});

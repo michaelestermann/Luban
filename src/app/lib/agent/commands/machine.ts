@@ -2,10 +2,14 @@ import { WorkflowStatus } from '@snapmaker/luban-platform';
 
 import { controller } from '../../../communication/socket-communication';
 import { CONNECTION_STATUS_CONNECTED, CONNECTION_STATUS_IDLE, CONNECTION_STATUS_REQUIRE_AUTH } from '../../../constants';
+import { LEVEL_TWO_POWER_LASER_FOR_SM2 } from '../../../constants/machines';
+import { actions as workspaceActions } from '../../../flux/workspace';
 import connectActions from '../../../flux/workspace/actions-connect';
 import discoverActions from '../../../flux/workspace/actions-discover';
 import { MachineAgent } from '../../../flux/workspace/MachineAgent';
 import { ConnectionType } from '../../../flux/workspace/state';
+import { SnapmakerA150Machine, SnapmakerA250Machine, SnapmakerA350Machine } from '../../../machines';
+import { L2WLaserToolModule } from '../../../machines/snapmaker-2-toolheads';
 import { sendJobToWorkspace } from '../../../ui/widgets/CncLaserOutput/load-gcode-to-workspace';
 import { agentProviders } from '../providers';
 import type { CommandRegistry } from '../registry';
@@ -54,6 +58,13 @@ const agentsOf = (state: AnyState) => (state.workspace.machineAgents || []).map(
     address: agent.address || null,
     port: agent.port || null
 }));
+
+const LASER_FOCUS = ['current_height', 'material_thickness'];
+
+// Snapmaker 2.0 lasers take their height at the start (Luban's laser start dialog); the newer machines use the work
+// origin and focus set on the machine
+const takesLaserHeightAtStart = (w: AnyState) => w.headType === 'laser'
+    && [SnapmakerA150Machine.identifier, SnapmakerA250Machine.identifier, SnapmakerA350Machine.identifier].includes(w.activeMachine?.identifier);
 
 // SACP machines report stopped or completed, the others go back to idle
 const STOPPED = [WorkflowStatus.Idle, WorkflowStatus.Stopped, WorkflowStatus.Completed];
@@ -147,6 +158,9 @@ export function registerMachineCommands(registry: CommandRegistry, store: Store)
             if ('failed' in settled) {
                 throw new Error(`Could not connect: ${settled.failed}`);
             }
+            // the job state arrives with the machine's first status report
+            await waitFor(store, (s) => (s.workspace.workflowStatus && s.workspace.workflowStatus !== WorkflowStatus.Unknown ? true : undefined),
+                5000, 'the machine status').catch(() => undefined);
             return { ...machineStatusOf(store.getState()), confirmedOnTouchscreen: neededAuth };
         }
     });
@@ -205,21 +219,55 @@ export function registerMachineCommands(registry: CommandRegistry, store: Store)
         doc: 'Start the G-code loaded in the workspace on the connected machine (the same as Start in the workspace). '
             + 'Under "Ask first" the user approves it with a summary of machine, file and time.',
         cls: 'execute',
-        params: { type: 'object', properties: {} },
-        approvalSummary: (params, state) => {
+        params: {
+            type: 'object',
+            properties: {
+                laserFocus: { type: 'string', enum: LASER_FOCUS },
+                materialThicknessMm: { type: 'number', minimum: 0 }
+            }
+        },
+        approvalSummary: ({ laserFocus, materialThicknessMm }, state) => {
             const w = state.workspace;
             const file = w.gcodeFile;
             const time = file?.estimated_time ? ` Estimated time: ${Math.round(Number(file.estimated_time) / 60)} min.` : '';
-            return `Start "${file?.name || file?.uploadName || 'no file'}" on ${w.server?.name || 'the machine'} (${w.toolHead || w.headType || 'unknown toolhead'}).${time}`;
+            let laser = '';
+            if (takesLaserHeightAtStart(w)) {
+                laser = laserFocus === 'material_thickness' ? ` Laser focus: material ${materialThicknessMm} mm thick.` : ' Laser focus: the current height.';
+            } else if (w.headType === 'laser') {
+                laser = ' The laser uses the work origin and focus set on the machine.';
+            }
+            return `Start "${file?.name || file?.uploadName || 'no file'}" on ${w.server?.name || 'the machine'} `
+                + `(${w.toolHead || w.headType || 'unknown toolhead'}).${time}${laser}`;
         },
-        handler: async () => {
+        handler: async ({ laserFocus, materialThicknessMm }) => {
             requireConnected();
             const { gcodeFile, workflowStatus } = workspace();
             if (!gcodeFile) {
                 throw new Error('No G-code is loaded in the workspace. Use machine.job.load first.');
             }
+            if (STOPPED.includes(workflowStatus) && workflowStatus !== WorkflowStatus.Idle) {
+                throw new Error(`The machine still reports the last job as ${workflowStatus}. Confirm it on the machine's screen, then try again.`);
+            }
             if (workflowStatus !== WorkflowStatus.Idle) {
                 throw new Error(`The machine is ${workflowStatus}, not idle. Check machine.status.`);
+            }
+            if (takesLaserHeightAtStart(workspace())) {
+                if (!laserFocus) {
+                    throw new Error('needs_decision: this laser takes its height at the start. Ask the user: focus at the current height '
+                        + '(laserFocus "current_height", they focused it by hand), or from the material thickness (laserFocus "material_thickness" '
+                        + 'with materialThicknessMm).');
+                }
+                if (laserFocus === 'material_thickness' && !(materialThicknessMm >= 0)) {
+                    throw new Error('Give materialThicknessMm with laserFocus "material_thickness".');
+                }
+                // as Luban's laser start dialog (semi-automatic / manual mode) sets them
+                const byThickness = laserFocus === 'material_thickness';
+                const toolHead = workspace().toolHead;
+                store.dispatch(workspaceActions.updateIsLaserPrintAutoMode(
+                    byThickness && ![LEVEL_TWO_POWER_LASER_FOR_SM2, L2WLaserToolModule.identifier].includes(toolHead)
+                ));
+                store.dispatch(workspaceActions.updateMaterialThickness(byThickness ? materialThicknessMm : -1));
+                store.dispatch(workspaceActions.updateMaterialThicknessSource('user'));
             }
             await switchMode(store, 'workspace');
             const run = await waitFor(store, () => agentProviders.get('workspace.run'), 15000, 'the workspace page');
