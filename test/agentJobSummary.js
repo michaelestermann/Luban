@@ -1,6 +1,6 @@
 import test from 'tape';
 import { SnapmakerA350Machine, SnapmakerArtisanMachine } from '../src/app/machines';
-import { plannedJob, startSummary } from '../src/app/lib/agent/job-summary';
+import { machineMismatch, plannedJob, startSummary } from '../src/app/lib/agent/job-summary';
 
 const notConnected = (machine) => ({
     workspace: { isConnected: false },
@@ -44,5 +44,32 @@ test('agent job summary: a load of a mode without G-code plans no file (the star
     const job = plannedJob(state, [{ id: 'machine.job.load', params: { from: 'laser' } }]);
     t.equal(job.head, 'laser');
     t.equal(job.fileName, null);
+    t.end();
+});
+
+test('agent job summary: the approval says when the machine homes first', (t) => {
+    const unhomed = {
+        workspace: { isConnected: true, isHomed: false, server: { name: 'Snapy' }, headType: 'laser', toolHead: '40W', gcodeFile: { name: 's.nc' } },
+        machine: {}
+    };
+    t.ok(startSummary(unhomed, {}).includes('It homes first'), 'connected and not homed');
+    const before = [{ id: 'machine.connect', params: { address: '1.2.3.4' } }, { id: 'machine.job.load', params: { from: 'laser' } }];
+    t.ok(startSummary(notConnected(SnapmakerArtisanMachine), {}, before).includes('homes first if it was just switched on'), 'connects in the batch');
+    t.end();
+});
+
+test('agent job summary: a connected machine or head other than the configured one is a mismatch', (t) => {
+    const state = (machineIdentifier, toolHead, connectionType = 'wifi') => ({
+        workspace: { isConnected: true, connectionType, headType: 'laser', machineIdentifier, toolHead },
+        machine: { series: 'A400', toolHead: { laserToolhead: '40W Laser Module' } }
+    });
+    t.equal(machineMismatch(state('A400', '40W Laser Module')), null);
+    t.deepEqual(machineMismatch(state('A400', '20W Laser Module')), {
+        configured: { machine: 'A400', toolHead: '40W Laser Module' },
+        connected: { machine: 'A400', toolHead: '20W Laser Module' }
+    });
+    t.ok(machineMismatch(state('A350', '40W Laser Module')));
+    t.equal(machineMismatch(state('A400', '20W Laser Module', 'serial')), null, 'Luban does not check serial connections');
+    t.equal(machineMismatch({ workspace: { isConnected: false }, machine: {} }), null);
     t.end();
 });

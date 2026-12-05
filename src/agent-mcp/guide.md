@@ -62,6 +62,10 @@ models. "This model" means the selection.
 - `start_job {address?}` connects if needed, loads the last slice into the workspace and starts it. Before you call it,
   make sure the user knows: which machine, which material is loaded, the print time, and that the plate is clear.
   Under "Ask first" the user approves the job once (in your client, or in a Luban dialog); if they decline, stop.
+- After it was switched on, a machine must home once (`machine_status`: `homed: false`; Luban shows a "Go Home"
+  dialog). `start_job` homes it first by itself; to home without a job: `call_command machine.home`.
+- `start_job` refuses when the connected machine or toolhead is not the one Luban is set up for (Luban shows
+  "Inconsistent Machine Model"): the G-code is for the other one. Tell the user; never work around it.
 - `pause_job` and `stop_job` always work, without approval. If the user says stop, call `stop_job` at once.
 - After starting, check `machine_status` (workflowStatus `running`, progress) and report it.
 - After a stop, some machines report `stopped` or `completed` until the user confirms it on the touchscreen; a new

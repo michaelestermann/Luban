@@ -42,6 +42,29 @@ export function startSummary(state: AnyState, params: { laserFocus?: string; mat
     } else if (job.head === 'cnc') {
         laser = ' The CNC starts at the work origin set on the machine (check the bit and that the material is clamped).';
     }
+    const w = state.workspace || {};
+    let homing = '';
+    if (!w.isConnected) {
+        homing = ' It homes first if it was just switched on.';
+    } else if (w.isHomed === false) {
+        homing = ' It homes first (the axes move to their start position).';
+    }
     return `Start "${job.fileName || 'no file'}" on ${job.machineName || 'the machine'}${job.toolHead ? ` (${job.toolHead})` : ''}.`
-        + `${job.minutes ? ` About ${job.minutes} min.` : ''}${laser}`;
+        + `${job.minutes ? ` About ${job.minutes} min.` : ''}${homing}${laser}`;
+}
+
+/**
+ * Luban's "Inconsistent Machine Model" check: the connected machine or head differs from the one Luban is set up
+ * for (the G-code was made for that one). Identifiers, or null when they match or nothing is known.
+ */
+export function machineMismatch(state: AnyState) {
+    const w = state.workspace || {};
+    if (!w.isConnected || w.connectionType === 'serial') {
+        return null;
+    }
+    const configured = { machine: state.machine?.series, toolHead: state.machine?.toolHead?.[`${w.headType}Toolhead`] };
+    const connected = { machine: w.machineIdentifier, toolHead: w.toolHead };
+    const machineDiffers = !!connected.machine && configured.machine !== connected.machine;
+    const toolHeadDiffers = !!connected.toolHead && configured.toolHead !== connected.toolHead;
+    return machineDiffers || toolHeadDiffers ? { configured, connected } : null;
 }

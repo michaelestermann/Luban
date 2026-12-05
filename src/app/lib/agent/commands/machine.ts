@@ -2,7 +2,7 @@ import { WorkflowStatus } from '@snapmaker/luban-platform';
 
 import { controller } from '../../../communication/socket-communication';
 import { CONNECTION_STATUS_CONNECTED, CONNECTION_STATUS_IDLE, CONNECTION_STATUS_REQUIRE_AUTH } from '../../../constants';
-import { LEVEL_TWO_POWER_LASER_FOR_SM2 } from '../../../constants/machines';
+import { findMachineByName, LEVEL_TWO_POWER_LASER_FOR_SM2, MACHINE_TOOL_HEADS } from '../../../constants/machines';
 import { actions as workspaceActions } from '../../../flux/workspace';
 import connectActions from '../../../flux/workspace/actions-connect';
 import discoverActions from '../../../flux/workspace/actions-discover';
@@ -10,7 +10,8 @@ import { MachineAgent } from '../../../flux/workspace/MachineAgent';
 import { ConnectionType } from '../../../flux/workspace/state';
 import { L2WLaserToolModule } from '../../../machines/snapmaker-2-toolheads';
 import { sendJobToWorkspace } from '../../../ui/widgets/CncLaserOutput/load-gcode-to-workspace';
-import { plannedJob, SM2_MACHINES, startSummary } from '../job-summary';
+import i18n from '../../i18n';
+import { machineMismatch, plannedJob, SM2_MACHINES, startSummary } from '../job-summary';
 import { agentProviders } from '../providers';
 import type { CommandRegistry } from '../registry';
 import type { StoreLike } from '../wait';
@@ -37,6 +38,7 @@ export function machineStatusOf(state: AnyState) {
         headType: w.headType || null,
         toolHead: w.toolHead || null,
         workflowStatus: w.workflowStatus,
+        homed: w.isConnected ? (w.isHomed ?? null) : null,
         job: w.gcodeFile ? { file: w.gcodeFile.name || w.gcodeFile.uploadName, type: w.gcodeFile.type || null } : null,
         progress: info.total ? {
             percent: round((info.sent / info.total) * 100),
@@ -65,11 +67,36 @@ const LASER_FOCUS = ['current_height', 'material_thickness'];
 // origin and focus set on the machine
 const takesLaserHeightAtStart = (w: AnyState) => w.headType === 'laser' && SM2_MACHINES.includes(w.activeMachine?.identifier);
 
+const HOME_TIMEOUT_MS = 3 * 60 * 1000;
+
+// a machine must be homed after it was switched on (Luban shows its "Go Home" dialog until then); some never need it
+const describe = ({ machine, toolHead }: { machine?: string; toolHead?: string }) => [
+    findMachineByName(machine)?.fullName || machine || 'unknown machine',
+    MACHINE_TOOL_HEADS[toolHead]?.label ? i18n._(MACHINE_TOOL_HEADS[toolHead].label) : toolHead
+].filter(Boolean).join(' with ');
+
+const refuseMismatch = (state: AnyState) => {
+    const mismatch = machineMismatch(state);
+    if (mismatch) {
+        throw new Error(`Luban is set up for ${describe(mismatch.configured)}, but the connected machine is ${describe(mismatch.connected)}; `
+            + 'the G-code was made for the other one. Ask the user to change the machine or toolhead in Luban\'s machine settings '
+            + '(or put on the right head), then generate the G-code again.');
+    }
+};
+
+const needsHoming = (w: AnyState) => w.isConnected && w.isHomed === false && w.activeMachineToolOptions?.goHomeOnConnection !== false;
+
 // SACP machines report stopped or completed, the others go back to idle
 const STOPPED = [WorkflowStatus.Idle, WorkflowStatus.Stopped, WorkflowStatus.Completed];
 
 export function registerMachineCommands(registry: CommandRegistry, store: Store): void {
     const workspace = () => store.getState().workspace;
+
+    // as the OK of Luban's "Go Home" dialog, which closes once the machine reports it is homed
+    const home = async () => {
+        store.dispatch(workspaceActions.executeGcodeAutoHome());
+        await waitFor(store, (s) => (s.workspace.isHomed ? true : undefined), HOME_TIMEOUT_MS, 'the machine to home');
+    };
 
     const requireConnected = () => {
         if (!workspace().isConnected) {
@@ -180,6 +207,23 @@ export function registerMachineCommands(registry: CommandRegistry, store: Store)
         }
     });
 
+    registry.register({
+        id: 'machine.home',
+        label: 'Home the machine',
+        doc: 'Move the axes to their start position. Needed once after the machine was switched on (machine.status: homed false); '
+            + 'machine.job.start does it by itself when needed.',
+        cls: 'execute',
+        params: { type: 'object', properties: {} },
+        approvalSummary: (params, state) => `Home ${state.workspace.server?.name || 'the machine'} (the axes move to their start position).`,
+        handler: async () => {
+            requireConnected();
+            if (!workspace().isHomed) {
+                await home();
+            }
+            return machineStatusOf(store.getState());
+        }
+    });
+
     registry.register<{ from?: string }>({
         id: 'machine.job.load',
         label: 'Load a job into the workspace',
@@ -232,6 +276,7 @@ export function registerMachineCommands(registry: CommandRegistry, store: Store)
                     ? `The machine still reports the last job as ${workflowStatus}. Confirm it on the machine's screen, then try again.`
                     : `The machine is ${workflowStatus}, not idle. Check machine.status.`);
             }
+            refuseMismatch(state);
             const job = plannedJob(state, before, currentMode());
             if (!job.fileName) {
                 throw new Error(job.head && job.head !== 'printing'
@@ -252,6 +297,7 @@ export function registerMachineCommands(registry: CommandRegistry, store: Store)
             if (workflowStatus !== WorkflowStatus.Idle) {
                 throw new Error(`The machine is ${workflowStatus}, not idle. Check machine.status.`);
             }
+            refuseMismatch(store.getState());
             if (takesLaserHeightAtStart(workspace())) {
                 if (!laserFocus) {
                     throw new Error('needs_decision: this laser takes its height at the start. Ask the user: focus at the current height '
@@ -269,6 +315,9 @@ export function registerMachineCommands(registry: CommandRegistry, store: Store)
                 ));
                 store.dispatch(workspaceActions.updateMaterialThickness(byThickness ? materialThicknessMm : -1));
                 store.dispatch(workspaceActions.updateMaterialThicknessSource('user'));
+            }
+            if (needsHoming(workspace())) {
+                await home();
             }
             await switchMode(store, 'workspace');
             const run = await waitFor(store, () => agentProviders.get('workspace.run'), 15000, 'the workspace page');
