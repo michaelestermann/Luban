@@ -226,6 +226,12 @@ export function registerMachineCommands(registry: CommandRegistry, store: Store)
             }
         },
         precheck: (params, state, before) => {
+            const { isConnected, workflowStatus } = state.workspace || {};
+            if (isConnected && workflowStatus && ![WorkflowStatus.Idle, WorkflowStatus.Unknown].includes(workflowStatus)) {
+                throw new Error(STOPPED.includes(workflowStatus)
+                    ? `The machine still reports the last job as ${workflowStatus}. Confirm it on the machine's screen, then try again.`
+                    : `The machine is ${workflowStatus}, not idle. Check machine.status.`);
+            }
             const job = plannedJob(state, before, currentMode());
             if (!job.fileName) {
                 throw new Error(job.head && job.head !== 'printing'
