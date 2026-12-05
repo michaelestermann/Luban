@@ -119,7 +119,11 @@ export function registerMachineCommands(registry: CommandRegistry, store: Store)
             const connecting = store.dispatch(connectActions.connect(agent));
             let neededAuth = false;
             const outcome = await Promise.race([
-                connecting.then(({ msg, code }) => (msg ? { failed: `${msg}${code ? ` (code ${code})` : ''}` } : undefined)).catch((e) => ({ failed: e.message })),
+                connecting
+                    .then(({ msg, code }) => (msg ? { failed: `${msg}${code ? ` (code ${code})` : ''}` } : undefined))
+                    // "Connection cancelled": the status left "connecting" before connect() returned, also when the machine
+                    // answered first. The Connect button ignores it too; the status below decides
+                    .catch(() => undefined),
                 waitFor(store, (s) => {
                     const status = s.workspace.connectionStatus;
                     if (status === CONNECTION_STATUS_REQUIRE_AUTH) {
@@ -131,8 +135,12 @@ export function registerMachineCommands(registry: CommandRegistry, store: Store)
                     return status === CONNECTION_STATUS_IDLE && neededAuth ? { failed: 'The connection was not confirmed on the machine.' } : undefined;
                 }, CONNECT_TIMEOUT_MS, 'the machine to accept the connection (confirm it on the touchscreen)')
             ]);
-            const settled = outcome || await waitFor(store, (s) => (s.workspace.isConnected ? { connected: true } : undefined),
-                CONNECT_TIMEOUT_MS, 'the machine to accept the connection (confirm it on the touchscreen)');
+            const settled = outcome || await waitFor(store, (s) => {
+                if (s.workspace.isConnected) {
+                    return { connected: true };
+                }
+                return s.workspace.connectionStatus === CONNECTION_STATUS_IDLE ? { failed: 'Luban dropped the connection.' } : undefined;
+            }, CONNECT_TIMEOUT_MS, 'the machine to accept the connection (confirm it on the touchscreen)');
             if ('failed' in settled) {
                 throw new Error(`Could not connect: ${settled.failed}`);
             }
