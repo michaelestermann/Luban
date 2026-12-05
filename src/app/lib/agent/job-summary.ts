@@ -39,6 +39,8 @@ export function startSummary(state: AnyState, params: { laserFocus?: string; mat
         laser = params.laserFocus === 'material_thickness' ? ` Laser focus: material ${params.materialThicknessMm} mm thick.` : ' Laser focus: the current height.';
     } else if (job.head === 'laser') {
         laser = ' The laser uses the work origin and focus set on the machine.';
+    } else if (job.head === 'cnc') {
+        laser = ' The CNC starts at the work origin set on the machine (check the bit and that the material is clamped).';
     }
     return `Start "${job.fileName || 'no file'}" on ${job.machineName || 'the machine'}${job.toolHead ? ` (${job.toolHead})` : ''}.`
         + `${job.minutes ? ` About ${job.minutes} min.` : ''}${laser}`;

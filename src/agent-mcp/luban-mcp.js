@@ -103,6 +103,33 @@ const TOOLS = [
         }
     },
     {
+        name: 'list_cnc_tools',
+        description: 'The CNC tool presets: material and bit (flat end mill, ball end mill, V-bit, diameter) with their speeds and step down. '
+            + 'Use it to ask the user which material and which bit they use.',
+        inputSchema: { type: 'object', properties: {} }
+    },
+    {
+        name: 'cnc_job',
+        description: 'Carve or cut an SVG (or carve an image as a relief) with the CNC: imports the files, creates one toolpath with the tool '
+            + '(from list_cnc_tools), method and depth, and generates the G-code. Returns the time and object sizes.',
+        inputSchema: {
+            type: 'object',
+            required: ['files', 'tool', 'depth_mm'],
+            properties: {
+                files: { type: 'array', items: { type: 'string' }, description: 'SVG, DXF, PNG or JPG paths, relative to your working directory' },
+                tool: { type: 'string', description: 'tool id from list_cnc_tools' },
+                path_type: {
+                    type: 'string',
+                    enum: ['path', 'outline', 'inside', 'pocket', 'drill'],
+                    description: 'path: on the line, outline: cut out around, inside: cut the inside out, pocket: clear the area, drill: holes'
+                },
+                depth_mm: { type: 'number', description: 'carving depth; to cut through, the material thickness' },
+                tabs: { type: 'boolean', description: 'keep cut-out parts attached with tabs' },
+                clear: { type: 'boolean', description: 'remove the objects and toolpaths already in the CNC project first (default false)' }
+            }
+        }
+    },
+    {
         name: 'find_machines',
         description: 'Search the local network for Snapmaker machines and list them (name, IP address).',
         inputSchema: { type: 'object', properties: { seconds: { type: 'integer', minimum: 1, maximum: 15 } } }
@@ -417,6 +444,30 @@ function createServer({ luban, cwd = process.cwd(), guideText, request = null })
             const gcode = await callCommand('laser.gcode.generate', {});
             return toContent({
                 result: { ...gcode.result, preset: toolPath.result.preset, models: models.result.models },
+                context: gcode.context
+            });
+        },
+        list_cnc_tools: async () => toContent(await callCommand('cnc.tools.list', {})),
+        cnc_job: async ({ files, tool, path_type: pathType, depth_mm: depthMm, tabs, clear = false }) => {
+            if (!Array.isArray(files) || !files.length) {
+                throw new Error('files: give at least one SVG or image file');
+            }
+            const payloads = files.map((file) => resolveFile(cwd, file));
+            await callCommand('app.switch_mode', { mode: 'cnc' });
+            if (clear) {
+                await callCommand('cnc.toolpaths.clear', {});
+                await callCommand('cnc.models.clear', {});
+            }
+            for (const payload of payloads) {
+                await callCommand('cnc.image.import', payload);
+            }
+            const toolPath = await callCommand('cnc.toolpath.create', {
+                tool, targetDepthMm: depthMm, ...(pathType ? { pathType } : {}), ...(tabs !== undefined ? { tabs } : {})
+            });
+            const models = await callCommand('cnc.models.list', {});
+            const gcode = await callCommand('cnc.gcode.generate', {});
+            return toContent({
+                result: { ...gcode.result, tool: toolPath.result.tool, models: models.result.models },
                 context: gcode.context
             });
         },

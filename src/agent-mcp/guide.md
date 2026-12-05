@@ -42,6 +42,17 @@ models. "This model" means the selection.
      from the material thickness (`laser_focus: "material_thickness"`, `material_thickness_mm`).
    - Remind them: laser safety glasses, enclosure closed, never leave a laser job alone.
 
+## CNC: "cut this shape out of plywood"
+
+1. `list_cnc_tools` — then **ask the user** which material, how thick it is, and which bit is in the spindle. Pick the tool
+   whose material and bit match.
+2. Ask what to do with the shape: carve on the line (`path`), cut it out (`outline`, with `tabs: true` so the part stays
+   in place), cut a hole (`inside`), clear the area (`pocket`) or drill. A cut-through depth is the material thickness.
+3. `cnc_job {files, tool, path_type, depth_mm, tabs?}` — imports, creates the toolpath, generates the G-code. Check the
+   sizes and `estimatedTimeSeconds`.
+4. Before starting: the material must be clamped, the bit tightened, and the **work origin set on the machine** (the
+   job starts there). Ask the user to confirm all three. Hearing and eye protection; never leave it alone.
+
 ## The machine
 
 - `find_machines` lists the Snapmaker machines on the network; `machine_status` shows the connected one (job state,

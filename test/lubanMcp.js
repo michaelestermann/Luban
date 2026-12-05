@@ -185,3 +185,24 @@ test('luban-mcp: an approval left unanswered in Luban is reported as such, and n
     t.deepEqual(luban.calls.map(c => c.method), ['call', 'approval.dialog']);
     t.end();
 });
+
+test('luban-mcp: cnc_job imports, creates the toolpath with method and depth, and generates in order', async (t) => {
+    const luban = fakeLuban({
+        call: async ({ id }) => {
+            if (id === 'cnc.toolpath.create') {
+                return { result: { tool: { id: 'tool.Basswood_FEM4' } }, context: {} };
+            }
+            if (id === 'cnc.models.list') {
+                return { result: { models: [{ name: 'lubanMcp.js' }] }, context: {} };
+            }
+            return { result: { gcodeFile: 'a.nc', estimatedTimeSeconds: 60 }, context: {} };
+        }
+    });
+    const server = createServer({ luban, cwd: path.resolve(__dirname), guideText: () => '' });
+    const r = await callTool(server, 'cnc_job', { files: ['lubanMcp.js'], tool: 'tool.Basswood_FEM4', path_type: 'outline', depth_mm: 3, tabs: true });
+    t.notOk(r.result.isError, JSON.stringify(r.result));
+    const ids = luban.calls.map(c => c.params.id);
+    t.deepEqual(ids, ['app.switch_mode', 'cnc.image.import', 'cnc.toolpath.create', 'cnc.models.list', 'cnc.gcode.generate']);
+    t.deepEqual(luban.calls[2].params.params, { tool: 'tool.Basswood_FEM4', targetDepthMm: 3, pathType: 'outline', tabs: true });
+    t.end();
+});

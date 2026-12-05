@@ -5,6 +5,7 @@ import socketController from '../socket-controller';
 import { machineStore } from '../../store/local-storage';
 import { APPROVAL_TTL_MS, createApprovals } from './approvals';
 import { registerAppCommands, statusOf } from './commands/app';
+import { registerCncCommands } from './commands/cnc';
 import { registerLaserCommands } from './commands/laser';
 import { registerMachineCommands } from './commands/machine';
 import { registerPrintingCommands } from './commands/printing';
@@ -41,6 +42,7 @@ export function startAgentHost(store: any): void {
     registerAppCommands(registry, store);
     registerPrintingCommands(registry, store);
     registerLaserCommands(registry, store);
+    registerCncCommands(registry, store);
     registerMachineCommands(registry, store);
 
     const accessFor = (id: string) => {
