@@ -1,7 +1,10 @@
+import path from 'path';
 import { test } from 'tape';
-// the app resolves i18next from src/node_modules, so the test must init that instance
-import i18next from '../src/node_modules/i18next';
 import i18n from '../src/app/lib/i18n';
+
+// init the i18next instance the app module resolves (src/node_modules once installed for packaging, else the root one)
+// eslint-disable-next-line import/no-dynamic-require
+const i18next = require(require.resolve('i18next', { paths: [path.join(__dirname, '../src/app/lib')] }));
 
 test('i18n._ with a count option uses the plain key when there is no plural entry', async (t) => {
     await i18next.init({
