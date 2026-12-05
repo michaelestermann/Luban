@@ -55,6 +55,9 @@ const agentsOf = (state: AnyState) => (state.workspace.machineAgents || []).map(
     port: agent.port || null
 }));
 
+// SACP machines report stopped or completed, the others go back to idle
+const STOPPED = [WorkflowStatus.Idle, WorkflowStatus.Stopped, WorkflowStatus.Completed];
+
 export function registerMachineCommands(registry: CommandRegistry, store: Store): void {
     const workspace = () => store.getState().workspace;
 
@@ -266,13 +269,13 @@ export function registerMachineCommands(registry: CommandRegistry, store: Store)
         params: { type: 'object', properties: {} },
         handler: async () => {
             requireConnected();
-            if (workspace().workflowStatus === WorkflowStatus.Idle) {
+            if (STOPPED.includes(workspace().workflowStatus)) {
                 return machineStatusOf(store.getState());
             }
             await switchMode(store, 'workspace');
             const stop = await waitFor(store, () => agentProviders.get('workspace.stop'), 15000, 'the workspace page');
             stop();
-            await waitFor(store, (s) => (s.workspace.workflowStatus === WorkflowStatus.Idle ? true : undefined), 120000, 'the job to stop');
+            await waitFor(store, (s) => (STOPPED.includes(s.workspace.workflowStatus) ? true : undefined), 120000, 'the job to stop');
             return machineStatusOf(store.getState());
         }
     });
