@@ -3,6 +3,7 @@ import socketController from '../socket-controller';
 import { machineStore } from '../../store/local-storage';
 import { createApprovals } from './approvals';
 import { registerAppCommands, statusOf } from './commands/app';
+import { registerLaserCommands } from './commands/laser';
 import { registerMachineCommands } from './commands/machine';
 import { registerPrintingCommands } from './commands/printing';
 import { AgentPolicy, checkAccess, DEFAULT_POLICY, OFF_MESSAGE } from './policy';
@@ -36,6 +37,7 @@ const approvals = createApprovals();
 export function startAgentHost(store: any): void {
     registerAppCommands(registry, store);
     registerPrintingCommands(registry, store);
+    registerLaserCommands(registry, store);
     registerMachineCommands(registry, store);
 
     const accessFor = (id: string) => {

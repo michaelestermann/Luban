@@ -6,6 +6,7 @@ import connectActions from '../../../flux/workspace/actions-connect';
 import discoverActions from '../../../flux/workspace/actions-discover';
 import { MachineAgent } from '../../../flux/workspace/MachineAgent';
 import { ConnectionType } from '../../../flux/workspace/state';
+import { sendJobToWorkspace } from '../../../ui/widgets/CncLaserOutput/load-gcode-to-workspace';
 import { agentProviders } from '../providers';
 import type { CommandRegistry } from '../registry';
 import type { StoreLike } from '../wait';
@@ -155,23 +156,35 @@ export function registerMachineCommands(registry: CommandRegistry, store: Store)
         }
     });
 
-    registry.register({
-        id: 'machine.job.load_sliced',
-        label: 'Load the sliced print into the workspace',
-        doc: 'Send the G-code of the last 3D printing slice to the workspace, where it can be started on the machine.',
+    registry.register<{ from?: string }>({
+        id: 'machine.job.load',
+        label: 'Load a job into the workspace',
+        doc: 'Send the G-code made in 3D printing (the last slice), laser or CNC to the workspace, where it can be started on the machine. '
+            + '`from` defaults to the mode Luban shows now.',
         cls: 'edit',
-        params: { type: 'object', properties: {} },
-        handler: async () => {
-            const gcodeFile = store.getState().printing.gcodeFile;
+        params: { type: 'object', properties: { from: { type: 'string', enum: ['printing', 'laser', 'cnc'] } } },
+        handler: async ({ from }) => {
+            const mode = currentMode();
+            const head = from || (['printing', 'laser', 'cnc'].includes(mode) ? mode : 'printing');
+            const source = store.getState()[head];
+            const gcodeFile = source.gcodeFile;
             if (!gcodeFile) {
-                throw new Error('Nothing is sliced. Slice first (printing.slice or print_model).');
+                throw new Error(head === 'printing' ? 'Nothing is sliced. Slice first (print_model).' : `There is no ${head} G-code. Generate it first.`);
             }
-            await switchMode(store, 'printing');
-            const load = await waitFor(store, () => agentProviders.get('printing.loadToWorkspace'), 10000, 'the printing page');
-            await load();
+            if (head === 'printing') {
+                // the output panel adds the thumbnail and opens the workspace tab, as its button does
+                await switchMode(store, 'printing');
+                const load = await waitFor(store, () => agentProviders.get('printing.loadToWorkspace'), 10000, 'the printing page');
+                await load();
+            } else {
+                const files = source.gcodeFiles?.length ? source.gcodeFiles : [gcodeFile];
+                // drawn in the workspace at once (no preview dialog left open over the page)
+                await store.dispatch(sendJobToWorkspace(head, files, true));
+                await switchMode(store, 'workspace');
+            }
             const loaded = await waitFor(store, (s) => (s.workspace.gcodeFile?.uploadName === gcodeFile.uploadName ? s.workspace.gcodeFile : undefined),
                 30000, 'the G-code to load in the workspace');
-            return { file: loaded.name || loaded.uploadName, mode: currentMode() };
+            return { from: head, file: loaded.name || loaded.uploadName, mode: currentMode() };
         }
     });
 
@@ -192,7 +205,7 @@ export function registerMachineCommands(registry: CommandRegistry, store: Store)
             requireConnected();
             const { gcodeFile, workflowStatus } = workspace();
             if (!gcodeFile) {
-                throw new Error('No G-code is loaded in the workspace. Use machine.job.load_sliced first.');
+                throw new Error('No G-code is loaded in the workspace. Use machine.job.load first.');
             }
             if (workflowStatus !== WorkflowStatus.Idle) {
                 throw new Error(`The machine is ${workflowStatus}, not idle. Check machine.status.`);

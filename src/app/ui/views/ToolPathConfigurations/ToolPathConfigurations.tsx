@@ -18,7 +18,7 @@ import { actions as editorActions } from '../../../flux/editor';
 import Modal from '../../components/Modal';
 import { Button } from '../../components/Buttons';
 import CncParameters from './cnc/CncParameters';
-import { toHump } from '../../../../shared/lib/utils';
+import { applyToolDefinition } from '../../../toolpaths/apply-tool-definition';
 import LaserParameters from './laser/LaserParameters';
 import { editorStore } from '../../../store/local-storage';
 
@@ -203,43 +203,7 @@ const ToolPathConfigurations: React.FC<ToolPathConfigurationsProps> = ({ toolpat
             onClose && onClose();
         },
         async saveToolPath() {
-            const toolParams = {};
-            const gcodeConfig = {
-                ...toolPath.gcodeConfig
-            };
-            if (currentToolDefinition) {
-                toolParams.definitionId = currentToolDefinition.definitionId;
-                toolParams.definitionName = currentToolDefinition.name;
-                if (headType === HEAD_CNC) {
-                    toolParams.toolDiameter = currentToolDefinition.settings.diameter.default_value;
-                    toolParams.toolAngle = currentToolDefinition.settings.angle.default_value;
-                    toolParams.toolShaftDiameter = currentToolDefinition.settings.shaft_diameter.default_value;
-
-                    for (const key of Object.keys(currentToolDefinition.settings)) {
-                        if (['diameter', 'angle', 'shaft_diameter'].includes(key)) {
-                            continue;
-                        }
-                        gcodeConfig[toHump(key)] = currentToolDefinition.settings[key].default_value;
-                    }
-                }
-                if (headType === HEAD_LASER) {
-                    for (const key of Object.keys(currentToolDefinition.settings)) {
-                        gcodeConfig[toHump(key)] = currentToolDefinition.settings[key].default_value;
-                    }
-                    if (gcodeConfig.pathType === 'fill') {
-                        gcodeConfig.multiPassEnabled = false;
-                        gcodeConfig.multiPasses = 1;
-                    } else {
-                        gcodeConfig.multiPassEnabled = true;
-                    }
-                }
-            }
-
-            const newToolPath = {
-                ...toolPath,
-                gcodeConfig,
-                toolParams
-            };
+            const newToolPath = applyToolDefinition(headType, toolPath, currentToolDefinition);
             await dispatch(editorActions.saveToolPath(headType, newToolPath));
             if (currentToolDefinition?.definitionId) {
                 await dispatch(editorActions.changeActiveToolListDefinition(headType, currentToolDefinition.definitionId, currentToolDefinition.name));

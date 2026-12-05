@@ -1,6 +1,7 @@
 import { LEFT_EXTRUDER, RIGHT_EXTRUDER } from '../../../constants';
 import { actions as printingActions } from '../../../flux/printing';
 import { STEP_STAGE } from '../../manager/ProgressManager';
+import i18n from '../../i18n';
 import { agentProviders } from '../providers';
 import type { CommandRegistry } from '../registry';
 import type { StoreLike } from '../wait';
@@ -14,8 +15,8 @@ type Store = StoreLike<AnyState> & { dispatch: (action: any) => any };
 
 const presetSummary = (preset) => ({
     id: preset.definitionId,
-    name: preset.i18nName || preset.name,
-    category: preset.i18nCategory || preset.category,
+    name: i18n._(preset.i18nName || preset.name),
+    category: i18n._(preset.i18nCategory || preset.category),
     ...(preset.materialType ? { type: preset.materialType } : {})
 });
 

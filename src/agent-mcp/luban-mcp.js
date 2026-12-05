@@ -82,6 +82,27 @@ const TOOLS = [
         }
     },
     {
+        name: 'list_laser_presets',
+        description: 'The laser material presets for the active laser module (material, operation such as cutting or engraving, thickness, '
+            + 'speed, power, passes). Use it to ask the user which material and thickness they laser.',
+        inputSchema: { type: 'object', properties: {} }
+    },
+    {
+        name: 'laser_job',
+        description: 'Laser an SVG or image: imports the files onto the laser canvas, creates one toolpath with the preset (from '
+            + 'list_laser_presets, matching the user\'s material and thickness) and generates the G-code. Returns the time and object sizes.',
+        inputSchema: {
+            type: 'object',
+            required: ['files', 'preset'],
+            properties: {
+                files: { type: 'array', items: { type: 'string' }, description: 'SVG, DXF, PNG or JPG paths, relative to your working directory' },
+                preset: { type: 'string', description: 'preset id from list_laser_presets' },
+                mode: { type: 'string', enum: ['vector', 'greyscale', 'bw', 'halftone'], description: 'how bitmaps are lasered (SVG is vector)' },
+                clear: { type: 'boolean', description: 'remove the objects and toolpaths already in the laser project first (default false)' }
+            }
+        }
+    },
+    {
         name: 'find_machines',
         description: 'Search the local network for Snapmaker machines and list them (name, IP address).',
         inputSchema: { type: 'object', properties: { seconds: { type: 'integer', minimum: 1, maximum: 15 } } }
@@ -99,12 +120,13 @@ const TOOLS = [
     },
     {
         name: 'start_job',
-        description: 'Start the last sliced print on the machine: connects first if an address is given, loads the G-code into the workspace '
+        description: 'Start the last print slice or laser/CNC G-code on the machine: connects first if an address is given, loads it into the workspace '
             + 'and starts it. Under "Ask first" the user approves the whole job once. Needs "Edit and execute" access.',
         inputSchema: {
             type: 'object',
             properties: {
                 address: { type: 'string', description: 'machine IP, if Luban is not connected yet' },
+                from: { type: 'string', enum: ['printing', 'laser', 'cnc'], description: 'which G-code: the last print slice, laser or CNC job (default: the mode shown)' },
                 use_loaded: { type: 'boolean', description: 'start the G-code already loaded in the workspace instead of the last slice' }
             }
         }
@@ -366,10 +388,32 @@ function createServer({ luban, cwd = process.cwd(), guideText, request = null })
             return toContent({ result: { ...slice.result, models: models.result.models }, context: slice.context });
         },
         preview: async ({ maxWidth }) => toContent(await callCommand('app.screenshot', maxWidth ? { maxWidth } : {})),
+        list_laser_presets: async () => toContent(await callCommand('laser.presets.list', {})),
+        laser_job: async ({ files, preset, mode, clear = false }) => {
+            if (!Array.isArray(files) || !files.length) {
+                throw new Error('files: give at least one SVG or image file');
+            }
+            const payloads = files.map((file) => resolveFile(cwd, file));
+            await callCommand('app.switch_mode', { mode: 'laser' });
+            if (clear) {
+                await callCommand('laser.toolpaths.clear', {});
+                await callCommand('laser.models.clear', {});
+            }
+            for (const payload of payloads) {
+                await callCommand('laser.image.import', { ...payload, ...(mode ? { mode } : {}) });
+            }
+            const toolPath = await callCommand('laser.toolpath.create', { preset });
+            const models = await callCommand('laser.models.list', {});
+            const gcode = await callCommand('laser.gcode.generate', {});
+            return toContent({
+                result: { ...gcode.result, preset: toolPath.result.preset, models: models.result.models },
+                context: gcode.context
+            });
+        },
         find_machines: async ({ seconds }) => toContent(await callCommand('machine.discover', seconds ? { seconds } : {})),
         machine_status: async () => toContent(await callCommand('machine.status', {})),
         connect_machine: async ({ address, name }) => toContent(await callCommand('machine.connect', { ...(address ? { address } : {}), ...(name ? { name } : {}) })),
-        start_job: async ({ address, use_loaded: useLoaded = false }) => {
+        start_job: async ({ address, from, use_loaded: useLoaded = false }) => {
             const status = await callCommand('machine.status', {});
             const steps = [];
             if (!status.result.connected) {
@@ -379,7 +423,7 @@ function createServer({ luban, cwd = process.cwd(), guideText, request = null })
                 steps.push({ id: 'machine.connect', params: { address } });
             }
             if (!useLoaded) {
-                steps.push({ id: 'machine.job.load_sliced', params: {} });
+                steps.push({ id: 'machine.job.load', params: from ? { from } : {} });
             }
             steps.push({ id: 'machine.job.start', params: {} });
             const reply = await batchOf(steps);

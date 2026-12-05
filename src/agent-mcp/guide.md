@@ -24,6 +24,16 @@ models. "This model" means the selection.
 4. `preview` to show the user the plate or the sliced preview.
 5. To print: `start_job` (see below).
 
+## Laser: "engrave this SVG"
+
+1. `list_laser_presets` — then **ask the user which material they use and how thick it is** (e.g. basswood 3 mm) and
+   whether to cut, engrave lines (path) or fill areas. Pick the preset whose material, operation and thickness match; if
+   none matches, say so and offer the closest one. Never guess silently.
+2. `laser_job {files, preset}` — imports (adds to the canvas, `clear: true` to start fresh), creates the toolpath,
+   generates the G-code. Check the object sizes in mm (an SVG without units may come out far too small or large) and
+   `estimatedTimeSeconds` > 0.
+3. `preview` to show the canvas; the objects are placed at the canvas centre. Moving or scaling them: `find_commands`.
+
 ## The machine
 
 - `find_machines` lists the Snapmaker machines on the network; `machine_status` shows the connected one (job state,
