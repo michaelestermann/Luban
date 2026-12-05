@@ -24,6 +24,8 @@ type AnyState = any;
 type Store = StoreLike<AnyState> & { dispatch: (action: any) => any };
 
 const CONNECT_TIMEOUT_MS = 120000;
+const STOP_ATTEMPTS = 3;
+const STOP_SETTLE_MS = 3000;
 
 const round = (n: unknown) => (Number.isFinite(Number(n)) ? Math.round(Number(n) * 10) / 10 : null);
 
@@ -372,9 +374,17 @@ export function registerMachineCommands(registry: CommandRegistry, store: Store)
             }
             await switchMode(store, 'workspace');
             const stop = await waitFor(store, () => agentProviders.get('workspace.stop'), 15000, 'the workspace page');
-            stop();
-            await waitFor(store, (s) => (STOPPED.includes(s.workspace.workflowStatus) ? true : undefined), 120000, 'the job to stop');
-            return machineStatusOf(store.getState());
+            // a machine can accept a stop right after the start and go on running: check that it stays stopped
+            for (let attempt = 0; attempt < STOP_ATTEMPTS; attempt++) {
+                stop();
+                await waitFor(store, (s) => (STOPPED.includes(s.workspace.workflowStatus) ? true : undefined), 120000, 'the job to stop');
+                await new Promise((resolve) => setTimeout(resolve, STOP_SETTLE_MS));
+                if (STOPPED.includes(workspace().workflowStatus)) {
+                    return machineStatusOf(store.getState());
+                }
+            }
+            throw new Error(`The machine is still ${workspace().workflowStatus} after ${STOP_ATTEMPTS} stops. `
+                + 'Tell the user to stop it on the machine (touchscreen or power switch).');
         }
     });
 
