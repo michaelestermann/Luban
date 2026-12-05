@@ -9,13 +9,14 @@ const defaultOrder = [
     'confirm'
 ];
 
-const ConfirmButton = React.memo(({ btnStyle = 'primary', text = 'OK', onClick }) => (
+const ConfirmButton = React.memo(({ btnStyle = 'primary', text = 'OK', onClick, className }) => (
     <button
         key="confirm"
         type="button"
         className={classNames(
             'btn',
-            `btn-${btnStyle}`
+            `btn-${btnStyle}`,
+            className
         )}
         style={{ minWidth: 80 }}
         onClick={onClick}
@@ -25,17 +26,19 @@ const ConfirmButton = React.memo(({ btnStyle = 'primary', text = 'OK', onClick }
 ));
 ConfirmButton.propTypes = {
     btnStyle: PropTypes.string,
+    className: PropTypes.string,
     text: PropTypes.string,
     onClick: PropTypes.func
 };
 
-const CancelButton = React.memo(({ btnStyle = 'default', text = 'Cancel', onClick }) => (
+const CancelButton = React.memo(({ btnStyle = 'default', text = 'Cancel', onClick, className }) => (
     <button
         key="cancel"
         type="button"
         className={classNames(
             'btn',
-            `btn-${btnStyle}`
+            `btn-${btnStyle}`,
+            className
         )}
         style={{ minWidth: 80 }}
         onClick={onClick}
@@ -45,6 +48,7 @@ const CancelButton = React.memo(({ btnStyle = 'default', text = 'Cancel', onClic
 ));
 CancelButton.propTypes = {
     btnStyle: PropTypes.string,
+    className: PropTypes.string,
     text: PropTypes.string,
     onClick: PropTypes.func
 };
@@ -101,10 +105,12 @@ class Confirm extends PureComponent {
         const buttons = _(this.props.order)
             .union(defaultOrder)
             .uniq()
-            .map(button => {
+            .map((button, index) => {
+                // a gap between the buttons
+                const gapClass = index > 0 ? 'margin-left-8' : undefined;
                 return {
-                    'confirm': <ConfirmButton key="confirm" {...btnConfirm} />,
-                    'cancel': <CancelButton key="cancel" {...btnCancel} />
+                    'confirm': <ConfirmButton key="confirm" {...btnConfirm} className={gapClass} />,
+                    'cancel': <CancelButton key="cancel" {...btnCancel} className={gapClass} />
                 }[button];
             })
             .value();
