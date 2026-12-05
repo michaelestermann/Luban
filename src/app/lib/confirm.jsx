@@ -19,14 +19,15 @@ class ConfirmHOC extends PureComponent {
         container.remove();
     }
 
-    handleConfirm() {
+    // arrow functions: they are passed as click handlers and need this component
+    handleConfirm = () => {
         setTimeout(() => {
             this.removeContainer();
             this.props.onConfirm();
         });
     }
 
-    handleCancel() {
+    handleCancel = () => {
         setTimeout(() => {
             this.removeContainer();
             this.props.onCancel();
