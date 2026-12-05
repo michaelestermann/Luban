@@ -14,6 +14,7 @@ import { register as registerOnlineHandlers } from './socket/online-handlers';
 import socketSlice from './socket/socket-slice';
 import system from './socket/system';
 import TaskManager from './task-manager';
+import { registerAgent } from './agent';
 
 
 function startServices(server) {
@@ -72,6 +73,9 @@ function startServices(server) {
     socketServer.registerChannel('get-free-memory', system.getSystemFreeMemorySize);
 
     socketServer.start(server);
+
+    // the AI agent channel (luban-mcp)
+    registerAgent(socketServer, server.address().port);
 }
 
 function registerApis(app) {

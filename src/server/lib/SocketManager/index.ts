@@ -64,6 +64,11 @@ class SocketServer extends EventEmitter {
         this.io.on('connection', this.onConnection);
     }
 
+    /** A namespace beside the default one; it has none of the default namespace's middleware or events. */
+    public of(namespace: string) {
+        return this.io.of(namespace);
+    }
+
     public stop() {
         if (this.io) {
             this.io.close();
