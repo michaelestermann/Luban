@@ -644,7 +644,9 @@ class ConnectionManager {
      */
     public startGcodeAction = async (socket: SocketServer, options) => {
         log.info('gcode action begin');
-        this.channel.startGcode(options);
+        // the channel answers under eventName; answered as "connection:headBeginWork" the app took the answer for the
+        // next "head ready" and started the job again and again
+        this.channel.startGcode({ ...options, eventName: 'connection:headBeginWork:started' });
     };
 
     public startGcode = async (socket: SocketServer, options) => {
