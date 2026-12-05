@@ -136,6 +136,8 @@ export function startAgentHost(store: any): void {
             const approved = await confirm({
                 title: i18n._('key-Agent/Approval-Allow the AI assistant to control the machine?'),
                 body: React.createElement('div', { style: { whiteSpace: 'pre-line' } }, summary),
+                // the dialog takes the focus from whatever the user is typing in: only a click on OK allows the job
+                btnCancel: { isDefault: true },
                 dismissWhen
             });
             if (approved) {

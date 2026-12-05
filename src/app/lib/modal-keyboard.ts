@@ -84,7 +84,7 @@ export function isUntouchableKey(key: string): boolean {
 export interface OpenModal {
     /** root element of the dialog (everything inside belongs to it) */
     element: () => HTMLElement | null;
-    /** default action; when missing the primary button of the dialog is clicked */
+    /** default action, unless a button is marked data-modal-default; when missing the primary button is clicked */
     confirm?: () => void;
     cancel?: () => void;
 }
@@ -168,6 +168,11 @@ export function focusDefaultButton(root: HTMLElement | null): boolean {
 }
 
 function runConfirm(modal: OpenModal): void {
+    const marked = modal.element()?.querySelector<HTMLElement>('[data-modal-default]:not([disabled])');
+    if (marked) {
+        marked.click();
+        return;
+    }
     if (modal.confirm) {
         modal.confirm();
         return;

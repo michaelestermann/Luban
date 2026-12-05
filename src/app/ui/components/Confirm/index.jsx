@@ -31,10 +31,12 @@ ConfirmButton.propTypes = {
     onClick: PropTypes.func
 };
 
-const CancelButton = React.memo(({ btnStyle = 'default', text = 'Cancel', onClick, className }) => (
+// isDefault: Enter cancels and Cancel has the focus (a question a stray key press must not answer with yes)
+const CancelButton = React.memo(({ btnStyle = 'default', text = 'Cancel', onClick, className, isDefault = false }) => (
     <button
         key="cancel"
         type="button"
+        data-modal-default={isDefault ? '' : undefined}
         className={classNames(
             'btn',
             `btn-${btnStyle}`,
@@ -50,7 +52,8 @@ CancelButton.propTypes = {
     btnStyle: PropTypes.string,
     className: PropTypes.string,
     text: PropTypes.string,
-    onClick: PropTypes.func
+    onClick: PropTypes.func,
+    isDefault: PropTypes.bool
 };
 
 class Confirm extends PureComponent {
