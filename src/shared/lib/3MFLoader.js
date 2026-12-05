@@ -211,7 +211,7 @@ ThreeMFLoader.prototype = Object.assign(Object.create(Loader.prototype), {
 
                 var fileText = LoaderUtils.decodeText(view);
                 // remove namespaced label
-                fileText = fileText.replaceAll(/(<\/)\S+:(\S+>)/ig, '$1$2').replaceAll(/(<)\S+:(\S+)/ig, '$1$2');
+                fileText = fileText.replaceAll(/<(\/?)[^\s<>/:?!]+:/g, '<$1');
                 var xmlData = new DOMParser().parseFromString(fileText, 'application/xml');
 
                 if (xmlData.documentElement.nodeName.toLowerCase() !== 'model') {
