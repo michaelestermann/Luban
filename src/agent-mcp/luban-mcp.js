@@ -1,0 +1,358 @@
+#!/usr/bin/env node
+/* eslint-disable no-console */
+/**
+ * luban-mcp: the MCP server (stdio, JSON-RPC 2.0) that lets AI clients control Snapmaker Luban.
+ * Runs on Node 16 (Electron's Node with ELECTRON_RUN_AS_NODE=1). It connects to the running Luban through the
+ * `/agent` Socket.io namespace (port and token from <userData>/agent.json) and starts Luban hidden if needed.
+ */
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const childProcess = require('child_process');
+
+const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
+const SERVER_INFO = { name: 'luban', version: '4.18.0' };
+const START_TIMEOUT_MS = 90000;
+
+const INSTRUCTIONS = 'Snapmaker Luban: 3D printing, laser and CNC for Snapmaker machines. Call `guide` first. '
+    + 'Ask the user which material is loaded before slicing; never start a machine without the user knowing.';
+
+const TOOLS = [
+    {
+        name: 'guide',
+        description: 'How to use Luban through these tools: workflows, the material dialogue, access levels and safety. Read it first.',
+        inputSchema: { type: 'object', properties: {} }
+    },
+    {
+        name: 'status',
+        description: 'Luban now: mode, machine and toolhead, machine connection, selection, and your access level.',
+        inputSchema: { type: 'object', properties: {} }
+    },
+    {
+        name: 'find_commands',
+        description: 'Search Luban\'s commands by words (e.g. "material", "slice", "laser preset"). Returns id, access class, doc and parameters.',
+        inputSchema: {
+            type: 'object',
+            required: ['query'],
+            properties: { query: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 50 } }
+        }
+    },
+    {
+        name: 'call_command',
+        description: 'Run one Luban command by id with its params. For import commands pass `path` (relative to your working directory) instead of `dataBase64`.',
+        inputSchema: {
+            type: 'object',
+            required: ['id'],
+            properties: { id: { type: 'string' }, params: { type: 'object' } }
+        }
+    },
+    {
+        name: 'batch',
+        description: 'Run several commands in order; stops at the first failure and reports what ran.',
+        inputSchema: {
+            type: 'object',
+            required: ['steps'],
+            properties: {
+                steps: {
+                    type: 'array',
+                    items: { type: 'object', required: ['id'], properties: { id: { type: 'string' }, params: { type: 'object' } } }
+                }
+            }
+        }
+    },
+    {
+        name: 'list_materials',
+        description: 'The filament presets for the active 3D printer and the selected ones. Use it to ask the user which material is loaded.',
+        inputSchema: { type: 'object', properties: {} }
+    },
+    {
+        name: 'print_model',
+        description: 'Load model files (STL, OBJ, 3MF) onto the 3D printing plate, set material and quality, arrange and slice. '
+            + 'Returns print time, filament use and model sizes. Adds to the plate unless clear is true.',
+        inputSchema: {
+            type: 'object',
+            required: ['files'],
+            properties: {
+                files: { type: 'array', items: { type: 'string' }, description: 'paths, relative to your working directory' },
+                material: { type: 'string', description: 'material preset id from list_materials' },
+                quality: { type: 'string', description: 'quality preset id (printing.quality.list)' },
+                arrange: { type: 'boolean', description: 'arrange the plate (default true)' },
+                clear: { type: 'boolean', description: 'remove the models already on the plate first (default false)' }
+            }
+        }
+    },
+    {
+        name: 'preview',
+        description: 'A screenshot of the Luban window: the plate, the sliced preview, the laser canvas or the workspace.',
+        inputSchema: { type: 'object', properties: { maxWidth: { type: 'integer', minimum: 200, maximum: 2000 } } }
+    }
+];
+
+function defaultUserDataDir() {
+    if (process.env.LUBAN_USER_DATA) {
+        return process.env.LUBAN_USER_DATA;
+    }
+    const home = os.homedir();
+    if (process.platform === 'darwin') {
+        return path.join(home, 'Library', 'Application Support', 'snapmaker-luban');
+    }
+    if (process.platform === 'win32') {
+        return path.join(process.env.APPDATA || path.join(home, 'AppData', 'Roaming'), 'snapmaker-luban');
+    }
+    return path.join(process.env.XDG_CONFIG_HOME || path.join(home, '.config'), 'snapmaker-luban');
+}
+
+function readAgentFile() {
+    try {
+        return JSON.parse(fs.readFileSync(path.join(defaultUserDataDir(), 'agent.json'), 'utf8'));
+    } catch (e) {
+        return null;
+    }
+}
+
+function launchLuban() {
+    if (process.env.LUBAN_APP) {
+        const child = childProcess.spawn(process.env.LUBAN_APP, ['--hidden'], { detached: true, stdio: 'ignore', shell: true });
+        child.unref();
+        return;
+    }
+    if (process.platform === 'darwin') {
+        childProcess.spawn('open', ['-g', '-a', 'Snapmaker Luban', '--args', '--hidden'], { detached: true, stdio: 'ignore' }).unref();
+        return;
+    }
+    const exe = process.platform === 'win32'
+        ? path.join(process.env.LOCALAPPDATA || '', 'Programs', 'snapmaker-luban', 'Snapmaker Luban.exe')
+        : 'snapmaker-luban';
+    childProcess.spawn(exe, ['--hidden'], { detached: true, stdio: 'ignore' }).unref();
+}
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** The connection to Luban's agent namespace; connects (and starts Luban) on first use. */
+function createLubanConnection() {
+    const { io } = require('socket.io-client');
+    let socket = null;
+    let launched = false;
+
+    const tryConnect = (info) => new Promise((resolve) => {
+        const s = io(`http://127.0.0.1:${info.port}/agent`, { auth: { token: info.token }, reconnection: false, timeout: 3000 });
+        s.once('connect', () => resolve(s));
+        s.once('connect_error', () => {
+            s.close();
+            resolve(null);
+        });
+    });
+
+    const hostReady = (s) => new Promise((resolve) => {
+        s.timeout(3000).emit('ready', (err, reply) => resolve(!err && reply && reply.ready));
+    });
+
+    async function ensure() {
+        if (socket && socket.connected) {
+            return socket;
+        }
+        const deadline = Date.now() + START_TIMEOUT_MS;
+        while (Date.now() < deadline) {
+            const info = readAgentFile();
+            const s = info ? await tryConnect(info) : null;
+            if (s) {
+                while (Date.now() < deadline) {
+                    if (await hostReady(s)) {
+                        socket = s;
+                        return socket;
+                    }
+                    await sleep(1000);
+                }
+                s.close();
+                break;
+            }
+            if (!launched) {
+                launched = true;
+                launchLuban();
+            }
+            await sleep(1500);
+        }
+        throw new Error('Could not reach Snapmaker Luban. Is it installed? Start it once by hand, then try again.');
+    }
+
+    return {
+        async call(method, params, timeoutMs = 15 * 60 * 1000) {
+            const s = await ensure();
+            const reply = await new Promise((resolve, reject) => {
+                s.timeout(timeoutMs + 5000).emit('call', { method, params, timeoutMs }, (err, r) => (err ? reject(new Error(`${method}: Luban did not answer`)) : resolve(r)));
+            });
+            if (reply.error) {
+                throw new Error(reply.error);
+            }
+            return reply.result;
+        },
+        close() {
+            socket && socket.close();
+        }
+    };
+}
+
+function resolveFile(cwd, file) {
+    const full = path.resolve(cwd, file);
+    if (!fs.existsSync(full)) {
+        throw new Error(`File not found: ${full}`);
+    }
+    return { name: path.basename(full), dataBase64: fs.readFileSync(full).toString('base64') };
+}
+
+/** Import commands take `path`; send the file's bytes instead (Luban never opens paths for the agent). */
+function withFileData(cwd, id, params) {
+    if (params && typeof params.path === 'string' && /\.import$/.test(id)) {
+        const { path: file, ...rest } = params;
+        return { ...rest, ...resolveFile(cwd, file) };
+    }
+    return params || {};
+}
+
+const text = (value) => ({ type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value, null, 1) });
+
+/** Turn a host reply into MCP content (a data URL image becomes an image block). */
+function toContent(reply) {
+    const { result, context } = reply || {};
+    const content = [];
+    if (result && typeof result.image === 'string' && result.image.startsWith('data:image/')) {
+        const [, mimeType, data] = /^data:([^;]+);base64,(.*)$/.exec(result.image) || [];
+        if (data) {
+            content.push({ type: 'image', data, mimeType });
+        }
+        const { image, ...rest } = result;
+        if (Object.keys(rest).length) {
+            content.push(text(rest));
+        }
+    } else {
+        content.push(text(result === undefined ? { ok: true } : result));
+    }
+    if (context) {
+        content.push(text({ context }));
+    }
+    return content;
+}
+
+function createServer({ luban, cwd = process.cwd(), guideText }) {
+    const callCommand = (id, params) => luban.call('call', { id, params: withFileData(cwd, id, params) });
+
+    const tools = {
+        guide: async () => [text(guideText())],
+        status: async () => {
+            const [reply, policy] = [await callCommand('app.status', {}), await luban.call('policy', {})];
+            return toContent({ result: { ...reply.result, access: policy } });
+        },
+        find_commands: async ({ query, limit }) => toContent(await luban.call('find', { query, limit })),
+        call_command: async ({ id, params }) => toContent(await callCommand(id, params)),
+        batch: async ({ steps }) => toContent(await luban.call('batch', {
+            steps: steps.map((step) => ({ id: step.id, params: withFileData(cwd, step.id, step.params) }))
+        })),
+        list_materials: async () => toContent(await callCommand('printing.materials.list', {})),
+        print_model: async ({ files, material, quality, arrange = true, clear = false }) => {
+            if (!Array.isArray(files) || !files.length) {
+                throw new Error('files: give at least one model file');
+            }
+            const payloads = files.map((file) => resolveFile(cwd, file));
+            await callCommand('app.switch_mode', { mode: 'printing' });
+            if (clear) {
+                await callCommand('printing.models.clear', {});
+            }
+            for (const payload of payloads) {
+                await luban.call('call', { id: 'printing.model.import', params: payload });
+            }
+            if (material) {
+                await callCommand('printing.material.set', { id: material });
+            }
+            if (quality) {
+                await callCommand('printing.quality.set', { id: quality });
+            }
+            if (arrange) {
+                await callCommand('printing.arrange', {});
+            }
+            const models = await callCommand('printing.models.list', {});
+            const slice = await callCommand('printing.slice', {});
+            return toContent({ result: { ...slice.result, models: models.result.models }, context: slice.context });
+        },
+        preview: async ({ maxWidth }) => toContent(await callCommand('app.screenshot', maxWidth ? { maxWidth } : {}))
+    };
+
+    async function handle(message) {
+        const { id, method, params = {} } = message;
+        const reply = (result) => ({ jsonrpc: '2.0', id, result });
+        const fail = (code, msg) => ({ jsonrpc: '2.0', id, error: { code, message: msg } });
+        switch (method) {
+            case 'initialize': {
+                const asked = params.protocolVersion;
+                return reply({
+                    protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
+                    capabilities: { tools: {} },
+                    serverInfo: SERVER_INFO,
+                    instructions: INSTRUCTIONS
+                });
+            }
+            case 'notifications/initialized':
+            case 'notifications/cancelled':
+                return null;
+            case 'ping':
+                return reply({});
+            case 'tools/list':
+                return reply({ tools: TOOLS });
+            case 'tools/call': {
+                const tool = tools[params.name];
+                if (!tool) {
+                    return fail(-32602, `Unknown tool: ${params.name}`);
+                }
+                try {
+                    return reply({ content: await tool(params.arguments || {}) });
+                } catch (e) {
+                    return reply({ content: [text(e.message || String(e))], isError: true });
+                }
+            }
+            default:
+                return id === undefined ? null : fail(-32601, `Method not found: ${method}`);
+        }
+    }
+
+    return { handle };
+}
+
+function main() {
+    const guidePath = path.join(__dirname, 'guide.md');
+    const server = createServer({
+        luban: createLubanConnection(),
+        guideText: () => fs.readFileSync(guidePath, 'utf8')
+    });
+    let buffer = '';
+    process.stdin.setEncoding('utf8');
+    process.stdin.on('data', (chunk) => {
+        buffer += chunk;
+        let newline = buffer.indexOf('\n');
+        while (newline >= 0) {
+            const line = buffer.slice(0, newline).trim();
+            buffer = buffer.slice(newline + 1);
+            if (line) {
+                let message = null;
+                try {
+                    message = JSON.parse(line);
+                } catch (e) {
+                    process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } })}\n`);
+                }
+                if (message) {
+                    server.handle(message).then((response) => {
+                        if (response) {
+                            process.stdout.write(`${JSON.stringify(response)}\n`);
+                        }
+                    });
+                }
+            }
+            newline = buffer.indexOf('\n');
+        }
+    });
+    process.stdin.on('end', () => process.exit(0));
+}
+
+module.exports = { createServer, TOOLS, withFileData, toContent };
+
+if (require.main === module) {
+    main();
+}
