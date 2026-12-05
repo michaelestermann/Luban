@@ -20,6 +20,7 @@ import DataStorage from './DataStorage';
 import MenuBuilder, { addRecentFile, cleanAllRecentFiles } from './electron-app/Menu';
 import { configureWindow } from './electron-app/window';
 import installShowOnReady from './electron-app/window-show-fallback';
+import { hideForAgent, isHiddenLaunch, registerAgentWindowIpc, revealWindow, startedHidden } from './electron-app/agent-window';
 import { appendPendingFiles, projectPathsFromArgv } from './electron-app/argv-files';
 import pkg from './package.json';
 
@@ -49,6 +50,7 @@ global.luban = {
 };
 let serverData = null;
 let mainWindow = null;
+let agentIpcRegistered = false;
 let loadUrl = '';
 let powerId = 0;
 const loadingMenu = [{
@@ -360,6 +362,10 @@ const showMainWindow = async () => {
     const windowOptions = getBrowserWindowOptions();
     const window = new BrowserWindow(windowOptions);
     mainWindow = window;
+    if (!agentIpcRegistered) {
+        agentIpcRegistered = true;
+        registerAgentWindowIpc(() => mainWindow);
+    }
     // Monitor policy links, do not allow redirection
     window.webContents.on('did-attach-webview', (_e, webContent) => {
         webContent.on('will-navigate', (evt, navUrl) => {
@@ -419,7 +425,10 @@ const showMainWindow = async () => {
         // serverData = await launchServer();
     }
 
-    if (process.platform === 'win32') {
+    if (isHiddenLaunch(process.argv)) {
+        // started by luban-mcp: work without a window until someone asks for it
+        hideForAgent();
+    } else if (process.platform === 'win32') {
         window.show();
     } else {
         installShowOnReady(window);
@@ -684,6 +693,9 @@ if (process.platform === 'linux') {
 app.on('activate', async () => {
     if (mainWindow === null) {
         await showMainWindow();
+    } else if (startedHidden()) {
+        // the user opened Luban while luban-mcp ran it hidden
+        revealWindow(mainWindow);
     }
 });
 
@@ -736,6 +748,9 @@ app.on('will-quit', () => {
 
 // Open the project file when the app is started on the windows platform
 app.on('second-instance', (event, commandLine) => {
+    if (startedHidden() && !isHiddenLaunch(commandLine)) {
+        revealWindow(mainWindow);
+    }
     // Someone tried to run a second instance, we should focus our window.
     if (event && process.platform === 'win32') {
         if (mainWindow) {

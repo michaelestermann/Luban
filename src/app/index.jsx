@@ -4,6 +4,7 @@ import series from 'async/series';
 import i18next from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import i18nHttpApi from 'i18next-http-backend';
+import isElectron from 'is-electron';
 import React from 'react';
 import ReactDOM from 'react-dom';
 import { initReactI18next } from 'react-i18next';
@@ -19,6 +20,7 @@ import { machineStore } from './store/local-storage';
 import './styles/app.styl';
 import './styles/vendor.styl';
 import workerManager from './lib/manager/workerManager';
+import { startAgentHost } from './lib/agent/host';
 import App from './ui/App';
 
 
@@ -113,4 +115,9 @@ series([
         </ConfigProvider>,
         container
     );
+
+    // the AI agent channel (luban-mcp) runs the desktop app only
+    if (isElectron()) {
+        startAgentHost(reduxStore);
+    }
 });

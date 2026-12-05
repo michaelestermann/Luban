@@ -8,6 +8,7 @@ import { HEAD_PRINTING } from '../../../constants';
 import type { RootState } from '../../../flux/index.def';
 import { actions as printingActions } from '../../../flux/printing';
 import { actions as projectActions } from '../../../flux/project';
+import { agentProviders } from '../../../lib/agent/providers';
 import { logGcodeExport } from '../../../lib/gaEvent';
 import i18n from '../../../lib/i18n';
 import { STEP_STAGE } from '../../../lib/manager/ProgressManager';
@@ -78,6 +79,9 @@ const Output: React.FC = () => {
         },
 
     };
+    // the AI agent slices with the same thumbnail as the Generate G-code button
+    useEffect(() => agentProviders.set('printing.thumbnail', () => thumbnail.current?.getThumbnail(series)), [series]);
+
     const onClickGenerateGcode = useCallback(() => {
         const gcodeThumbnail = thumbnail.current.getThumbnail(series);
         dispatch(printingActions.generateGcode(gcodeThumbnail));
