@@ -1,5 +1,9 @@
+import tabsActions from '../../../flux/project/actions-tabs';
+import { documentDisplayName } from '../../../flux/project/tabs-model';
+import i18n from '../../i18n';
 import type { CommandRegistry } from '../registry';
 import type { StoreLike } from '../wait';
+import { projectToActivate } from '../project-choice';
 import { waitFor } from '../wait';
 
 export type Mode = 'printing' | 'laser' | 'cnc' | 'workspace' | 'home';
@@ -30,9 +34,24 @@ export function statusOf(state: any) {
     };
 }
 
+const hashHistory = {
+    get location() {
+        return { pathname: `/${currentMode()}` };
+    },
+    push: (to: string | { pathname: string }) => {
+        window.location.hash = `#${typeof to === 'string' ? to : to.pathname}`;
+    }
+};
+
 export async function switchMode(store: StoreLike<unknown>, mode: Mode): Promise<void> {
     if (currentMode() === mode) {
         return;
+    }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const full = store as any;
+    const reuse = projectToActivate(full.getState().project?.tabs, mode);
+    if (reuse && full.dispatch) {
+        await full.dispatch(tabsActions.activateTab(reuse, hashHistory));
     }
     window.location.hash = `#/${mode}`;
     await waitFor(store, () => (currentMode() === mode ? true : undefined), 10000, `the ${mode} page`);
@@ -46,6 +65,35 @@ export function registerAppCommands(registry: CommandRegistry, store: StoreLike<
         cls: 'read',
         params: { type: 'object', properties: {} },
         handler: async () => statusOf(store.getState())
+    });
+
+    registry.register({
+        id: 'app.projects.list',
+        label: 'List open projects',
+        doc: 'The projects open in Luban\'s tabs: mode, name, whether it is the one shown for its mode (live), active and unsaved.',
+        cls: 'read',
+        params: { type: 'object', properties: {} },
+        handler: async () => {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const tabs = (store.getState() as any).project?.tabs;
+            if (!tabs) {
+                return { projects: [] };
+            }
+            const live = Object.values(tabs.activeDocByHead || {});
+            return {
+                projects: tabs.order.filter((id) => tabs.documents[id]).map((id) => {
+                    const meta = tabs.documents[id];
+                    return {
+                        id,
+                        mode: meta.headType,
+                        name: documentDisplayName(meta, i18n._('key-Tabs/Untitled')),
+                        live: live.includes(id),
+                        active: tabs.activeTabId === id,
+                        unsaved: !!meta.unSaved
+                    };
+                })
+            };
+        }
     });
 
     registry.register<{ mode: Mode }>({

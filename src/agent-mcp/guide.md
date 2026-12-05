@@ -72,6 +72,7 @@ models. "This model" means the selection.
 Everything in Luban is a command: `find_commands {query}` finds them (id, access class, parameters),
 `call_command {id, params}` runs one, `batch {steps}` runs several in order and stops at the first failure.
 For a command that imports a file, pass `path` (relative to your working directory) instead of `dataBase64`.
+Each mode works on its open project (Luban's tabs, `call_command app.projects.list`); jobs add to it unless you pass `clear: true`.
 
 ## Rules
 
