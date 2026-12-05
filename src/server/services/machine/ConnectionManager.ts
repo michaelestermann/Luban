@@ -684,7 +684,9 @@ class ConnectionManager {
                         // { axis: 'Y', distance: 0 },
                         { axis: 'Z', distance: 0 },
                     ];
-                    await this.channel.coordinateMove({ moveOrders, jogSpeed, headType, beforeGcodeStart: true });
+                    // the job is uploaded and started below: a start on the end of this move would start it again (on a late
+                    // move answer, e.g. after a stop)
+                    await this.channel.coordinateMove({ moveOrders, jogSpeed, headType, beforeGcodeStart: false });
                 } else if (includes([NetworkProtocol.HTTP], this.protocol)) {
                     // SM 2.0
 
