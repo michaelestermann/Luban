@@ -24,6 +24,9 @@ export interface CommandDef<P = Record<string, unknown>> {
     cls: CommandClass;
     params: JSONSchema;
     handler: (params: P, ctx: CommandContext) => Promise<unknown>;
+    /** execute commands: what the user approves under "Ask first" (machine, file, material, time, steps) */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    approvalSummary?: (params: P, state: any) => string;
 }
 
 export interface CommandSummary {

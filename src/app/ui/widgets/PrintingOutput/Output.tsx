@@ -56,6 +56,8 @@ const Output: React.FC = () => {
             window.scrollTo(0, 0);
         }
     }, [dispatch, gcodeFile, defaultThumbnail, openWorkspace]);
+    useEffect(() => agentProviders.set('printing.loadToWorkspace', loadToWorkspace), [loadToWorkspace]);
+
     const actions = {
         onToggleDisplayGcode: () => {
             if (displayedType === 'gcode') {

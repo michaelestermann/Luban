@@ -82,6 +82,49 @@ const TOOLS = [
         }
     },
     {
+        name: 'find_machines',
+        description: 'Search the local network for Snapmaker machines and list them (name, IP address).',
+        inputSchema: { type: 'object', properties: { seconds: { type: 'integer', minimum: 1, maximum: 15 } } }
+    },
+    {
+        name: 'machine_status',
+        description: 'The connected machine: job state, progress, temperatures, toolhead, enclosure door, emergency stop.',
+        inputSchema: { type: 'object', properties: {} }
+    },
+    {
+        name: 'connect_machine',
+        description: 'Connect Luban to a machine by IP address or name (from find_machines). The first connection must be confirmed on the '
+            + 'machine\'s touchscreen: tell the user before calling. Needs "Edit and execute" access.',
+        inputSchema: { type: 'object', properties: { address: { type: 'string' }, name: { type: 'string' } } }
+    },
+    {
+        name: 'start_job',
+        description: 'Start the last sliced print on the machine: connects first if an address is given, loads the G-code into the workspace '
+            + 'and starts it. Under "Ask first" the user approves the whole job once. Needs "Edit and execute" access.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                address: { type: 'string', description: 'machine IP, if Luban is not connected yet' },
+                use_loaded: { type: 'boolean', description: 'start the G-code already loaded in the workspace instead of the last slice' }
+            }
+        }
+    },
+    {
+        name: 'pause_job',
+        description: 'Pause the running job. Always allowed.',
+        inputSchema: { type: 'object', properties: {} }
+    },
+    {
+        name: 'resume_job',
+        description: 'Resume a paused job. Needs "Edit and execute" access.',
+        inputSchema: { type: 'object', properties: {} }
+    },
+    {
+        name: 'stop_job',
+        description: 'Stop the running or paused job. Always allowed.',
+        inputSchema: { type: 'object', properties: {} }
+    },
+    {
         name: 'preview',
         description: 'A screenshot of the Luban window: the plate, the sliced preview, the laser canvas or the workspace.',
         inputSchema: { type: 'object', properties: { maxWidth: { type: 'integer', minimum: 200, maximum: 2000 } } }
@@ -233,8 +276,57 @@ function toContent(reply) {
     return content;
 }
 
-function createServer({ luban, cwd = process.cwd(), guideText }) {
-    const callCommand = (id, params) => luban.call('call', { id, params: withFileData(cwd, id, params) });
+const APPROVAL_SCHEMA = {
+    type: 'object',
+    properties: { approve: { type: 'boolean', title: 'Allow', description: 'Allow Luban to do this', default: false } },
+    required: ['approve']
+};
+
+function createServer({ luban, cwd = process.cwd(), guideText, request = null }) {
+    let clientCapabilities = {};
+
+    /** Ask the user to approve a machine action: in the AI client (elicitation) if it can, else in Luban's own dialog. */
+    async function askApproval({ token, summary }) {
+        if (clientCapabilities.elicitation && request) {
+            try {
+                const answer = await request('elicitation/create', {
+                    message: `Luban asks for your approval:\n${summary}`,
+                    requestedSchema: APPROVAL_SCHEMA
+                });
+                const approved = answer && answer.action === 'accept' && answer.content && answer.content.approve === true;
+                await luban.call(approved ? 'approval.grant' : 'approval.decline', { token });
+                return approved;
+            } catch (e) {
+                // the client could not show it: Luban asks instead
+            }
+        }
+        const reply = await luban.call('approval.dialog', { token }, 10 * 60 * 1000);
+        return !!(reply.result && reply.result.approved);
+    }
+
+    /** A host call that may answer needsApproval: get the user's approval, then call again with the token. */
+    async function withApproval(method, params) {
+        const reply = await luban.call(method, params);
+        const needs = reply && reply.result && reply.result.needsApproval;
+        if (!needs) {
+            return reply;
+        }
+        if (!(await askApproval(needs))) {
+            throw new Error(`The user did not approve: ${needs.summary}`);
+        }
+        return luban.call(method, { ...params, approvalToken: needs.token });
+    }
+
+    const callCommand = (id, params) => withApproval('call', { id, params: withFileData(cwd, id, params) });
+
+    const batchOf = async (steps) => {
+        const reply = await withApproval('batch', { steps });
+        const { failed } = reply.result || {};
+        if (failed) {
+            throw new Error(`${failed.id} failed: ${failed.error}`);
+        }
+        return reply;
+    };
 
     const tools = {
         guide: async () => [text(guideText())],
@@ -244,7 +336,7 @@ function createServer({ luban, cwd = process.cwd(), guideText }) {
         },
         find_commands: async ({ query, limit }) => toContent(await luban.call('find', { query, limit })),
         call_command: async ({ id, params }) => toContent(await callCommand(id, params)),
-        batch: async ({ steps }) => toContent(await luban.call('batch', {
+        batch: async ({ steps }) => toContent(await withApproval('batch', {
             steps: steps.map((step) => ({ id: step.id, params: withFileData(cwd, step.id, step.params) }))
         })),
         list_materials: async () => toContent(await callCommand('printing.materials.list', {})),
@@ -273,7 +365,30 @@ function createServer({ luban, cwd = process.cwd(), guideText }) {
             const slice = await callCommand('printing.slice', {});
             return toContent({ result: { ...slice.result, models: models.result.models }, context: slice.context });
         },
-        preview: async ({ maxWidth }) => toContent(await callCommand('app.screenshot', maxWidth ? { maxWidth } : {}))
+        preview: async ({ maxWidth }) => toContent(await callCommand('app.screenshot', maxWidth ? { maxWidth } : {})),
+        find_machines: async ({ seconds }) => toContent(await callCommand('machine.discover', seconds ? { seconds } : {})),
+        machine_status: async () => toContent(await callCommand('machine.status', {})),
+        connect_machine: async ({ address, name }) => toContent(await callCommand('machine.connect', { ...(address ? { address } : {}), ...(name ? { name } : {}) })),
+        start_job: async ({ address, use_loaded: useLoaded = false }) => {
+            const status = await callCommand('machine.status', {});
+            const steps = [];
+            if (!status.result.connected) {
+                if (!address) {
+                    throw new Error('Luban is not connected to a machine. Give the machine address (find_machines lists them).');
+                }
+                steps.push({ id: 'machine.connect', params: { address } });
+            }
+            if (!useLoaded) {
+                steps.push({ id: 'machine.job.load_sliced', params: {} });
+            }
+            steps.push({ id: 'machine.job.start', params: {} });
+            const reply = await batchOf(steps);
+            const last = reply.result.completed[reply.result.completed.length - 1];
+            return toContent({ result: last.result, context: reply.context });
+        },
+        pause_job: async () => toContent(await callCommand('machine.job.pause', {})),
+        resume_job: async () => toContent(await callCommand('machine.job.resume', {})),
+        stop_job: async () => toContent(await callCommand('machine.job.stop', {}))
     };
 
     async function handle(message) {
@@ -283,6 +398,7 @@ function createServer({ luban, cwd = process.cwd(), guideText }) {
         switch (method) {
             case 'initialize': {
                 const asked = params.protocolVersion;
+                clientCapabilities = params.capabilities || {};
                 return reply({
                     protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
                     capabilities: { tools: {} },
@@ -318,9 +434,19 @@ function createServer({ luban, cwd = process.cwd(), guideText }) {
 
 function main() {
     const guidePath = path.join(__dirname, 'guide.md');
+    const write = (message) => process.stdout.write(`${JSON.stringify(message)}\n`);
+    // requests from this server to the client (elicitation), answered by messages with our id and no method
+    const outgoing = new Map();
+    let nextRequestId = 1;
+    const request = (method, params) => new Promise((resolve, reject) => {
+        const id = `luban-${nextRequestId++}`;
+        outgoing.set(id, { resolve, reject });
+        write({ jsonrpc: '2.0', id, method, params });
+    });
     const server = createServer({
         luban: createLubanConnection(),
-        guideText: () => fs.readFileSync(guidePath, 'utf8')
+        guideText: () => fs.readFileSync(guidePath, 'utf8'),
+        request
     });
     let buffer = '';
     process.stdin.setEncoding('utf8');
@@ -337,10 +463,18 @@ function main() {
                 } catch (e) {
                     process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } })}\n`);
                 }
-                if (message) {
+                if (message && !message.method && outgoing.has(message.id)) {
+                    const { resolve, reject } = outgoing.get(message.id);
+                    outgoing.delete(message.id);
+                    if (message.error) {
+                        reject(new Error(message.error.message));
+                    } else {
+                        resolve(message.result);
+                    }
+                } else if (message) {
                     server.handle(message).then((response) => {
                         if (response) {
-                            process.stdout.write(`${JSON.stringify(response)}\n`);
+                            write(response);
                         }
                     });
                 }

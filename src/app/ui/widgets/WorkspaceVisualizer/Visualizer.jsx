@@ -43,6 +43,7 @@ import { L20WLaserToolModule, L2WLaserToolModule, L40WLaserToolModule } from '..
 import { ConnectionType } from '../../../flux/workspace/state';
 import SocketEvent from '../../../communication/socket-events';
 import { makeSceneToast } from '../../views/toasts/SceneToast';
+import { agentProviders } from '../../../lib/agent/providers';
 
 
 class Visualizer extends React.PureComponent {
@@ -271,7 +272,8 @@ class Visualizer extends React.PureComponent {
         isLaser: () => {
             return (this.props.headType === HEAD_LASER);
         },
-        handleRun: () => {
+        // onStartError: the AI agent learns why the machine refused the job (the user sees the same modal)
+        handleRun: (onStartError) => {
             const {
                 server,
                 workflowStatus,
@@ -338,6 +340,7 @@ class Visualizer extends React.PureComponent {
                     if (res) {
                         const { msg, code } = res;
                         if (msg) {
+                            typeof onStartError === 'function' && onStartError({ msg, code });
                             if (code === 202) {
                                 modalSmallHOC({
                                     title: i18n._('key-Workspace/Page-Filament Runout Recovery'),
@@ -543,6 +546,11 @@ class Visualizer extends React.PureComponent {
 
         this.subscribe();
         this.addControllerEvents();
+        this.releaseAgentProviders = [
+            agentProviders.set('workspace.run', (onStartError) => this.actions.handleRun(onStartError)),
+            agentProviders.set('workspace.pause', () => this.actions.handlePause()),
+            agentProviders.set('workspace.stop', () => this.actions.handleStop())
+        ];
         this.setupTargetPoint();
 
         const activeMachine = this.props.activeMachine;
@@ -673,6 +681,7 @@ class Visualizer extends React.PureComponent {
 
     componentWillUnmount() {
         this.isMounted.current = false;
+        (this.releaseAgentProviders || []).forEach(release => release());
         this.unsubscribe();
         this.removeControllerEvents();
 

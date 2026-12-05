@@ -22,7 +22,19 @@ models. "This model" means the selection.
 3. `print_model {files, material, quality?}` — imports (adds to the plate), arranges, sets the material, slices. Check the
    reply: `printTimeSeconds` > 0 and the models' sizes are plausible (a model in metres instead of mm is 1000× too large).
 4. `preview` to show the user the plate or the sliced preview.
-5. Starting the print needs "Edit and execute" (coming in a later Luban version for this channel).
+5. To print: `start_job` (see below).
+
+## The machine
+
+- `find_machines` lists the Snapmaker machines on the network; `machine_status` shows the connected one (job state,
+  progress, temperatures, enclosure door).
+- `connect_machine {address}`: the **first** connection to a machine must be confirmed on its touchscreen. Tell the user
+  before you call it ("please confirm the connection on the Artisan's screen"); Luban waits up to 2 minutes.
+- `start_job {address?}` connects if needed, loads the last slice into the workspace and starts it. Before you call it,
+  make sure the user knows: which machine, which material is loaded, the print time, and that the plate is clear.
+  Under "Ask first" the user approves the job once (in your client, or in a Luban dialog); if they decline, stop.
+- `pause_job` and `stop_job` always work, without approval. If the user says stop, call `stop_job` at once.
+- After starting, check `machine_status` (workflowStatus `running`, progress) and report it.
 
 ## Commands
 

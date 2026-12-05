@@ -93,3 +93,64 @@ test('luban-mcp: print_model imports, sets the material, arranges and slices in 
     t.ok(/"printTimeSeconds": 600/.test(r.result.content[0].text));
     t.end();
 });
+
+const approvingLuban = (dialogAnswer) => {
+    const calls = [];
+    return {
+        calls,
+        call: async (method, params) => {
+            calls.push({ method, params });
+            if (method === 'call' && !params.approvalToken) {
+                return { result: { needsApproval: { token: 'tok', summary: 'Start "cube.gcode" on Artisan' } } };
+            }
+            if (method === 'approval.dialog') {
+                return { result: { approved: dialogAnswer } };
+            }
+            return { result: { workflowStatus: 'running' }, context: {} };
+        }
+    };
+};
+
+const callTool = (server, name, args = {}) => server.handle({ jsonrpc: '2.0', id: 9, method: 'tools/call', params: { name, arguments: args } });
+
+test('luban-mcp: an execute command is approved through MCP elicitation, then called with the token', async (t) => {
+    const luban = approvingLuban();
+    const asked = [];
+    const server = createServer({
+        luban,
+        guideText: () => '',
+        request: async (method, params) => {
+            asked.push({ method, params });
+            return { action: 'accept', content: { approve: true } };
+        }
+    });
+    await server.handle({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: { elicitation: {} } } });
+    const r = await callTool(server, 'call_command', { id: 'machine.job.resume' });
+    t.notOk(r.result.isError, JSON.stringify(r.result));
+    t.equal(asked[0].method, 'elicitation/create');
+    t.ok(/cube.gcode/.test(asked[0].params.message));
+    t.deepEqual(luban.calls.map(c => c.method), ['call', 'approval.grant', 'call']);
+    t.equal(luban.calls[2].params.approvalToken, 'tok');
+    t.end();
+});
+
+test('luban-mcp: a declined approval is a tool error and the command is not run', async (t) => {
+    const luban = approvingLuban();
+    const server = createServer({ luban, guideText: () => '', request: async () => ({ action: 'decline' }) });
+    await server.handle({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { capabilities: { elicitation: {} } } });
+    const r = await callTool(server, 'call_command', { id: 'machine.job.resume' });
+    t.equal(r.result.isError, true);
+    t.ok(/did not approve/.test(r.result.content[0].text));
+    t.deepEqual(luban.calls.map(c => c.method), ['call', 'approval.decline']);
+    t.end();
+});
+
+test('luban-mcp: without elicitation Luban asks in its own dialog', async (t) => {
+    const luban = approvingLuban(true);
+    const server = createServer({ luban, guideText: () => '' });
+    await server.handle({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { capabilities: {} } });
+    const r = await callTool(server, 'call_command', { id: 'machine.job.resume' });
+    t.notOk(r.result.isError, JSON.stringify(r.result));
+    t.deepEqual(luban.calls.map(c => c.method), ['call', 'approval.dialog', 'call']);
+    t.end();
+});
