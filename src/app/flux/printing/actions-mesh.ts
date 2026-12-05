@@ -69,8 +69,8 @@ const checkMeshes = async (meshInfos: MeshFileInfo[]) => {
     const checkResultMap = new Map();
 
     for (const meshInfo of meshInfos) {
-        // Ignore group
-        if (meshInfo.isGroup) {
+        // Ignore group and files that failed to upload
+        if (meshInfo.isGroup || !meshInfo.uploadName) {
             continue;
         }
 
