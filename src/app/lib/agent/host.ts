@@ -146,7 +146,12 @@ export function startAgentHost(store: any): void {
         }
     };
 
+    let rendering = false;
     socketController.on('agent:call', async ({ id, method, params }) => {
+        if (!rendering) {
+            rendering = true;
+            window.require('electron').ipcRenderer.send('agent:keep-rendering');
+        }
         const handler = methods[method];
         let reply;
         try {

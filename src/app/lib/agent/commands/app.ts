@@ -81,7 +81,10 @@ export function registerAppCommands(registry: CommandRegistry, store: StoreLike<
         params: { type: 'object', properties: { maxWidth: { type: 'integer', minimum: 200, maximum: 2000 } } },
         handler: async ({ maxWidth = 1000 }) => {
             const { ipcRenderer } = window.require('electron');
-            const dataUrl: string = await ipcRenderer.invoke('agent:capture', { maxWidth });
+            const timeout = new Promise<never>((resolve, reject) => setTimeout(() => reject(new Error(
+                'Luban could not draw its window in time (is the screen locked or the display asleep?).'
+            )), 20000));
+            const dataUrl: string = await Promise.race([ipcRenderer.invoke('agent:capture', { maxWidth }), timeout]);
             return { image: dataUrl };
         }
     });

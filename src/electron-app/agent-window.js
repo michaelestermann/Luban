@@ -32,6 +32,13 @@ export const hideForAgent = () => {
 /** IPC for the renderer's agent host: show the window and capture it as a PNG data URL. */
 export const registerAgentWindowIpc = (getWindow) => {
     ipcMain.on('agent:show-window', () => revealWindow(getWindow()));
+    // previews and screenshots wait for frames, which Chromium pauses for a hidden, minimised or covered window
+    ipcMain.on('agent:keep-rendering', () => {
+        const window = getWindow();
+        if (window && !window.isDestroyed()) {
+            window.webContents.setBackgroundThrottling(false);
+        }
+    });
     ipcMain.handle('agent:capture', async (event, { maxWidth = 1000 } = {}) => {
         const window = getWindow();
         let image = await window.webContents.capturePage();
