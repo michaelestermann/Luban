@@ -31,6 +31,22 @@ interface BatchStep { id: string; params?: Record<string, unknown> }
 export const registry = new CommandRegistry();
 const approvals = createApprovals();
 
+/** The summary as a list: one item per step ("• " lines), its further lines as details below it. */
+const approvalBody = (summary: string) => {
+    const steps: string[][] = [];
+    for (const line of summary.split('\n')) {
+        if (line.startsWith('• ') || !steps.length) {
+            steps.push([line.replace(/^• /, '')]);
+        } else {
+            steps[steps.length - 1].push(line);
+        }
+    }
+    const h = React.createElement;
+    return h('div', { style: { maxWidth: 440 } }, steps.map(([title, ...details], i) => h('div', { key: i, className: i ? 'margin-top-12' : undefined },
+        h('div', { style: steps.length > 1 ? { paddingLeft: 12, textIndent: -12 } : { fontWeight: 500 } }, steps.length > 1 ? `• ${title}` : title),
+        details.map((detail, j) => h('div', { key: j, style: { paddingLeft: steps.length > 1 ? 12 : 0, color: '#545659' } }, detail)))));
+};
+
 /**
  * The renderer side of the AI agent channel: runs the commands luban-mcp sends (through the backend relay) after
  * checking them against the access policy, and adds the app status to every reply.
@@ -135,7 +151,7 @@ export function startAgentHost(store: any): void {
                 .catch(() => undefined);
             const approved = await confirm({
                 title: i18n._('key-Agent/Approval-Allow the AI assistant to control the machine?'),
-                body: React.createElement('div', { style: { whiteSpace: 'pre-line' } }, summary),
+                body: approvalBody(summary),
                 // the dialog takes the focus from whatever the user is typing in: only a click on OK allows the job
                 btnCancel: { isDefault: true },
                 dismissWhen

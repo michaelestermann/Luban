@@ -11,7 +11,7 @@ import { ConnectionType } from '../../../flux/workspace/state';
 import { L2WLaserToolModule } from '../../../machines/snapmaker-2-toolheads';
 import { sendJobToWorkspace } from '../../../ui/widgets/CncLaserOutput/load-gcode-to-workspace';
 import i18n from '../../i18n';
-import { machineMismatch, plannedJob, SM2_MACHINES, startSummary } from '../job-summary';
+import { machineLabel, machineMismatch, plannedJob, SM2_MACHINES, startSummary } from '../job-summary';
 import { agentProviders } from '../providers';
 import type { CommandRegistry } from '../registry';
 import type { StoreLike } from '../wait';
@@ -141,7 +141,7 @@ export function registerMachineCommands(registry: CommandRegistry, store: Store)
             + 'on its touchscreen: the reply then says so while Luban waits (up to 2 minutes).',
         cls: 'execute',
         params: { type: 'object', properties: { address: { type: 'string' }, name: { type: 'string' } } },
-        approvalSummary: ({ address, name }) => `Connect Luban to the machine ${name || address}.`,
+        approvalSummary: ({ address, name }) => i18n._('key-Agent/Approval-Connect Luban to the machine {{- machine}}.', { machine: name || address }),
         handler: async ({ address, name }) => {
             if (workspace().isConnected) {
                 const server = workspace().server;
@@ -199,7 +199,7 @@ export function registerMachineCommands(registry: CommandRegistry, store: Store)
         doc: 'Disconnect Luban from the machine. A running job keeps running on the machine.',
         cls: 'execute',
         params: { type: 'object', properties: {} },
-        approvalSummary: () => 'Disconnect Luban from the machine (a running job keeps running).',
+        approvalSummary: () => i18n._('key-Agent/Approval-Disconnect Luban from the machine (a running job keeps running).'),
         handler: async () => {
             const server = workspace().server;
             if (server && workspace().isConnected) {
@@ -216,7 +216,9 @@ export function registerMachineCommands(registry: CommandRegistry, store: Store)
             + 'machine.job.start does it by itself when needed.',
         cls: 'execute',
         params: { type: 'object', properties: {} },
-        approvalSummary: (params, state) => `Home ${state.workspace.server?.name || 'the machine'} (the axes move to their start position).`,
+        approvalSummary: (params, state) => i18n._('key-Agent/Approval-Home {{- machine}} (the axes move to their start position).', {
+            machine: machineLabel(state.workspace.server?.name, state)
+        }),
         handler: async () => {
             requireConnected();
             if (!workspace().isHomed) {
@@ -394,7 +396,7 @@ export function registerMachineCommands(registry: CommandRegistry, store: Store)
         doc: 'Resume a paused job.',
         cls: 'execute',
         params: { type: 'object', properties: {} },
-        approvalSummary: (params, state) => `Resume the paused job on ${state.workspace.server?.name || 'the machine'}.`,
+        approvalSummary: (params, state) => i18n._('key-Agent/Approval-Resume the paused job on {{- machine}}.', { machine: machineLabel(state.workspace.server?.name, state) }),
         handler: async () => {
             requireConnected();
             if (workspace().workflowStatus !== WorkflowStatus.Paused) {

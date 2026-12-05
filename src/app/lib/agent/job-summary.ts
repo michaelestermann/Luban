@@ -1,4 +1,5 @@
 import { SnapmakerA150Machine, SnapmakerA250Machine, SnapmakerA350Machine } from '../../machines';
+import i18n from '../i18n';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyState = any;
@@ -32,25 +33,35 @@ export function plannedJob(state: AnyState, before: PlannedStep[] = [], mode = '
     };
 }
 
+const t = (text: string, options = {}) => i18n._(`key-Agent/Approval-${text}`, options);
+
+export const machineLabel = (name: string | null | undefined, state: AnyState) => name
+    || state.workspace?.activeMachine?.fullName || state.machine?.activeMachine?.fullName || 'Snapmaker';
+
+/** What a start would do: the first line names the job, each further line one detail (time, homing, origin). */
 export function startSummary(state: AnyState, params: { laserFocus?: string; materialThicknessMm?: number }, before: PlannedStep[] = [], mode = '') {
     const job = plannedJob(state, before, mode);
-    let laser = '';
-    if (job.laserHeightAtStart) {
-        laser = params.laserFocus === 'material_thickness' ? ` Laser focus: material ${params.materialThicknessMm} mm thick.` : ' Laser focus: the current height.';
-    } else if (job.head === 'laser') {
-        laser = ' The laser uses the work origin and focus set on the machine.';
-    } else if (job.head === 'cnc') {
-        laser = ' The CNC starts at the work origin set on the machine (check the bit and that the material is clamped).';
+    const what = { file: job.fileName || '?', machine: machineLabel(job.machineName, state), toolHead: job.toolHead };
+    const lines = [job.toolHead ? t('Start "{{- file}}" on {{- machine}} ({{- toolHead}}).', what) : t('Start "{{- file}}" on {{- machine}}.', what)];
+    if (job.minutes) {
+        lines.push(t('About {{minutes}} min.', { minutes: job.minutes }));
     }
     const w = state.workspace || {};
-    let homing = '';
     if (!w.isConnected) {
-        homing = ' It homes first if it was just switched on.';
+        lines.push(t('It homes first if it was just switched on.'));
     } else if (w.isHomed === false) {
-        homing = ' It homes first (the axes move to their start position).';
+        lines.push(t('It homes first (the axes move to their start position).'));
     }
-    return `Start "${job.fileName || 'no file'}" on ${job.machineName || 'the machine'}${job.toolHead ? ` (${job.toolHead})` : ''}.`
-        + `${job.minutes ? ` About ${job.minutes} min.` : ''}${homing}${laser}`;
+    if (job.laserHeightAtStart) {
+        lines.push(params.laserFocus === 'material_thickness'
+            ? t('Laser focus: material {{thickness}} mm thick.', { thickness: params.materialThicknessMm })
+            : t('Laser focus: the current height.'));
+    } else if (job.head === 'laser') {
+        lines.push(t('The laser uses the work origin and focus set on the machine.'));
+    } else if (job.head === 'cnc') {
+        lines.push(t('The CNC starts at the work origin set on the machine (check the bit and that the material is clamped).'));
+    }
+    return lines.join('\n');
 }
 
 /**

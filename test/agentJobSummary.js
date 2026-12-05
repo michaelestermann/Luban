@@ -1,6 +1,26 @@
+import path from 'path';
 import test from 'tape';
 import { SnapmakerA350Machine, SnapmakerArtisanMachine } from '../src/app/machines';
 import { machineMismatch, plannedJob, startSummary } from '../src/app/lib/agent/job-summary';
+
+// the i18next instance the app module resolves, with the real English and German texts
+// eslint-disable-next-line import/no-dynamic-require
+const i18next = require(require.resolve('i18next', { paths: [path.join(__dirname, '../src/app/lib')] }));
+const resources = (lng) => ({ resource: require(`../src/app/resources/i18n/${lng}/resource.json`) }); // eslint-disable-line
+
+test('agent job summary: setup', async (t) => {
+    await i18next.init({
+        lng: 'en',
+        fallbackLng: 'en',
+        resources: { en: resources('en'), de: resources('de') },
+        ns: ['resource'],
+        defaultNS: 'resource',
+        keySeparator: false,
+        nsSeparator: false,
+        interpolation: { escapeValue: false }
+    });
+    t.end();
+});
 
 const notConnected = (machine) => ({
     workspace: { isConnected: false },
@@ -34,7 +54,20 @@ test('agent job summary: without a batch it describes the loaded workspace job',
         workspace: { isConnected: true, server: { name: 'Snapy' }, headType: 'printing', toolHead: 'single', gcodeFile: { name: 'a.gcode', estimated_time: '600' } },
         machine: {}
     };
-    t.equal(startSummary(state, {}), 'Start "a.gcode" on Snapy (single). About 10 min.');
+    t.equal(startSummary(state, {}), 'Start "a.gcode" on Snapy (single).\nAbout 10 min.', 'one detail per line');
+    t.end();
+});
+
+test('agent job summary: it is shown in the language of Luban', async (t) => {
+    const state = {
+        workspace: { isConnected: true, server: { name: 'Snapy' }, headType: 'laser', toolHead: '40W Laser Module', gcodeFile: { name: 'a.nc', estimated_time: 600 } },
+        machine: {}
+    };
+    await i18next.changeLanguage('de');
+    const summary = startSummary(state, {});
+    await i18next.changeLanguage('en');
+    t.equal(summary, '„a.nc“ auf Snapy (40W Laser Module) starten.\nEtwa 10 Min.\n'
+        + 'Der Laser verwendet den an der Maschine eingestellten Arbeitsursprung und Fokus.');
     t.end();
 });
 
