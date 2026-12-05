@@ -50,7 +50,7 @@ export const mcpServerCommand = (mainDir) => {
         path.resolve(mainDir, '..', '..', 'src', 'agent-mcp', 'luban-mcp.js')
     ];
     const script = candidates.find((file) => fs.existsSync(file)) || candidates[0];
-    return { command: process.execPath, args: [script], env: { ELECTRON_RUN_AS_NODE: '1' } };
+    return { command: process.execPath, args: [script], env: { ELECTRON_RUN_AS_NODE: '1', LUBAN_USER_DATA: app.getPath('userData') } };
 };
 
 export const registerMcpCommandIpc = (mainDir) => {

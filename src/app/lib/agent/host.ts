@@ -2,7 +2,7 @@ import socketController from '../socket-controller';
 import { machineStore } from '../../store/local-storage';
 import { registerAppCommands, statusOf } from './commands/app';
 import { registerPrintingCommands } from './commands/printing';
-import { AgentPolicy, checkAccess, DEFAULT_POLICY } from './policy';
+import { AgentPolicy, checkAccess, DEFAULT_POLICY, OFF_MESSAGE } from './policy';
 import { CommandRegistry } from './registry';
 
 const POLICY_KEY = 'agent.policy';
@@ -48,7 +48,12 @@ export function startAgentHost(store: any): void {
 
     const methods: Record<string, (params) => Promise<unknown>> = {
         policy: async () => getAgentPolicy(),
-        find: async ({ query, limit }) => registry.find(query, limit),
+        find: async ({ query, limit }) => {
+            if (!checkAccess(getAgentPolicy().level, 'read', 'ask').allowed) {
+                throw new Error(OFF_MESSAGE);
+            }
+            return registry.find(query, limit);
+        },
         call: async ({ id, params }) => guarded(id, params),
         batch: async ({ steps }: { steps: BatchStep[] }) => {
             const results = [];
