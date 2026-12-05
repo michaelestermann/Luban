@@ -28,7 +28,8 @@ const deps = [
     '@babel/runtime', // 'babel-runtime' is required for electron app
     'debug', // 'debug' is required for electron app
     '@electron/remote', // '@electron/remote/main' is required
-    '@sentry/electron'
+    '@sentry/electron',
+    'socket.io-client' // luban-mcp (src/agent-mcp) runs from the app bundle
 ].concat(findImports(files, { flatten: true })).sort();
 
 pkgApp.name = pkg.name;

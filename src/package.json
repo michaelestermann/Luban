@@ -79,6 +79,7 @@
     "shortid": "2.2.17",
     "snapmaker-luban-engine": "^0.9.1",
     "socket.io": "4.8.4",
+    "socket.io-client": "4.8.4",
     "socketio-jwt": "4.5.1",
     "spawn-default-shell": "2.0.0",
     "static-eval": "2.0.5",

@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import { app, ipcMain, nativeImage } from 'electron';
 
 /** Luban was started by luban-mcp to work without a window. */
@@ -39,4 +41,18 @@ export const registerAgentWindowIpc = (getWindow) => {
         }
         return image.toDataURL();
     });
+};
+
+/** How an AI client starts luban-mcp: this app's Electron run as Node with the bundled script. */
+export const mcpServerCommand = (mainDir) => {
+    const candidates = [
+        path.join(mainDir, 'agent-mcp', 'luban-mcp.js'),
+        path.resolve(mainDir, '..', '..', 'src', 'agent-mcp', 'luban-mcp.js')
+    ];
+    const script = candidates.find((file) => fs.existsSync(file)) || candidates[0];
+    return { command: process.execPath, args: [script], env: { ELECTRON_RUN_AS_NODE: '1' } };
+};
+
+export const registerMcpCommandIpc = (mainDir) => {
+    ipcMain.handle('agent:mcp-command', () => mcpServerCommand(mainDir));
 };

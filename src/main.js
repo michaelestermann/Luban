@@ -20,7 +20,7 @@ import DataStorage from './DataStorage';
 import MenuBuilder, { addRecentFile, cleanAllRecentFiles } from './electron-app/Menu';
 import { configureWindow } from './electron-app/window';
 import installShowOnReady from './electron-app/window-show-fallback';
-import { hideForAgent, isHiddenLaunch, registerAgentWindowIpc, revealWindow, startedHidden } from './electron-app/agent-window';
+import { hideForAgent, isHiddenLaunch, registerAgentWindowIpc, registerMcpCommandIpc, revealWindow, startedHidden } from './electron-app/agent-window';
 import { appendPendingFiles, projectPathsFromArgv } from './electron-app/argv-files';
 import pkg from './package.json';
 
@@ -365,6 +365,7 @@ const showMainWindow = async () => {
     if (!agentIpcRegistered) {
         agentIpcRegistered = true;
         registerAgentWindowIpc(() => mainWindow);
+        registerMcpCommandIpc(__dirname);
     }
     // Monitor policy links, do not allow redirection
     window.webContents.on('did-attach-webview', (_e, webContent) => {

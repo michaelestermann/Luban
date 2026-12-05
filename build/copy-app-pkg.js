@@ -25,6 +25,13 @@ function ensureDirSync(dir) {
   fs.copyFileSync(srcPkg, rootDest);
   fs.copyFileSync(srcPkg, srcDest);
 
+  // 3) src/agent-mcp — luban-mcp, run by AI clients with Electron's Node (ELECTRON_RUN_AS_NODE)
+  const agentSrc = path.resolve(__dirname, '../src/agent-mcp');
+  const agentDest = path.join(distSrcDir, 'agent-mcp');
+  ensureDirSync(agentDest);
+  fs.readdirSync(agentSrc).forEach((file) => fs.copyFileSync(path.join(agentSrc, file), path.join(agentDest, file)));
+  console.log(`Copied ${agentSrc} -> ${agentDest}`);
+
   console.log(`Copied ${srcPkg} -> ${rootDest}`);
   console.log(`Copied ${srcPkg} -> ${srcDest}`);
 })();

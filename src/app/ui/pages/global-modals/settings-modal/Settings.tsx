@@ -13,6 +13,7 @@ import confirm from '../../../../lib/confirm';
 import i18n from '../../../../lib/i18n';
 import api from '../../../../api';
 import Anchor from '../../../components/Anchor';
+import AiAccess from './AiAccess/AiAccess';
 import Download from './Download';
 import General from './General';
 import MachineSettings from './MachineSettings';
@@ -55,6 +56,12 @@ class Settings extends React.PureComponent {
             path: 'machine',
             title: i18n._('key-App/Settings/Settings-Machine Settings'),
             component: (props) => <MachineSettings {...props} />
+        },
+        isElectron() && {
+            id: 'ai',
+            path: 'ai',
+            title: i18n._('key-App/Settings/AiAccess-AI Access'),
+            component: () => <AiAccess />
         },
         {
             id: 'port',
