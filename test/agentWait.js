@@ -1,5 +1,5 @@
 import test from 'tape';
-import { waitFor } from '../src/app/lib/agent/wait';
+import { pollFor, waitFor } from '../src/app/lib/agent/wait';
 
 const fakeStore = (state) => {
     let listeners = [];
@@ -40,6 +40,18 @@ test('agent waitFor: rejects on timeout with what it waited for', async (t) => {
     } catch (e) {
         t.ok(/waiting for the slice/.test(e.message), e.message);
         t.equal(store.count(), 0);
+    }
+    t.end();
+});
+
+test('agent pollFor: resolves when the probe answers and times out otherwise', async (t) => {
+    let n = 0;
+    t.equal(await pollFor(() => (++n >= 3 ? 'ok' : undefined), 1000, 'n', 5), 'ok');
+    try {
+        await pollFor(() => undefined, 30, 'the arrangement', 5);
+        t.fail('no error');
+    } catch (e) {
+        t.ok(/waiting for the arrangement/.test(e.message), e.message);
     }
     t.end();
 });

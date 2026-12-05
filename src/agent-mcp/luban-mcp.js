@@ -240,7 +240,7 @@ function createServer({ luban, cwd = process.cwd(), guideText }) {
         guide: async () => [text(guideText())],
         status: async () => {
             const [reply, policy] = [await callCommand('app.status', {}), await luban.call('policy', {})];
-            return toContent({ result: { ...reply.result, access: policy } });
+            return toContent({ result: { ...reply.result, access: policy.result }, context: undefined });
         },
         find_commands: async ({ query, limit }) => toContent(await luban.call('find', { query, limit })),
         call_command: async ({ id, params }) => toContent(await callCommand(id, params)),

@@ -4,7 +4,7 @@ import { STEP_STAGE } from '../../manager/ProgressManager';
 import { agentProviders } from '../providers';
 import type { CommandRegistry } from '../registry';
 import type { StoreLike } from '../wait';
-import { waitFor } from '../wait';
+import { pollFor, waitFor } from '../wait';
 import { switchMode } from './app';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -44,6 +44,13 @@ const base64ToFile = (name: string, dataBase64: string): File => {
 export function registerPrintingCommands(registry: CommandRegistry, store: Store): void {
     const printing = () => store.getState().printing;
 
+    // the printing page loads the material and quality presets when it opens
+    const ensurePrinting = async () => {
+        await switchMode(store, 'printing');
+        await waitFor(store, (st) => (st.printing.materialDefinitions?.length && st.printing.qualityDefinitions?.length ? true : undefined),
+            30000, 'the printing presets');
+    };
+
     registry.register({
         id: 'printing.materials.list',
         label: 'List print materials',
@@ -51,6 +58,7 @@ export function registerPrintingCommands(registry: CommandRegistry, store: Store
         cls: 'read',
         params: { type: 'object', properties: {} },
         handler: async () => {
+            await ensurePrinting();
             const { materialDefinitions = [], defaultMaterialId, defaultMaterialIdRight } = printing();
             return {
                 selected: { left: defaultMaterialId, right: defaultMaterialIdRight || null },
@@ -70,6 +78,7 @@ export function registerPrintingCommands(registry: CommandRegistry, store: Store
             properties: { id: { type: 'string' }, extruder: { type: 'string', enum: ['left', 'right'] } }
         },
         handler: async ({ id, extruder }) => {
+            await ensurePrinting();
             const { materialDefinitions = [] } = printing();
             const preset = materialDefinitions.find((p) => p.definitionId === id);
             if (!preset) {
@@ -87,6 +96,7 @@ export function registerPrintingCommands(registry: CommandRegistry, store: Store
         cls: 'read',
         params: { type: 'object', properties: {} },
         handler: async () => {
+            await ensurePrinting();
             const { qualityDefinitions = [], activePresetIds = {} } = printing();
             return {
                 selected: activePresetIds[LEFT_EXTRUDER] || null,
@@ -102,6 +112,7 @@ export function registerPrintingCommands(registry: CommandRegistry, store: Store
         cls: 'edit',
         params: { type: 'object', required: ['id'], properties: { id: { type: 'string' } } },
         handler: async ({ id }) => {
+            await ensurePrinting();
             const { qualityDefinitions = [] } = printing();
             const preset = qualityDefinitions.find((p) => p.definitionId === id);
             if (!preset) {
@@ -161,15 +172,16 @@ export function registerPrintingCommands(registry: CommandRegistry, store: Store
         cls: 'edit',
         params: { type: 'object', properties: {} },
         handler: async () => {
+            const progress = printing().progressStatesManager;
             store.dispatch(printingActions.arrangeAllModels());
-            const arranged = await waitFor(store, (s) => {
-                if (s.printing.stage === STEP_STAGE.PRINTING_ARRANGE_MODELS_FAILED) {
-                    return false;
-                }
-                return s.printing.stage === STEP_STAGE.PRINTING_ARRANGE_MODELS_SUCCESS ? true : undefined;
-            }, 60000, 'the arrangement');
-            if (!arranged) {
-                throw new Error('Luban could not arrange the models on the plate (too many or too large).');
+            // the progress manager is marked done (2) or failed (3) after the last state update of the arrangement
+            const finished = await pollFor(() => (progress.state === 2 || progress.state === 3 ? progress.state : undefined), 60000, 'the arrangement');
+            if (finished === 3) {
+                throw new Error('Luban could not arrange the models on the plate.');
+            }
+            const { showArrangeModelsError } = store.getState().appGlobal || {};
+            if (showArrangeModelsError) {
+                return { models: modelsOf(store.getState()), warning: 'Not every model fits on the plate; some were placed outside it.' };
             }
             return { models: modelsOf(store.getState()) };
         }
@@ -199,12 +211,20 @@ export function registerPrintingCommands(registry: CommandRegistry, store: Store
             if (outcome === 'failed') {
                 throw new Error('Slicing failed in Luban. Check the models (repair) and the settings.');
             }
+            // the sliced preview (layers on the plate) follows; a screenshot right after the slice should show it
+            const previewShown = await waitFor(store, (st) => {
+                if (st.printing.stage === STEP_STAGE.PRINTING_PREVIEW_FAILED) {
+                    return false;
+                }
+                return st.printing.displayedType === 'gcode' ? true : undefined;
+            }, 60000, 'the G-code preview').catch(() => false);
             const { gcodeFile, printTime, filamentLength, filamentWeight } = printing();
             return {
                 gcodeFile: gcodeFile.uploadName,
                 printTimeSeconds: Math.round(printTime || 0),
                 filamentLengthMm: filamentLength ?? null,
-                filamentWeightG: filamentWeight ?? null
+                filamentWeightG: filamentWeight ?? null,
+                previewShown
             };
         }
     });
