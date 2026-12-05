@@ -10,7 +10,7 @@ import { MachineAgent } from '../../../flux/workspace/MachineAgent';
 import { ConnectionType } from '../../../flux/workspace/state';
 import { L2WLaserToolModule } from '../../../machines/snapmaker-2-toolheads';
 import { sendJobToWorkspace } from '../../../ui/widgets/CncLaserOutput/load-gcode-to-workspace';
-import { SM2_MACHINES, startSummary } from '../job-summary';
+import { plannedJob, SM2_MACHINES, startSummary } from '../job-summary';
 import { agentProviders } from '../providers';
 import type { CommandRegistry } from '../registry';
 import type { StoreLike } from '../wait';
@@ -223,6 +223,14 @@ export function registerMachineCommands(registry: CommandRegistry, store: Store)
             properties: {
                 laserFocus: { type: 'string', enum: LASER_FOCUS },
                 materialThicknessMm: { type: 'number', minimum: 0 }
+            }
+        },
+        precheck: (params, state, before) => {
+            const job = plannedJob(state, before, currentMode());
+            if (!job.fileName) {
+                throw new Error(job.head && job.head !== 'printing'
+                    ? `There is no ${job.head} G-code to start. Generate it first.`
+                    : 'There is no job to start. Slice or generate the G-code first.');
             }
         },
         approvalSummary: (params, state, before) => startSummary(state, params, before, currentMode()),

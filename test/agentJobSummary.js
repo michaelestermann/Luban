@@ -1,6 +1,6 @@
 import test from 'tape';
 import { SnapmakerA350Machine, SnapmakerArtisanMachine } from '../src/app/machines';
-import { startSummary } from '../src/app/lib/agent/job-summary';
+import { plannedJob, startSummary } from '../src/app/lib/agent/job-summary';
 
 const notConnected = (machine) => ({
     workspace: { isConnected: false },
@@ -35,5 +35,14 @@ test('agent job summary: without a batch it describes the loaded workspace job',
         machine: {}
     };
     t.equal(startSummary(state, {}), 'Start "a.gcode" on Snapy (single). About 10 min.');
+    t.end();
+});
+
+test('agent job summary: a load of a mode without G-code plans no file (the start is refused before asking)', (t) => {
+    const state = notConnected(SnapmakerArtisanMachine);
+    state.laser.gcodeFile = null;
+    const job = plannedJob(state, [{ id: 'machine.job.load', params: { from: 'laser' } }]);
+    t.equal(job.head, 'laser');
+    t.equal(job.fileName, null);
     t.end();
 });

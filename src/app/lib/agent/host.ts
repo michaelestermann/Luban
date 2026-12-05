@@ -62,9 +62,14 @@ export function startAgentHost(store: any): void {
         return def?.approvalSummary ? def.approvalSummary(params as Record<string, unknown>, store.getState(), before) : `${def?.label || id}`;
     };
 
+    const precheck = (id: string, params: unknown, before: BatchStep[] = []) => {
+        registry.get(id)?.precheck?.(params as Record<string, unknown>, store.getState(), before);
+    };
+
     const call = async (id: string, params: unknown = {}, approvalToken?: string) => {
         const access = accessFor(id);
         if (access.needsApproval && !approvals.consume(approvalToken, id, params)) {
+            precheck(id, params);
             return { needsApproval: approvals.request(id, params, summaryOf(id, params)) };
         }
         return registry.call(id, params, { approved: access.needsApproval });
@@ -73,6 +78,13 @@ export function startAgentHost(store: any): void {
     const batch = async (steps: BatchStep[], approvalToken?: string) => {
         const asking = steps.filter((step) => accessFor(step.id).needsApproval);
         if (asking.length && !approvals.consume(approvalToken, 'batch', steps)) {
+            for (let i = 0; i < steps.length; i++) {
+                try {
+                    precheck(steps[i].id, steps[i].params || {}, steps.slice(0, i));
+                } catch (e) {
+                    return { completed: [], failed: { index: i, id: steps[i].id, error: e.message } };
+                }
+            }
             const summary = asking.map((step) => `• ${summaryOf(step.id, step.params || {}, steps.slice(0, steps.indexOf(step)))}`).join('\n');
             return { needsApproval: approvals.request('batch', steps, summary) };
         }

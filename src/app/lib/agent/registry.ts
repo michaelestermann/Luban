@@ -24,6 +24,9 @@ export interface CommandDef<P = Record<string, unknown>> {
     cls: CommandClass;
     params: JSONSchema;
     handler: (params: P, ctx: CommandContext) => Promise<unknown>;
+    /** throws when the command cannot run anyway, so the user is not asked to approve it */
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    precheck?: (params: P, state: any, before?: { id: string; params?: Record<string, unknown> }[]) => void;
     /**
      * execute commands: what the user approves under "Ask first" (machine, file, material, time, steps). `before`: the
      * steps of the same batch that run first (a connect or load the summary can name).
