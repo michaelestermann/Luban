@@ -1114,6 +1114,7 @@
     "key-App/Settings/AiAccess-Ask me before each job": "Ask me before each job",
     "key-App/Settings/AiAccess-Just do it": "Just do it",
     "key-App/Settings/AiAccess-Add Luban to your AI client (e.g. Claude) as an MCP server:": "Add Luban to your AI client (e.g. Claude) as an MCP server:",
+    "key-Agent/Approval-Allow the AI assistant to control the machine?": "Allow the AI assistant to control the machine?",
     "key-App/Settings/Settings-General": "Informations générales",
     "key-App/Settings/Settings-Machine Settings": "Paramètres de la machine",
     "key-App/Settings/Settings-Reset All User Settings": "Réinitialiser tous les paramètres utilisateur",

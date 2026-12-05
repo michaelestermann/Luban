@@ -1,6 +1,7 @@
 import React from 'react';
 
 import confirm from '../confirm';
+import i18n from '../i18n';
 import socketController from '../socket-controller';
 import { machineStore } from '../../store/local-storage';
 import { APPROVAL_TTL_MS, createApprovals } from './approvals';
@@ -133,7 +134,7 @@ export function startAgentHost(store: any): void {
                 })
                 .catch(() => undefined);
             const approved = await confirm({
-                title: 'Allow the AI assistant to control the machine?',
+                title: i18n._('key-Agent/Approval-Allow the AI assistant to control the machine?'),
                 body: React.createElement('div', { style: { whiteSpace: 'pre-line' } }, summary),
                 dismissWhen
             });
