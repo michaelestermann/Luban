@@ -43,20 +43,20 @@ const Output: React.FC = () => {
     const thumbnail = useRef(null);
     // 4.17 tabs: the loaded G-code is shown in the Workspace tab (toast with "Back to …")
     const openWorkspace = useOpenWorkspace(HEAD_PRINTING);
-    const loadToWorkspace = useCallback(async () => {
+    const loadToWorkspace = useCallback(async (renderImmediately = false) => {
         if (!gcodeFile) {
             return;
         }
         if (!gcodeFile.thumbnail) {
             gcodeFile.thumbnail = thumbnail.current?.getDataURL() || defaultThumbnail;
         }
-        const count: number = await dispatch(sendJobToWorkspace(HEAD_PRINTING, [gcodeFile])) as unknown as number;
+        const count: number = await dispatch(sendJobToWorkspace(HEAD_PRINTING, [gcodeFile], renderImmediately)) as unknown as number;
         if (count > 0) {
             openWorkspace(count);
             window.scrollTo(0, 0);
         }
     }, [dispatch, gcodeFile, defaultThumbnail, openWorkspace]);
-    useEffect(() => agentProviders.set('printing.loadToWorkspace', loadToWorkspace), [loadToWorkspace]);
+    useEffect(() => agentProviders.set('printing.loadToWorkspace', async () => loadToWorkspace(true)), [loadToWorkspace]);
 
     const actions = {
         onToggleDisplayGcode: () => {

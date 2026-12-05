@@ -223,7 +223,7 @@ export function registerPrintingCommands(registry: CommandRegistry, store: Store
             return {
                 gcodeFile: gcodeFile.uploadName,
                 printTimeSeconds: Math.round(printTime || 0),
-                filamentLengthMm: filamentLength ?? null,
+                filamentLengthM: filamentLength ?? null,
                 filamentWeightG: filamentWeight ?? null,
                 previewShown
             };
