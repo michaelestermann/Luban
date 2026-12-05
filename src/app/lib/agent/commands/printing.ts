@@ -3,6 +3,7 @@ import { actions as printingActions } from '../../../flux/printing';
 import { STEP_STAGE } from '../../manager/ProgressManager';
 import i18n from '../../i18n';
 import { agentProviders } from '../providers';
+import { modelWarnings } from '../model-warnings';
 import type { CommandRegistry } from '../registry';
 import type { StoreLike } from '../wait';
 import { pollFor, waitFor } from '../wait';
@@ -22,16 +23,20 @@ const presetSummary = (preset) => ({
 
 const extruderStack = (extruder?: string) => (extruder === 'right' ? RIGHT_EXTRUDER : LEFT_EXTRUDER);
 
-const modelsOf = (state: AnyState) => (state.printing.modelGroup?.models || []).map((model) => ({
-    id: model.modelID,
-    name: model.modelName,
-    visible: model.visible !== false,
-    size: model.boundingBox ? {
-        x: +(model.boundingBox.max.x - model.boundingBox.min.x).toFixed(2),
-        y: +(model.boundingBox.max.y - model.boundingBox.min.y).toFixed(2),
-        z: +(model.boundingBox.max.z - model.boundingBox.min.z).toFixed(2)
-    } : null
-}));
+const modelsOf = (state: AnyState) => (state.printing.modelGroup?.models || []).map((model) => {
+    const warnings = modelWarnings(model);
+    return {
+        id: model.modelID,
+        name: model.modelName,
+        visible: model.visible !== false,
+        size: model.boundingBox ? {
+            x: +(model.boundingBox.max.x - model.boundingBox.min.x).toFixed(2),
+            y: +(model.boundingBox.max.y - model.boundingBox.min.y).toFixed(2),
+            z: +(model.boundingBox.max.z - model.boundingBox.min.z).toFixed(2)
+        } : null,
+        ...(warnings.length ? { warnings } : {})
+    };
+});
 
 const base64ToFile = (name: string, dataBase64: string): File => {
     const binary = atob(dataBase64);
@@ -163,6 +168,25 @@ export function registerPrintingCommands(registry: CommandRegistry, store: Store
         handler: async () => {
             store.dispatch(printingActions.removeAllModels());
             return { models: modelsOf(store.getState()) };
+        }
+    });
+
+    registry.register({
+        id: 'printing.models.repair',
+        label: 'Repair damaged models',
+        doc: 'Repair every model whose mesh is damaged (the models list shows a warning for them).',
+        cls: 'edit',
+        params: { type: 'object', properties: {} },
+        handler: async () => {
+            await switchMode(store, 'printing');
+            const damaged = printing().modelGroup.models.filter((model) => model.needRepair);
+            if (!damaged.length) {
+                return { models: modelsOf(store.getState()) };
+            }
+            damaged.forEach((model, i) => store.dispatch(printingActions.selectTargetModel(model, i > 0)));
+            const { allPepaired: allRepaired } = await store.dispatch(printingActions.repairSelectedModels());
+            store.dispatch(printingActions.unselectAllModels());
+            return { models: modelsOf(store.getState()), ...(allRepaired ? {} : { warning: 'Luban could not repair every model.' }) };
         }
     });
 
