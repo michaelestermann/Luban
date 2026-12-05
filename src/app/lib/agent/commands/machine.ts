@@ -8,9 +8,9 @@ import connectActions from '../../../flux/workspace/actions-connect';
 import discoverActions from '../../../flux/workspace/actions-discover';
 import { MachineAgent } from '../../../flux/workspace/MachineAgent';
 import { ConnectionType } from '../../../flux/workspace/state';
-import { SnapmakerA150Machine, SnapmakerA250Machine, SnapmakerA350Machine } from '../../../machines';
 import { L2WLaserToolModule } from '../../../machines/snapmaker-2-toolheads';
 import { sendJobToWorkspace } from '../../../ui/widgets/CncLaserOutput/load-gcode-to-workspace';
+import { SM2_MACHINES, startSummary } from '../job-summary';
 import { agentProviders } from '../providers';
 import type { CommandRegistry } from '../registry';
 import type { StoreLike } from '../wait';
@@ -63,8 +63,7 @@ const LASER_FOCUS = ['current_height', 'material_thickness'];
 
 // Snapmaker 2.0 lasers take their height at the start (Luban's laser start dialog); the newer machines use the work
 // origin and focus set on the machine
-const takesLaserHeightAtStart = (w: AnyState) => w.headType === 'laser'
-    && [SnapmakerA150Machine.identifier, SnapmakerA250Machine.identifier, SnapmakerA350Machine.identifier].includes(w.activeMachine?.identifier);
+const takesLaserHeightAtStart = (w: AnyState) => w.headType === 'laser' && SM2_MACHINES.includes(w.activeMachine?.identifier);
 
 // SACP machines report stopped or completed, the others go back to idle
 const STOPPED = [WorkflowStatus.Idle, WorkflowStatus.Stopped, WorkflowStatus.Completed];
@@ -226,19 +225,7 @@ export function registerMachineCommands(registry: CommandRegistry, store: Store)
                 materialThicknessMm: { type: 'number', minimum: 0 }
             }
         },
-        approvalSummary: ({ laserFocus, materialThicknessMm }, state) => {
-            const w = state.workspace;
-            const file = w.gcodeFile;
-            const time = file?.estimated_time ? ` Estimated time: ${Math.round(Number(file.estimated_time) / 60)} min.` : '';
-            let laser = '';
-            if (takesLaserHeightAtStart(w)) {
-                laser = laserFocus === 'material_thickness' ? ` Laser focus: material ${materialThicknessMm} mm thick.` : ' Laser focus: the current height.';
-            } else if (w.headType === 'laser') {
-                laser = ' The laser uses the work origin and focus set on the machine.';
-            }
-            return `Start "${file?.name || file?.uploadName || 'no file'}" on ${w.server?.name || 'the machine'} `
-                + `(${w.toolHead || w.headType || 'unknown toolhead'}).${time}${laser}`;
-        },
+        approvalSummary: (params, state, before) => startSummary(state, params, before, currentMode()),
         handler: async ({ laserFocus, materialThicknessMm }) => {
             requireConnected();
             const { gcodeFile, workflowStatus } = workspace();

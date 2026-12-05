@@ -24,9 +24,12 @@ export interface CommandDef<P = Record<string, unknown>> {
     cls: CommandClass;
     params: JSONSchema;
     handler: (params: P, ctx: CommandContext) => Promise<unknown>;
-    /** execute commands: what the user approves under "Ask first" (machine, file, material, time, steps) */
+    /**
+     * execute commands: what the user approves under "Ask first" (machine, file, material, time, steps). `before`: the
+     * steps of the same batch that run first (a connect or load the summary can name).
+     */
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    approvalSummary?: (params: P, state: any) => string;
+    approvalSummary?: (params: P, state: any, before?: { id: string; params?: Record<string, unknown> }[]) => string;
 }
 
 export interface CommandSummary {

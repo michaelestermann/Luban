@@ -329,7 +329,7 @@ function createServer({ luban, cwd = process.cwd(), guideText, request = null })
             }
         }
         const reply = await luban.call('approval.dialog', { token }, 10 * 60 * 1000);
-        return !!(reply.result && reply.result.approved);
+        return !!(reply.result && reply.result.approved) || (reply.result && reply.result.expired ? 'expired' : false);
     }
 
     /** A host call that may answer needsApproval: get the user's approval, then call again with the token. */
@@ -339,7 +339,11 @@ function createServer({ luban, cwd = process.cwd(), guideText, request = null })
         if (!needs) {
             return reply;
         }
-        if (!(await askApproval(needs))) {
+        const approved = await askApproval(needs);
+        if (approved === 'expired') {
+            throw new Error(`The user did not answer the approval in Luban within 5 minutes: ${needs.summary}`);
+        }
+        if (!approved) {
             throw new Error(`The user did not approve: ${needs.summary}`);
         }
         return luban.call(method, { ...params, approvalToken: needs.token });

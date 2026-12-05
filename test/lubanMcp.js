@@ -171,3 +171,17 @@ test('luban-mcp: start_job connects, loads and starts with the laser focus in on
     ]);
     t.end();
 });
+
+test('luban-mcp: an approval left unanswered in Luban is reported as such, and nothing runs', async (t) => {
+    const luban = fakeLuban({
+        call: async () => ({ result: { needsApproval: { token: 't1', commandId: 'machine.job.resume', summary: 'Resume' } }, context: {} }),
+        'approval.dialog': async () => ({ result: { approved: false, expired: true }, context: {} })
+    });
+    const server = createServer({ luban, guideText: () => '' });
+    await server.handle({ jsonrpc: '2.0', id: 1, method: 'initialize', params: { capabilities: {} } });
+    const r = await callTool(server, 'call_command', { id: 'machine.job.resume' });
+    t.equal(r.result.isError, true);
+    t.ok(/did not answer the approval in Luban within 5 minutes/.test(r.result.content[0].text), r.result.content[0].text);
+    t.deepEqual(luban.calls.map(c => c.method), ['call', 'approval.dialog']);
+    t.end();
+});

@@ -1,13 +1,16 @@
+import React from 'react';
+
 import confirm from '../confirm';
 import socketController from '../socket-controller';
 import { machineStore } from '../../store/local-storage';
-import { createApprovals } from './approvals';
+import { APPROVAL_TTL_MS, createApprovals } from './approvals';
 import { registerAppCommands, statusOf } from './commands/app';
 import { registerLaserCommands } from './commands/laser';
 import { registerMachineCommands } from './commands/machine';
 import { registerPrintingCommands } from './commands/printing';
 import { AgentPolicy, checkAccess, DEFAULT_POLICY, OFF_MESSAGE } from './policy';
 import { CommandRegistry } from './registry';
+import { pollFor } from './wait';
 
 const POLICY_KEY = 'agent.policy';
 
@@ -54,9 +57,9 @@ export function startAgentHost(store: any): void {
         return access;
     };
 
-    const summaryOf = (id: string, params: unknown): string => {
+    const summaryOf = (id: string, params: unknown, before: BatchStep[] = []): string => {
         const def = registry.get(id);
-        return def?.approvalSummary ? def.approvalSummary(params as Record<string, unknown>, store.getState()) : `${def?.label || id}`;
+        return def?.approvalSummary ? def.approvalSummary(params as Record<string, unknown>, store.getState(), before) : `${def?.label || id}`;
     };
 
     const call = async (id: string, params: unknown = {}, approvalToken?: string) => {
@@ -70,7 +73,7 @@ export function startAgentHost(store: any): void {
     const batch = async (steps: BatchStep[], approvalToken?: string) => {
         const asking = steps.filter((step) => accessFor(step.id).needsApproval);
         if (asking.length && !approvals.consume(approvalToken, 'batch', steps)) {
-            const summary = asking.map((step) => `• ${summaryOf(step.id, step.params || {})}`).join('\n');
+            const summary = asking.map((step) => `• ${summaryOf(step.id, step.params || {}, steps.slice(0, steps.indexOf(step)))}`).join('\n');
             return { needsApproval: approvals.request('batch', steps, summary) };
         }
         const results = [];
@@ -108,16 +111,24 @@ export function startAgentHost(store: any): void {
             }
             const { ipcRenderer } = window.require('electron');
             ipcRenderer.send('agent:show-window');
+            // the dialog closes by itself when the request expires unanswered
+            let expired = false;
+            const dismissWhen = pollFor(() => (approvals.summaryOf(token) ? undefined : true), APPROVAL_TTL_MS + 5000, 'the approval', 1000)
+                .then(() => {
+                    expired = true;
+                })
+                .catch(() => undefined);
             const approved = await confirm({
                 title: 'Allow the AI assistant to control the machine?',
-                body: summary
+                body: React.createElement('div', { style: { whiteSpace: 'pre-line' } }, summary),
+                dismissWhen
             });
             if (approved) {
                 approvals.grant(token);
             } else {
                 approvals.decline(token);
             }
-            return { approved };
+            return { approved: approved && !expired, ...(expired ? { expired: true } : {}) };
         }
     };
 

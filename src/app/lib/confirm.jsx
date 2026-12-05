@@ -69,4 +69,13 @@ export default (options) => new Promise((resolve) => {
     };
 
     ReactDOM.render(<ConfirmHOC {...props} />, container);
+
+    // closes the dialog unanswered (resolving false) when the question no longer stands
+    options.dismissWhen?.then(() => {
+        if (container.isConnected) {
+            ReactDOM.unmountComponentAtNode(container);
+            container.remove();
+            resolve(false);
+        }
+    });
 });
