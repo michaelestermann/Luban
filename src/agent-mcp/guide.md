@@ -26,7 +26,8 @@ models. "This model" means the selection.
    Single settings (infill, supports, adhesion, layer height; temperatures, fan, retraction of the material):
    `call_command printing.settings.get` / `printing.settings.set {settings: {key: value}, target?: "material"}`, then slice
    again. They change the selected preset, as Luban's preset editor does.
-4. `preview` to show the user the plate or the sliced preview.
+4. `preview` to show the user the plate or the sliced preview. Moving, scaling or turning a model:
+   `call_command printing.model.transform {id, x?, y?, scalePercent?, heightMm?, rotationZDeg?}`, then slice again.
 5. To print: `start_job` (see below).
 
 ## Laser: "engrave this SVG"
@@ -41,7 +42,9 @@ models. "This model" means the selection.
 2. `laser_job {files, preset}` — imports (adds to the canvas, `clear: true` to start fresh), creates the toolpath,
    generates the G-code. Check the object sizes in mm (an SVG without units may come out far too small or large) and
    `estimatedTimeSeconds` > 0.
-3. `preview` to show the canvas; the objects are placed at the canvas centre. Moving or scaling them: `find_commands`.
+3. `preview` to show the canvas; the objects are placed at the canvas centre. Moving, sizing or turning one:
+   `call_command laser.model.transform {id, x?, y?, widthMm?, heightMm?, rotationDeg?}` (`cnc.model.transform` for CNC),
+   then generate the G-code again.
 4. Before starting: the material must lie on the machine, and the laser needs its focus.
    - Artisan, Ray, J1 and other newer machines: the job uses the **work origin and focus set on the machine**. Ask the
      user to place the material and set the origin (with focus or thickness measurement) on the touchscreen first.

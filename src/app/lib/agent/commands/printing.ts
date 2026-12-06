@@ -35,6 +35,7 @@ const modelsOf = (state: AnyState) => (state.printing.modelGroup?.models || []).
         id: model.modelID,
         name: model.modelName,
         visible: model.visible !== false,
+        positionMm: { x: +Number(model.transformation?.positionX || 0).toFixed(2), y: +Number(model.transformation?.positionY || 0).toFixed(2) },
         size: model.boundingBox ? {
             x: +(model.boundingBox.max.x - model.boundingBox.min.x).toFixed(2),
             y: +(model.boundingBox.max.y - model.boundingBox.min.y).toFixed(2),
@@ -264,6 +265,60 @@ export function registerPrintingCommands(registry: CommandRegistry, store: Store
         params: { type: 'object', properties: {} },
         handler: async () => {
             store.dispatch(printingActions.removeAllModels());
+            return { models: modelsOf(store.getState()) };
+        }
+    });
+
+    registry.register<{ id: string; x?: number; y?: number; scalePercent?: number; heightMm?: number; rotationZDeg?: number }>({
+        id: 'printing.model.transform',
+        label: 'Move, scale or turn a model',
+        doc: 'Change one model on the plate (id from printing.models.list): x / y = its position in mm as the list shows it, '
+            + 'scalePercent (uniform, of its current size) or heightMm (uniform, to that height), rotationZDeg (turn on the plate). '
+            + 'The model stays on the plate. Slice again afterwards.',
+        cls: 'edit',
+        params: {
+            type: 'object',
+            required: ['id'],
+            properties: {
+                id: { type: 'string' },
+                x: { type: 'number' },
+                y: { type: 'number' },
+                scalePercent: { type: 'number', minimum: 1, maximum: 10000 },
+                heightMm: { type: 'number', minimum: 0.1, maximum: 1000 },
+                rotationZDeg: { type: 'number', minimum: -360, maximum: 360 }
+            }
+        },
+        handler: async ({ id, x, y, scalePercent, heightMm, rotationZDeg }) => {
+            await switchMode(store, 'printing');
+            const model = printing().modelGroup.models.find((m) => m.modelID === id);
+            if (!model) {
+                throw new Error(`No model "${id}" on the plate. Use printing.models.list.`);
+            }
+            store.dispatch(printingActions.selectTargetModel(model, false));
+            const tr = model.transformation;
+            const change: Record<string, number> = {};
+            let factor = scalePercent !== undefined ? scalePercent / 100 : 1;
+            if (heightMm !== undefined) {
+                const height = model.boundingBox.max.z - model.boundingBox.min.z;
+                factor = heightMm / height;
+            }
+            if (factor !== 1) {
+                change.scaleX = tr.scaleX * factor;
+                change.scaleY = tr.scaleY * factor;
+                change.scaleZ = tr.scaleZ * factor;
+            }
+            if (rotationZDeg !== undefined) {
+                change.rotationZ = (rotationZDeg * Math.PI) / 180;
+            }
+            if (x !== undefined) {
+                change.positionX = x;
+            }
+            if (y !== undefined) {
+                change.positionY = y;
+            }
+            store.dispatch(printingActions.updateSelectedModelTransformation(change));
+            store.dispatch(printingActions.onModelAfterTransform());
+            store.dispatch(printingActions.unselectAllModels());
             return { models: modelsOf(store.getState()) };
         }
     });

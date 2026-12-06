@@ -141,5 +141,42 @@ export function editorOf(store: Store, head: EditorHead) {
         };
     };
 
-    return { editor, ensure, modelsOf, toolPathsOf, importImage, clearModels, createToolPath, clearToolPaths, generateGcode };
+    /**
+     * Moves, sizes or turns one object as the Position & Size panel does. x / y: its center as modelsOf reports it (mm,
+     * y up); widthMm / heightMm keep the proportions unless both are given; rotationDeg counter-clockwise.
+     */
+    const transformModel = async (id: string, change: { x?: number; y?: number; widthMm?: number; heightMm?: number; rotationDeg?: number }) => {
+        await ensure();
+        const { modelGroup, SVGActions } = editor();
+        const model = modelGroup.getModel(id);
+        if (!model) {
+            throw new Error(`No object "${id}" on the ${head} canvas. Use ${head}.models.list.`);
+        }
+        await store.dispatch(editorActions.selectTargetModel(head, model, false, true));
+        const elements = () => editor().SVGActions.getSelectedElements();
+        const tr = () => SVGActions.getSelectedElementsTransformation();
+        if (change.widthMm !== undefined || change.heightMm !== undefined) {
+            const { width, height, scaleX, scaleY } = tr();
+            const w = width * Math.abs(scaleX);
+            const h = height * Math.abs(scaleY);
+            const newWidth = change.widthMm ?? (w * change.heightMm) / h;
+            const newHeight = change.heightMm ?? (h * change.widthMm) / w;
+            await store.dispatch(editorActions.resizeElementsImmediately(head, elements(), { newWidth, newHeight }));
+        }
+        if (change.rotationDeg !== undefined) {
+            await store.dispatch(editorActions.rotateElementsImmediately(head, elements(), { newAngle: -change.rotationDeg }));
+        }
+        if (change.x !== undefined) {
+            const current = Number(modelGroup.getModel(id).transformation.positionX || 0);
+            await store.dispatch(editorActions.moveElementsImmediately(head, elements(), { newX: tr().x + (change.x - current) }));
+        }
+        if (change.y !== undefined) {
+            const current = Number(modelGroup.getModel(id).transformation.positionY || 0);
+            // the canvas y points down
+            await store.dispatch(editorActions.moveElementsImmediately(head, elements(), { newY: tr().y - (change.y - current) }));
+        }
+        return { models: modelsOf() };
+    };
+
+    return { editor, ensure, modelsOf, toolPathsOf, importImage, clearModels, createToolPath, clearToolPaths, generateGcode, transformModel };
 }

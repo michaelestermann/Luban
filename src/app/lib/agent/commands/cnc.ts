@@ -58,6 +58,28 @@ export function registerCncCommands(registry: CommandRegistry, store: Store): vo
         handler: async ({ name, dataBase64, mode }) => cnc.importImage(name, dataBase64, mode || (/\.(svg|dxf)$/i.test(name) ? 'vector' : 'greyscale'))
     });
 
+    registry.register<{ id: string; x?: number; y?: number; widthMm?: number; heightMm?: number; rotationDeg?: number }>({
+        id: 'cnc.model.transform',
+        label: 'Move, size or turn an object',
+        doc: 'Change one object on the cnc canvas (id from cnc.models.list): x / y = its center in mm (as the list shows it), '
+            + 'widthMm or heightMm (the other follows in proportion; both to stretch), rotationDeg (counter-clockwise). '
+            + 'Regenerate the G-code afterwards.',
+        cls: 'edit',
+        params: {
+            type: 'object',
+            required: ['id'],
+            properties: {
+                id: { type: 'string' },
+                x: { type: 'number' },
+                y: { type: 'number' },
+                widthMm: { type: 'number', minimum: 0.1, maximum: 2000 },
+                heightMm: { type: 'number', minimum: 0.1, maximum: 2000 },
+                rotationDeg: { type: 'number', minimum: -360, maximum: 360 }
+            }
+        },
+        handler: async ({ id, ...change }) => cnc.transformModel(id, change)
+    });
+
     registry.register({
         id: 'cnc.models.clear',
         label: 'Remove all CNC objects',
