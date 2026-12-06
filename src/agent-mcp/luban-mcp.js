@@ -180,6 +180,25 @@ const TOOLS = [
         inputSchema: { type: 'object', properties: {} }
     },
     {
+        name: 'save_project',
+        description: 'Save a project (printing, laser or cnc; default: the active page) as a Luban project file. With a file already: '
+            + 'saves to it. Never saved: give `path` (ask the user where). An existing other file is replaced only with overwrite.',
+        inputSchema: {
+            type: 'object',
+            properties: {
+                mode: { type: 'string', enum: ['printing', 'laser', 'cnc'] },
+                path: { type: 'string', description: 'Where to save it (absolute, ~/..., or relative to your working directory)' },
+                overwrite: { type: 'boolean' }
+            }
+        }
+    },
+    {
+        name: 'close_project',
+        description: 'Close a project tab (id from list via call_command app.projects.list; default: the active page\'s project). '
+            + 'Unsaved changes: save first, or discard: true only when the user agreed to lose them.',
+        inputSchema: { type: 'object', properties: { id: { type: 'string' }, discard: { type: 'boolean' } } }
+    },
+    {
         name: 'preview',
         description: 'A screenshot of the Luban window: the plate, the sliced preview, the laser canvas or the workspace.',
         inputSchema: { type: 'object', properties: { maxWidth: { type: 'integer', minimum: 200, maximum: 2000 } } }
@@ -500,7 +519,15 @@ function createServer({ luban, cwd = process.cwd(), guideText, request = null })
         },
         pause_job: async () => toContent(await callCommand('machine.job.pause', {})),
         resume_job: async () => toContent(await callCommand('machine.job.resume', {})),
-        stop_job: async () => toContent(await callCommand('machine.job.stop', {}))
+        stop_job: async () => toContent(await callCommand('machine.job.stop', {})),
+        save_project: async ({ mode, path: file, overwrite }) => {
+            const params = { mode, overwrite };
+            if (file) {
+                params.path = file.startsWith('~') || path.isAbsolute(file) ? file : path.resolve(cwd, file);
+            }
+            return toContent(await callCommand('app.project.save', params));
+        },
+        close_project: async ({ id, discard }) => toContent(await callCommand('app.project.close', { id, discard }))
     };
 
     async function handle(message) {

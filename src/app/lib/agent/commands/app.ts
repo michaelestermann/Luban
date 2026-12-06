@@ -34,7 +34,7 @@ export function statusOf(state: any) {
     };
 }
 
-const hashHistory = {
+export const hashHistory = {
     get location() {
         return { pathname: `/${currentMode()}` };
     },

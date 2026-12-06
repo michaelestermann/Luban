@@ -10,6 +10,7 @@ import { registerCncCommands } from './commands/cnc';
 import { registerLaserCommands } from './commands/laser';
 import { registerMachineCommands } from './commands/machine';
 import { registerPrintingCommands } from './commands/printing';
+import { registerProjectCommands } from './commands/project';
 import { AgentPolicy, checkAccess, DEFAULT_POLICY, OFF_MESSAGE } from './policy';
 import { CommandRegistry } from './registry';
 import { pollFor } from './wait';
@@ -60,6 +61,7 @@ export function startAgentHost(store: any): void {
     registerPrintingCommands(registry, store);
     registerLaserCommands(registry, store);
     registerCncCommands(registry, store);
+    registerProjectCommands(registry, store);
     registerMachineCommands(registry, store);
 
     const accessFor = (id: string) => {

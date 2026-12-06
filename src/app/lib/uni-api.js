@@ -217,6 +217,15 @@ const File = {
             callback && callback();
         }
     },
+    /** Writes a packaged file (e.g. "/Tmp/x.snaplzr") to `filePath` without a dialog. Returns { path, name }. */
+    saveTo(filePath, tmpFile) {
+        const fs = window.require('fs');
+        const { app } = window.require('@electron/remote');
+        fs.copyFileSync(app.getPath('userData') + tmpFile, filePath);
+        const file = { path: filePath, name: window.require('path').basename(filePath) };
+        window.require('electron').ipcRenderer.send('add-recent-file', file);
+        return file;
+    },
     /** Shows the file in the file manager of the OS. */
     showItemInFolder(filePath) {
         if (isElectron() && filePath) {

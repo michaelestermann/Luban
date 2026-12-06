@@ -596,6 +596,17 @@ export const actions = {
         dispatch(tabsActions.adoptCurrentMachine(headType));
         return true;
     },
+    /** Saves the live project of a mode to `filePath` (no dialog); it becomes the project's file. */
+    saveToPath: (headType, filePath: string) => async (dispatch, getState) => {
+        await dispatch(actions.autoSaveEnvironment(headType));
+        const { body: { targetFile } } = await api.env.packageEnv({ headType, docId: activeDocId(getState(), headType) });
+        dispatch(actions.updateState(headType, { targetFile }));
+        const file = UniApi.File.saveTo(filePath, `/Tmp/${targetFile}`);
+        await dispatch(actions.setOpenedFileWithType(headType, file));
+        await dispatch(actions.clearSavedEnvironment(headType));
+        dispatch(tabsActions.adoptCurrentMachine(headType));
+        return file;
+    },
     save: (headType, dialogOptions = false) => async (dispatch, getState) => {
         // save should return when no model in editor
         const modelGroup = getState()[headType].modelGroup;
