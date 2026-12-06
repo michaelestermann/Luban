@@ -87,7 +87,8 @@ export function validateParams(schema: JSONSchema, value: unknown, at = 'params'
                 return `${at}.${key}: required`;
             }
         }
-        for (const key of Object.keys(obj)) {
+        // an object without properties takes any keys (a map such as { settingKey: value })
+        for (const key of schema.properties ? Object.keys(obj) : []) {
             if (!properties[key]) {
                 return `${at}.${key}: unknown parameter`;
             }

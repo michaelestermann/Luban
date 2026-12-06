@@ -43,6 +43,12 @@ export function editorOf(store: Store, head: EditorHead) {
         type: toolPath.type,
         preset: toolPath.toolParams?.definitionId || null,
         ...(head === 'cnc' ? { pathType: toolPath.gcodeConfig?.pathType, targetDepthMm: toolPath.gcodeConfig?.targetDepth } : {}),
+        ...(head === 'laser' ? {
+            pathType: toolPath.gcodeConfig?.pathType,
+            speedMmPerMin: toolPath.gcodeConfig?.workSpeed,
+            powerPercent: toolPath.gcodeConfig?.fixedPower,
+            passes: toolPath.gcodeConfig?.multiPasses
+        } : {}),
         models: [...(toolPath.modelMap?.keys() || [])].length,
         visible: toolPath.visible
     }));

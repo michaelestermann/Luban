@@ -1,10 +1,11 @@
-import { LEFT_EXTRUDER, RIGHT_EXTRUDER } from '../../../constants';
+import { LEFT_EXTRUDER, PRINTING_MANAGER_TYPE_MATERIAL, PRINTING_MANAGER_TYPE_QUALITY, RIGHT_EXTRUDER } from '../../../constants';
 import { actions as printingActions } from '../../../flux/printing';
 import { STEP_STAGE } from '../../manager/ProgressManager';
 import i18n from '../../i18n';
 import { agentProviders } from '../providers';
 import { modelWarnings } from '../model-warnings';
 import type { CommandRegistry } from '../registry';
+import { checkSettingValue } from '../setting-value';
 import type { StoreLike } from '../wait';
 import { pollFor, waitFor } from '../wait';
 import { switchMode } from './app';
@@ -20,6 +21,11 @@ const presetSummary = (preset) => ({
     category: i18n._(preset.i18nCategory || preset.category),
     ...(preset.materialType ? { type: preset.materialType } : {})
 });
+
+const COMMON_QUALITY_SETTINGS = ['layer_height', 'layer_height_0', 'wall_line_count', 'top_layers', 'bottom_layers', 'infill_sparse_density',
+    'infill_pattern', 'speed_print', 'support_enable', 'support_type', 'support_angle', 'adhesion_type', 'brim_line_count', 'skirt_line_count'];
+const COMMON_MATERIAL_SETTINGS = ['material_print_temperature', 'material_print_temperature_layer_0', 'material_bed_temperature',
+    'material_bed_temperature_layer_0', 'cool_fan_enabled', 'cool_fan_speed', 'retraction_enable', 'retraction_amount', 'retraction_speed'];
 
 const extruderStack = (extruder?: string) => (extruder === 'right' ? RIGHT_EXTRUDER : LEFT_EXTRUDER);
 
@@ -126,6 +132,97 @@ export function registerPrintingCommands(registry: CommandRegistry, store: Store
             }
             store.dispatch(printingActions.updateActiveQualityPresetId(LEFT_EXTRUDER, id));
             return { quality: presetSummary(preset) };
+        }
+    });
+
+    const presetOf = (target: string) => {
+        const p = printing();
+        return target === 'material'
+            ? (p.materialDefinitions || []).find((d) => d.definitionId === p.defaultMaterialId)
+            : (p.qualityDefinitions || []).find((d) => d.definitionId === p.activePresetIds?.[LEFT_EXTRUDER]);
+    };
+    const settingOf = (key: string, setting) => ({
+        key,
+        label: setting.label ? i18n._(setting.label) : key,
+        value: setting.default_value,
+        ...(setting.unit ? { unit: setting.unit } : {}),
+        ...(setting.options ? { options: Object.keys(setting.options) } : {}),
+        ...(Number.isFinite(Number(setting.minimum_value)) && setting.minimum_value !== undefined ? { min: Number(setting.minimum_value) } : {}),
+        ...(Number.isFinite(Number(setting.maximum_value)) && setting.maximum_value !== undefined ? { max: Number(setting.maximum_value) } : {})
+    });
+
+    registry.register<{ target?: string; query?: string; keys?: string[] }>({
+        id: 'printing.settings.get',
+        label: 'Read print settings',
+        doc: 'Settings of the selected quality preset (target "quality", default) or material preset ("material"): key, label, value, '
+            + 'unit, options, limits. Without query or keys: the common ones (layer height, walls, infill, speed, support, adhesion; '
+            + 'temperatures, fan, retraction). query searches keys and labels (e.g. "brim", "temperature").',
+        cls: 'read',
+        params: {
+            type: 'object',
+            properties: {
+                target: { type: 'string', enum: ['quality', 'material'] },
+                query: { type: 'string' },
+                keys: { type: 'array', items: { type: 'string' } }
+            }
+        },
+        handler: async ({ target = 'quality', query, keys }) => {
+            await ensurePrinting();
+            const preset = presetOf(target);
+            if (!preset) {
+                throw new Error(`No ${target} preset is selected.`);
+            }
+            const settings = preset.settings || {};
+            let chosen = keys || (target === 'material' ? COMMON_MATERIAL_SETTINGS : COMMON_QUALITY_SETTINGS);
+            if (query) {
+                const q = query.toLowerCase();
+                chosen = Object.keys(settings).filter((key) => key.includes(q.replace(/ /g, '_'))
+                    || (settings[key].label && i18n._(settings[key].label).toLowerCase().includes(q))).slice(0, 40);
+            }
+            return {
+                preset: presetSummary(preset),
+                settings: chosen.filter((key) => settings[key]).map((key) => settingOf(key, settings[key]))
+            };
+        }
+    });
+
+    registry.register<{ target?: string; settings: Record<string, unknown> }>({
+        id: 'printing.settings.set',
+        label: 'Change print settings',
+        doc: 'Change settings of the selected quality preset (target "quality", default) or material preset ("material"), as Luban\'s '
+            + 'preset editor does (the preset keeps them). settings: { key: value } with keys from printing.settings.get, e.g. '
+            + '{ "infill_sparse_density": 20, "support_enable": true, "adhesion_type": "brim" } or { "material_print_temperature": 215 }.',
+        cls: 'edit',
+        params: {
+            type: 'object',
+            required: ['settings'],
+            properties: { target: { type: 'string', enum: ['quality', 'material'] }, settings: { type: 'object' } }
+        },
+        handler: async ({ target = 'quality', settings }) => {
+            await ensurePrinting();
+            const preset = presetOf(target);
+            if (!preset) {
+                throw new Error(`No ${target} preset is selected.`);
+            }
+            const changed: [string, unknown][] = [];
+            for (const [key, raw] of Object.entries(settings)) {
+                const { value, error } = checkSettingValue(key, preset.settings?.[key], raw);
+                if (error) {
+                    throw new Error(`${error}. Nothing was changed.`);
+                }
+                changed.push([key, value]);
+            }
+            for (const [key, value] of changed) {
+                preset.settings[key].default_value = value;
+            }
+            await store.dispatch(printingActions.updateCurrentDefinition({
+                definitionModel: preset,
+                managerDisplayType: target === 'material' ? PRINTING_MANAGER_TYPE_MATERIAL : PRINTING_MANAGER_TYPE_QUALITY,
+                changedSettingArray: changed,
+                direction: LEFT_EXTRUDER
+            }));
+            const after = presetOf(target);
+            return { preset: presetSummary(after), settings: changed.map(([key]) => settingOf(key, after.settings[key])) };
         }
     });
 

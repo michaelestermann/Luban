@@ -1,8 +1,25 @@
 import i18n from '../../i18n';
 import type { CommandRegistry } from '../registry';
+import { actions as editorActions } from '../../../flux/editor';
+import { applyToolDefinition } from '../../../toolpaths/apply-tool-definition';
+import { waitFor } from '../wait';
 import { editorOf, Store } from './editor';
+import { laserOverrides, ToolPathParams } from './laser-overrides';
 
 const MODES = ['vector', 'greyscale', 'bw', 'halftone'];
+
+interface MaterialTestParams {
+    rows?: number;
+    columns?: number;
+    squareWidthMm?: number;
+    squareHeightMm?: number;
+    speedMinMmPerMin?: number;
+    speedMaxMmPerMin?: number;
+    powerMinPercent?: number;
+    powerMaxPercent?: number;
+    pathType?: string;
+    passes?: number;
+}
 
 const setting = (preset, key) => preset.settings?.[key]?.default_value;
 
@@ -63,15 +80,81 @@ export function registerLaserCommands(registry: CommandRegistry, store: Store): 
         handler: async () => laser.clearModels()
     });
 
-    registry.register<{ preset: string }>({
+    registry.register<ToolPathParams>({
         id: 'laser.toolpath.create',
         label: 'Create a laser toolpath',
-        doc: 'Create one toolpath for all objects on the canvas with a preset from laser.presets.list (the material, operation and thickness).',
+        doc: 'Create one toolpath for all objects on the canvas with a preset from laser.presets.list (the material, operation and '
+            + 'thickness). Optional changes to the preset: pathType (path = cut or trace the lines, fill = engrave the area), '
+            + 'speedMmPerMin, powerPercent, passes and passDepthMm (path: several passes, each lower by passDepthMm), fillIntervalMm '
+            + '(fill: line spacing). Use laser.material_test.create to find speed and power for a new material.',
         cls: 'edit',
-        params: { type: 'object', required: ['preset'], properties: { preset: { type: 'string' } } },
-        handler: async ({ preset }) => {
-            const { toolPaths, definition } = await laser.createToolPath(preset);
+        params: {
+            type: 'object',
+            required: ['preset'],
+            properties: {
+                preset: { type: 'string' },
+                pathType: { type: 'string', enum: ['path', 'fill'] },
+                speedMmPerMin: { type: 'number', minimum: 1, maximum: 36000 },
+                powerPercent: { type: 'number', minimum: 0, maximum: 100 },
+                passes: { type: 'integer', minimum: 1, maximum: 50 },
+                passDepthMm: { type: 'number', minimum: 0, maximum: 10 },
+                fillIntervalMm: { type: 'number', minimum: 0.01, maximum: 10 }
+            }
+        },
+        handler: async ({ preset, ...changes }) => {
+            const { toolPaths, definition } = await laser.createToolPath(preset, laserOverrides(changes));
             return { toolPaths, preset: presetSummary(definition) };
+        }
+    });
+
+    registry.register<MaterialTestParams>({
+        id: 'laser.material_test.create',
+        label: 'Create a laser material test',
+        doc: 'Put Luban\'s material test on the laser canvas: a grid of squares, speed rising per row (speedMinMmPerMin to '
+            + 'speedMaxMmPerMin) and power per column (powerMinPercent to powerMaxPercent), labelled, with its toolpaths. Generate the '
+            + 'G-code and run it on a scrap of the material; the user then picks the best square. Defaults: 5 x 5 squares of 5 mm, '
+            + 'speed 600-7200, power 10-100 %, 1 pass, fill. Use an empty canvas (laser.models.clear first).',
+        cls: 'edit',
+        params: {
+            type: 'object',
+            properties: {
+                rows: { type: 'integer', minimum: 1, maximum: 10 },
+                columns: { type: 'integer', minimum: 1, maximum: 10 },
+                squareWidthMm: { type: 'number', minimum: 1, maximum: 100 },
+                squareHeightMm: { type: 'number', minimum: 1, maximum: 100 },
+                speedMinMmPerMin: { type: 'number', minimum: 1, maximum: 36000 },
+                speedMaxMmPerMin: { type: 'number', minimum: 1, maximum: 36000 },
+                powerMinPercent: { type: 'number', minimum: 0, maximum: 100 },
+                powerMaxPercent: { type: 'number', minimum: 0, maximum: 100 },
+                pathType: { type: 'string', enum: ['path', 'fill'] },
+                passes: { type: 'integer', minimum: 1, maximum: 50 }
+            }
+        },
+        handler: async (p) => {
+            await laser.ensure();
+            const definition = laser.editor().toolDefinitions.find((d) => d.definitionId === 'material_test.default_engraving');
+            if (!definition) {
+                throw new Error('Luban has no material test preset for this laser module.');
+            }
+            const grid = {
+                rectRows: p.rows ?? 5,
+                rectCols: p.columns ?? 5,
+                rectWidth: p.squareWidthMm ?? 5,
+                rectHeight: p.squareHeightMm ?? 5,
+                speedMin: p.speedMinMmPerMin ?? 600,
+                speedMax: p.speedMaxMmPerMin ?? 7200,
+                powerMin: p.powerMinPercent ?? 10,
+                powerMax: p.powerMaxPercent ?? 100
+            };
+            if (grid.speedMin > grid.speedMax || grid.powerMin > grid.powerMax) {
+                throw new Error('The minimum speed and power must not be above the maximum.');
+            }
+            const { gcodeConfig, toolParams } = applyToolDefinition('laser', { gcodeConfig: {} }, definition);
+            Object.assign(gcodeConfig, laserOverrides({ pathType: p.pathType, passes: p.passes }));
+            const before = laser.editor().modelGroup.getModels().length;
+            await store.dispatch(editorActions.createElementAndGenToolPath('laser', grid, gcodeConfig, toolParams));
+            await waitFor(store, (s) => (s.laser.modelGroup.getModels().length > before ? true : undefined), 60000, 'the material test');
+            return { grid, models: laser.modelsOf().length, toolPaths: laser.toolPathsOf() };
         }
     });
 
