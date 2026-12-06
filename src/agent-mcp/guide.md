@@ -23,6 +23,9 @@ models. "This model" means the selection.
    reply: `printTimeSeconds` > 0 and the models' sizes are plausible (a model in metres instead of mm is 1000× too large).
    A model with `warnings` is damaged (`call_command printing.models.repair`, then slice again) or outside the build
    volume: tell the user before printing.
+   Single settings (infill, supports, adhesion, layer height; temperatures, fan, retraction of the material):
+   `call_command printing.settings.get` / `printing.settings.set {settings: {key: value}, target?: "material"}`, then slice
+   again. They change the selected preset, as Luban's preset editor does.
 4. `preview` to show the user the plate or the sliced preview.
 5. To print: `start_job` (see below).
 
@@ -31,6 +34,10 @@ models. "This model" means the selection.
 1. `list_laser_presets` — then **ask the user which material they use and how thick it is** (e.g. basswood 3 mm) and
    whether to cut, engrave lines (path) or fill areas. Pick the preset whose material, operation and thickness match; if
    none matches, say so and offer the closest one. Never guess silently.
+   Own values: `call_command laser.toolpath.create {preset, speedMmPerMin?, powerPercent?, passes?, passDepthMm?,
+   pathType?, fillIntervalMm?}` (after `laser.toolpaths.clear`), then `laser.gcode.generate`.
+   Unknown material: `call_command laser.material_test.create` puts Luban's test grid (speed per row, power per column)
+   on an empty canvas; run it on a scrap and let the user pick the best square.
 2. `laser_job {files, preset}` — imports (adds to the canvas, `clear: true` to start fresh), creates the toolpath,
    generates the G-code. Check the object sizes in mm (an SVG without units may come out far too small or large) and
    `estimatedTimeSeconds` > 0.
@@ -66,6 +73,11 @@ models. "This model" means the selection.
   dialog). `start_job` homes it first by itself; to home without a job: `call_command machine.home`.
 - `start_job` refuses when the connected machine or toolhead is not the one Luban is set up for (Luban shows
   "Inconsistent Machine Model"): the G-code is for the other one. Tell the user; never work around it.
+- Setting up by hand (each needs the user's approval): `machine.position`, `machine.jog {x?, y?, z?}` (mm, relative),
+  `machine.work_origin.set` (the current position becomes the zero point), `machine.work_origin.go`,
+  `machine.laser.crosshair {on}` (red target to place the origin), `machine.laser.test_beam {on}` (low-power laser
+  spot; enclosure closed or goggles on; turn it off again), `machine.gcode.send {gcode}` (Luban's console). Calibration
+  and bed leveling run on the machine's touchscreen, not in Luban.
 - `pause_job` and `stop_job` always work, without approval. If the user says stop, call `stop_job` at once.
 - After starting, check `machine_status` (workflowStatus `running`, progress) and report it.
 - After a stop, some machines report `stopped` or `completed` until the user confirms it on the touchscreen; a new

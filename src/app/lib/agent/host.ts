@@ -8,6 +8,7 @@ import { APPROVAL_TTL_MS, createApprovals } from './approvals';
 import { registerAppCommands, statusOf } from './commands/app';
 import { registerCncCommands } from './commands/cnc';
 import { registerLaserCommands } from './commands/laser';
+import { registerMachineControlCommands } from './commands/machine-control';
 import { registerMachineCommands } from './commands/machine';
 import { registerPrintingCommands } from './commands/printing';
 import { registerProjectCommands } from './commands/project';
@@ -62,6 +63,7 @@ export function startAgentHost(store: any): void {
     registerLaserCommands(registry, store);
     registerCncCommands(registry, store);
     registerProjectCommands(registry, store);
+    registerMachineControlCommands(registry, store);
     registerMachineCommands(registry, store);
 
     const accessFor = (id: string) => {
