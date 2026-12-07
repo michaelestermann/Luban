@@ -199,7 +199,7 @@
     "redux-thunk": "2.3.0",
     "rxjs": "^7.5.5",
     "semver": "5.7.2",
-    "serialport": "10.5.0",
+    "serialport": "13.0.0",
     "serve-favicon": "2.5.1",
     "session-file-store": "1.1.2",
     "sha1": "1.1.1",
