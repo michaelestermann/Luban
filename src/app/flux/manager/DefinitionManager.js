@@ -618,12 +618,14 @@ class DefinitionManager {
     }
 
     /**
-     * Parameters Luban still shows under their CuraEngine 5.3 names, passed on under their 5.14 names too.
+     * Parameters Luban still shows under their CuraEngine 5.3 names, passed on under their 5.14 names too,
+     * and 5.14 parameters that took their value from one Luban shows.
      */
     _applyRenamedEngineParameters(definition) {
         const renamed = {
             brim_outside_only: ['brim_location', (outsideOnly) => (outsideOnly ? 'outside' : 'everywhere')],
             wall_overhang_speed_factor: ['wall_overhang_speed_factors', (factor) => `[${factor}]`],
+            cool_min_layer_time: ['cool_min_layer_time_overhang', (time) => time],
         };
         for (const [key, [newKey, convert]] of Object.entries(renamed)) {
             const setting = definition.settings[key];
