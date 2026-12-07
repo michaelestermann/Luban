@@ -133,6 +133,7 @@ class SacpChannelBase extends Channel implements
 
     // gcode total lines
     public filename: string = '';
+    private fileInfoRequested = false;
     public totalLine: number | null = null;
     public estimatedTime: number | null = null;
     public startTime: number;
@@ -880,7 +881,18 @@ class SacpChannelBase extends Channel implements
                 this.heartbeatTimerLegacy[id] && this.socket && this.socket.emit('connection:close');
             }, 10000);
 
-            this.machineStatus = WORKFLOW_STATUS_MAP[statusKey];
+            const status = WORKFLOW_STATUS_MAP[statusKey];
+            if (status === WorkflowStatus.Idle && this.machineStatus !== WorkflowStatus.Idle) {
+                this.filename = '';
+                this.totalLine = null;
+                this.estimatedTime = null;
+                this.fileInfoRequested = false;
+                this.startTime = undefined;
+            }
+            if (status === WorkflowStatus.Running && !this.startTime) {
+                this.startTime = new Date().getTime();
+            }
+            this.machineStatus = status;
 
             // TODO: Refactor this
             this.socket && this.socket.emit('Marlin:state', {
@@ -1094,35 +1106,47 @@ class SacpChannelBase extends Channel implements
 
         // TODO: Note this is only for Artisan + J1, not for RayInstance, refactor this
         this.subscribeGetCurrentGcodeLineCallback = async ({ response }) => {
-            if (!this.totalLine || !this.estimatedTime) {
-                if (includes([WorkflowStatus.Running], this.machineStatus)) {
-                    log.info('Get print file info...');
-                    this.sacpClient.getPrintingFileInfo().then((result) => {
-                        // log.debug('Get print file info, result =', result);
-                        const { totalLine, estimatedTime } = result.data;
-                        if (totalLine) {
-                            this.totalLine = totalLine;
-                        }
-                        if (estimatedTime) {
-                            this.estimatedTime = estimatedTime;
-                        }
-                    });
-                }
+            if ((!this.totalLine || !this.estimatedTime || !this.filename) && !this.fileInfoRequested
+                && includes([WorkflowStatus.Running, WorkflowStatus.Paused], this.machineStatus)) {
+                this.fileInfoRequested = true;
+                log.info('Get print file info...');
+                this.sacpClient.getPrintingFileInfo().then((result) => {
+                    const { filename, totalLine, estimatedTime } = result.data;
+                    if (filename && !this.filename) {
+                        this.filename = filename;
+                    }
+                    if (totalLine) {
+                        this.totalLine = totalLine;
+                    }
+                    if (estimatedTime) {
+                        this.estimatedTime = estimatedTime;
+                    }
+                }).catch((e) => {
+                    log.warn(`Get print file info failed: ${e}`);
+                    this.fileInfoRequested = false;
+                });
             }
 
             const { currentLine } = new GcodeCurrentLine().fromBuffer(response.data);
-            const progress = Math.round((currentLine / this.totalLine) * 100) / 100;
+            const progress = this.totalLine > 0 ? Math.round((currentLine / this.totalLine) * 100) / 100 : 0;
             const sliceTime = new Date().getTime() - this.startTime;
-            const remainingTime = (1 - progress) * (1 - progress) * (this.estimatedTime * 1000) + (1 - progress) * sliceTime;
+            let remainingTime = null;
+            if (this.estimatedTime) {
+                remainingTime = (1 - progress) * (1 - progress) * (this.estimatedTime * 1000) + (1 - progress) * sliceTime;
+            } else if (progress >= 0.02 && sliceTime > 0) {
+                // No estimate from the file or the machine: extrapolate from the progress so far
+                remainingTime = sliceTime * (1 - progress) / progress;
+            }
 
             const data = {
+                filename: this.filename,
                 sent: currentLine,
                 total: this.totalLine,
                 elapsedTime: sliceTime,
                 estimatedTime: this.estimatedTime * 1000,
                 progress: currentLine === this.totalLine ? 1 : progress,
                 remainingTime: remainingTime,
-                printStatus: currentLine >= this.totalLine ? COMPLUTE_STATUS : ''
+                printStatus: this.totalLine > 0 && currentLine >= this.totalLine ? COMPLUTE_STATUS : ''
             };
 
             if (includes([WorkflowStatus.Running, WorkflowStatus.Paused], this.machineStatus)) {

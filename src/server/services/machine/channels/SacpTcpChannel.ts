@@ -461,6 +461,7 @@ class SacpTcpChannel extends SacpChannelBase {
         });
         readStream.once('end', async () => {
             this.startTime = new Date().getTime();
+            this.filename = options.renderName || '';
             this.sacpClient.startScreenPrint({
                 headType: type, filename: options.renderName, hash: md5.digest().toString('hex')
             }).then((res) => {

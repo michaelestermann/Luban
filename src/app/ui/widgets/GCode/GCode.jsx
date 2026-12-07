@@ -32,16 +32,17 @@ const formatISODateTime = (time) => {
 };
 
 export const formatDuration = (value, withSecond = true) => {
-    if (!value || value < 0) {
+    if (!value || !Number.isFinite(value) || value < 0) {
         return '–';
     }
-    const d = moment.duration(value, 'ms');
-    const str = moment(d._data).format(`${withSecond ? 'H[h] mm[m] ss[s]' : 'H[h] m[m]'}`);
-    if (d.days()) {
-        return `${d.days()}d ${str}`;
-    } else {
-        return str;
-    }
+    const totalSeconds = Math.floor(value / 1000);
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+    const pad = (n) => String(n).padStart(2, '0');
+    const str = withSecond ? `${hours}h ${pad(minutes)}m ${pad(seconds)}s` : `${hours}h ${minutes}m`;
+    return days ? `${days}d ${str}` : str;
 };
 
 function getInitialState() {

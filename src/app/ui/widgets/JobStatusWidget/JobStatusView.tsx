@@ -44,9 +44,10 @@ const JobStatusView: React.FC<JobStatusViewProps> = (props) => {
         isConnected,
         workflowStatus,
         gcodePrintingInfo: { progress, elapsedTime, remainingTime, total, sent, printStatus },
-        gcodeFileName
+        gcodeFileName,
+        gcodeFile
     } = useSelector((state: RootState) => state.workspace);
-    const fileName = gcodeFileName;
+    const fileName = gcodeFileName || gcodeFile?.renderGcodeFileName || gcodeFile?.name;
     const [isPausing, setIsPausing] = useState(false);
     const [showStopComfirmModal, setShowStopComfirmModal] = useState(false);
 
@@ -112,7 +113,8 @@ const JobStatusView: React.FC<JobStatusViewProps> = (props) => {
     if (printStatus === COMPLETE_STATUS) {
         actualProgress = 100;
     } else {
-        actualProgress = Math.floor(progress ? progress * 100 : (sent / total) * 100) - 1;
+        const ratio = progress || (total > 0 ? sent / total : 0);
+        actualProgress = Math.max(0, Math.floor(ratio * 100) - 1);
     }
 
     return (

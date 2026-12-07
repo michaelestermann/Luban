@@ -109,6 +109,16 @@ const resetMachineState = (connectionType = ConnectionType.WiFi) => {
             // TODO: unify?
             workflowStatus: connectionType === ConnectionType.WiFi ? WorkflowStatus.Unknown : WorkflowStatus.Idle,
             laserFocalLength: null,
+            gcodeFileName: '',
+            gcodePrintingInfo: {
+                sent: 0,
+                received: 0,
+                total: 0,
+                startTime: 0,
+                finishTime: 0,
+                elapsedTime: 0,
+                remainingTime: 0
+            },
             workPosition: { // work position
                 x: '0.000',
                 y: '0.000',
