@@ -612,7 +612,26 @@ class DefinitionManager {
             }
         }
 
+        this._applyRenamedEngineParameters(definition);
+
         return definition;
+    }
+
+    /**
+     * Parameters Luban still shows under their CuraEngine 5.3 names, passed on under their 5.14 names too.
+     */
+    _applyRenamedEngineParameters(definition) {
+        const renamed = {
+            brim_outside_only: ['brim_location', (outsideOnly) => (outsideOnly ? 'outside' : 'everywhere')],
+            wall_overhang_speed_factor: ['wall_overhang_speed_factors', (factor) => `[${factor}]`],
+        };
+        for (const [key, [newKey, convert]] of Object.entries(renamed)) {
+            const setting = definition.settings[key];
+            if (setting && !definition.settings[newKey]) {
+                definition.settings[newKey] = { default_value: convert(setting.default_value) };
+                definition.ownKeys.push(newKey);
+            }
+        }
     }
 
     // TODO: Consider right

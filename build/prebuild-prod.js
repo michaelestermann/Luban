@@ -83,7 +83,7 @@ try {
     }
 
     // Other resources bundled with the repo / submodules
-    const otherResources = ['fonts', 'luban-case-library', 'scenes', 'engine-test'];
+    const otherResources = ['fonts', 'luban-case-library', 'scenes', 'engine-test', 'engine'];
     for (const name of otherResources) {
         copyRecursive(
             path.join(repoRoot, 'resources', name),

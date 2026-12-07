@@ -195,6 +195,10 @@ class DataStorage {
         await this.initFonts();
         await this.initScenes();
 
+        if (!reset && !overwriteProfiles) {
+            await this.updateEngineDefinitions();
+        }
+
         if (reset || overwriteProfiles) {
             await this.initParameters();
             await this.initParameterDocumentDir();
@@ -272,6 +276,25 @@ class DataStorage {
 
         // config
         await copyDir(CURA_ENGINE_CONFIG_LOCAL, this.configDir);
+    }
+
+    // the slicer reads its defaults from these files, so they must match the bundled engine even without a version change
+    private async updateEngineDefinitions() {
+        const bundledDir = path.resolve('../../resources/print-settings', PRINTING_CONFIG_SUBCATEGORY);
+        for (const name of ['fdmprinter.def.json', 'fdmextruder.def.json']) {
+            const bundled = path.join(bundledDir, name);
+            if (!fs.existsSync(bundled)) {
+                continue;
+            }
+            const content = await fs.readFile(bundled);
+            for (const dir of [this.configDir, this.defaultConfigDir]) {
+                const target = path.join(dir, PRINTING_CONFIG_SUBCATEGORY, name);
+                if (!fs.existsSync(target) || !content.equals(await fs.readFile(target))) {
+                    await fs.ensureDir(path.dirname(target));
+                    await fs.writeFile(target, content);
+                }
+            }
+        }
     }
 
     private async initRecoverActive() {

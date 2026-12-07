@@ -20,3 +20,6 @@ npm-debug.log*
 .DS_store
 .claude/
 docs/superpowers/
+
+# built by build/engine/build-engine.sh
+/resources/engine/

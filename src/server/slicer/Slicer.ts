@@ -3,6 +3,7 @@ import childProcess from 'child_process';
 import EventEmitter from 'events';
 import fs from 'fs';
 import path from 'path';
+import readline from 'readline';
 
 import { generateRandomPathName } from '../../shared/lib/random-utils';
 import DataStorage from '../DataStorage';
@@ -26,9 +27,29 @@ const log = logger('service:print3d-slice');
  * @param outputPath output file path
  * @returns process
  */
+const ENGINE_PLATFORMS = { darwin: 'macos', linux: 'linux', win32: 'windows' };
+
+/**
+ * The slicer built by build/engine/build-engine.sh (CuraEngine 5.14), where there is one for this platform,
+ * else the one of @snapmaker/snapmaker-lunar (CuraEngine 5.3).
+ */
+function getEngine(): { enginePath: string, bundled: boolean } {
+    const executable = process.platform === 'win32' ? 'LunarSlicer.exe' : 'LunarSlicer';
+    const bundledPath = path.resolve('../../resources/engine', `${ENGINE_PLATFORMS[process.platform]}-${process.arch}`, executable);
+    if (fs.existsSync(bundledPath)) {
+        return { enginePath: bundledPath, bundled: true };
+    }
+    return { enginePath: getPath('Slicer'), bundled: false };
+}
+
 function callEngine(globalConfig, modelConfigs, outputPath) {
-    const enginePath = getPath('Slicer');
+    const { enginePath, bundled } = getEngine();
     const args = ['slice', '-v', '-p', '-o', outputPath.replace(/\\/g, '/')];
+
+    if (bundled) {
+        // CuraEngine 5.4+ skips the defaults of settings that have children unless asked; it reads some of them
+        args.push('--force-read-parent');
+    }
 
     args.push('-j', globalConfig.configPath.replace(/\\/g, '/'));
 
@@ -173,6 +194,8 @@ export default class Slicer extends EventEmitter {
         const array = data.toString().split('\n');
 
         const timeRegex = /^\[.*] \[info] Print time \(s\): ([\d]+)$/;
+        // CuraEngine 5.14
+        const timeRegex514 = /^\[.*] \[info] Print time: ([\d]+)s$/;
 
         array.forEach((item) => {
             if (item.length < 6) {
@@ -235,8 +258,8 @@ export default class Slicer extends EventEmitter {
                 sliceResult.filamentWeight = filamentWeight;
             } else if (item.indexOf(';TIME:') === 0) {
                 sliceResult.printTime = Number(item.replace(';TIME:', '')) * 1.07;
-            } else if (timeRegex.test(item)) {
-                const reResult = item.match(timeRegex);
+            } else if (timeRegex.test(item) || timeRegex514.test(item)) {
+                const reResult = item.match(timeRegex) || item.match(timeRegex514);
                 const time = reResult ? reResult[1] : 0;
 
                 // Times empirical parameter: 1.07
@@ -263,10 +286,42 @@ export default class Slicer extends EventEmitter {
         }
     }
 
-    private _onSliceProcessClose(sliceResult: SliceResult, code: number): void {
+    /**
+     * CuraEngine 5.14 no longer prints the G-code header, read the filament usage from the file.
+     * Based on rmcc/Luban (https://github.com/rmcc/Luban, commit aba172b).
+     */
+    private async readGcodeHeader(sliceResult: SliceResult): Promise<void> {
+        const fileStream = fs.createReadStream(sliceResult.gcodeFilePath, { encoding: 'utf8' });
+        const lines = readline.createInterface({ input: fileStream, crlfDelay: Infinity });
+        try {
+            let lineCount = 0;
+            for await (const item of lines) {
+                lineCount++;
+                if (item.indexOf(';Generated') === 0 || lineCount > 20) {
+                    break;
+                }
+                if (item.indexOf(';Filament used:') === 0 || item.indexOf(';TIME:') === 0) {
+                    this._onSliceProcessData(sliceResult, item, new SliceProgress());
+                }
+            }
+        } catch (e) {
+            log.error(`Failed to read the G-code header: ${e.message}`);
+        } finally {
+            lines.close();
+            fileStream.destroy();
+        }
+    }
+
+    private async _onSliceProcessClose(sliceResult: SliceResult, code: number): Promise<void> {
         log.info(`sliceResult = ${sliceResult}`);
         if (code === 0) {
             this.emit('progress', 0.95);
+
+            if (sliceResult.filamentLength === undefined) {
+                const { printTime } = sliceResult;
+                await this.readGcodeHeader(sliceResult);
+                sliceResult.printTime = printTime || sliceResult.printTime;
+            }
 
             // TODO: why so many parameters passed in here?
             const { renderGcodeFileName: renderName } = this.metadata;
@@ -319,7 +374,9 @@ export default class Slicer extends EventEmitter {
         process.stderr.on('data', (err) => {
             log.error(err.toString());
         });
-        process.on('close', (code) => this._onSliceProcessClose(sliceResult, code));
+        process.on('close', (code) => {
+            this._onSliceProcessClose(sliceResult, code);
+        });
     }
 }
 
