@@ -2,7 +2,7 @@
 // import pick from 'lodash/pick';
 import React, { PureComponent, useState } from 'react';
 import PropTypes from 'prop-types';
-import ReactDOM from 'react-dom';
+import { renderDetached, unmountDetached } from './detached-root';
 import i18n from './i18n';
 import Modal from '../ui/components/Modal';
 import { Button } from '../ui/components/Buttons';
@@ -180,7 +180,7 @@ export default (options) => {
     const container = document.createElement('div');
     document.body.appendChild(container);
     const removeContainer = () => {
-        ReactDOM.unmountComponentAtNode(container);
+        unmountDetached(container);
         container.remove();
     };
     const getInputValue = () => {
@@ -192,7 +192,7 @@ export default (options) => {
         removeContainer: removeContainer
     };
 
-    ReactDOM.render(<ModalHOC {...props} />, container);
+    renderDetached(<ModalHOC {...props} />, container);
     // return popupActions
     return { close: removeContainer, getInputValue: getInputValue };
 };

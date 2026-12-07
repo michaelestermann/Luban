@@ -1,5 +1,6 @@
-import { createStore, applyMiddleware } from 'redux';
-import thunk from 'redux-thunk';
+// legacy_createStore is plain redux's createStore without the hint to move to Redux Toolkit
+import { legacy_createStore as createStore, applyMiddleware } from 'redux';
+import { thunk } from 'redux-thunk';
 /* eslint-disable import/no-cycle */
 import reducer from './flux';
 import { appbarMenuMiddleware } from './lib/redux-middleware';

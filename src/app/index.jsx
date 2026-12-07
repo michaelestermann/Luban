@@ -6,7 +6,7 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import i18nHttpApi from 'i18next-http-backend';
 import isElectron from 'is-electron';
 import React from 'react';
-import ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { initReactI18next } from 'react-i18next';
 import { Provider } from 'react-redux';
 
@@ -120,13 +120,12 @@ series([
     const userId = machineStore.get('userId');
     initialize(userId);
 
-    ReactDOM.render(
+    createRoot(container).render(
         <ConfigProvider autoInsertSpaceInButton={false}>
             <Provider store={reduxStore}>
                 <App />
             </Provider>
-        </ConfigProvider>,
-        container
+        </ConfigProvider>
     );
 
     // the AI agent channel (luban-mcp) runs the desktop app only

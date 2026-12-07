@@ -1,5 +1,5 @@
 import React from 'react';
-import ReactDOM from 'react-dom';
+import { renderDetached, unmountDetached } from './detached-root';
 
 export default (Component, node = null) => new Promise((resolve) => {
     let defaultNode = null;
@@ -10,14 +10,14 @@ export default (Component, node = null) => new Promise((resolve) => {
         document && document.body && document.body.appendChild(defaultNode);
     }
 
-    ReactDOM.render(
+    renderDetached(
         <Component
             onClose={() => {
                 setTimeout(() => {
                     if (node) {
-                        ReactDOM.unmountComponentAtNode(node);
+                        unmountDetached(node);
                     } else if (defaultNode) {
-                        ReactDOM.unmountComponentAtNode(defaultNode);
+                        unmountDetached(defaultNode);
                         document && document.body && document.body.removeChild(defaultNode);
                         defaultNode = null;
                     }

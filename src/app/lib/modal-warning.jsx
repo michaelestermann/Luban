@@ -2,7 +2,7 @@
 // import pick from 'lodash/pick';
 import React, { PureComponent } from 'react';
 import PropTypes from 'prop-types';
-import ReactDOM from 'react-dom';
+import { renderDetached, unmountDetached } from './detached-root';
 import i18n from './i18n';
 import Modal from '../ui/components/Modal';
 
@@ -45,7 +45,7 @@ class WarningModalHOC extends PureComponent {
 
     removeContainer() {
         const { container } = this.props;
-        ReactDOM.unmountComponentAtNode(container);
+        unmountDetached(container);
         container.remove();
     }
 
@@ -106,5 +106,5 @@ export default (options) => new Promise((resolve) => {
         container: container
     };
 
-    ReactDOM.render(<WarningModalHOC {...props} />, container);
+    renderDetached(<WarningModalHOC {...props} />, container);
 });

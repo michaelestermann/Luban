@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 import React, { PureComponent } from 'react';
-import ReactDOM from 'react-dom';
+import { renderDetached, unmountDetached } from '../../../lib/detached-root';
 import i18n from '../../../lib/i18n';
 import { Button } from '../Buttons';
 import SvgIcon from '../SvgIcon';
@@ -50,7 +50,7 @@ export class ModalSmallHOC extends PureComponent {
         const { container } = this.props;
 
         if (container) {
-            ReactDOM.unmountComponentAtNode(container);
+            unmountDetached(container);
             container.remove();
         }
     }
@@ -139,7 +139,7 @@ export default (options) => {
         // },
         container: container
     };
-    ReactDOM.render(<ModalSmallHOC ref={ref} {...props} />, container);
+    renderDetached(<ModalSmallHOC ref={ref} {...props} />, container);
 
     return {
         ref: ref

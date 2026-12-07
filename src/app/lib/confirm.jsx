@@ -1,6 +1,6 @@
 import React, { PureComponent } from 'react';
 import PropTypes from 'prop-types';
-import ReactDOM from 'react-dom';
+import { renderDetached, unmountDetached } from './detached-root';
 import Confirm from '../ui/components/Confirm';
 import i18n from './i18n';
 
@@ -15,7 +15,7 @@ class ConfirmHOC extends PureComponent {
 
     removeContainer() {
         const { container } = this.props;
-        ReactDOM.unmountComponentAtNode(container);
+        unmountDetached(container);
         container.remove();
     }
 
@@ -68,12 +68,12 @@ export default (options) => new Promise((resolve) => {
         container: container
     };
 
-    ReactDOM.render(<ConfirmHOC {...props} />, container);
+    renderDetached(<ConfirmHOC {...props} />, container);
 
     // closes the dialog unanswered (resolving false) when the question no longer stands
     options.dismissWhen?.then(() => {
         if (container.isConnected) {
-            ReactDOM.unmountComponentAtNode(container);
+            unmountDetached(container);
             container.remove();
             resolve(false);
         }
