@@ -1,5 +1,5 @@
 import { v4 as uuid } from 'uuid';
-import Canvg from 'canvg';
+import { Canvg } from 'canvg';
 import { createSVGElement, setAttributes } from '../element-utils';
 import { NS } from './namespaces';
 import SvgModel from '../../../models/SvgModel';

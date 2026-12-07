@@ -86,7 +86,7 @@ const legacyConfig = {
             'pathGroupOverrides': [{ 'pattern': 'three/examples/**', 'action': 'ignore' }]
         }],
         // the import resolvers predate package exports, and these entries are only declared there
-        'import/no-unresolved': ['error', { commonjs: true, caseSensitive: true, ignore: ['^react-router$', '^react-toastify/unstyled$'] }],
+        'import/no-unresolved': ['error', { commonjs: true, caseSensitive: true, ignore: ['^react-router$', '^react-toastify/unstyled$', '^uuid$', '^chalk$'] }],
         'no-self-assign': 0,
         'prefer-object-spread': 0,
         'no-async-promise-executor': 0,

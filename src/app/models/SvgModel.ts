@@ -1,6 +1,6 @@
 import { v4 as uuid } from 'uuid';
 import * as THREE from 'three';
-import Canvg from 'canvg';
+import { Canvg } from 'canvg';
 import path from 'path';
 import svgPath from 'svgpath';
 import { cloneDeep } from 'lodash';

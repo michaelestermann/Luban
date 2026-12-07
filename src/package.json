@@ -18,10 +18,12 @@
   "dependencies": {
     "@babel/runtime": "8.1.5",
     "@electron/remote": "2.1.4",
+    "@jimp/core": "2.3.0",
+    "@jimp/utils": "2.3.0",
     "@sentry/electron": "8.5.0",
     "@snapmaker/snapmaker-lunar": "^1.4.9",
     "@snapmaker/snapmaker-sacp-sdk": "0.1.1",
-    "@xmldom/xmldom": "^0.8.15",
+    "@xmldom/xmldom": "0.9.12",
     "bcrypt-nodejs": "0.0.3",
     "body-parser": "2.4.0",
     "chalk": "6.0.1",
@@ -31,13 +33,13 @@
     "consolidate": "1.0.4",
     "cookie-parser": "1.4.7",
     "debug": "4.4.3",
-    "earcut": "2.2.3",
+    "earcut": "3.2.4",
     "electron-store": "12.0.0",
     "electron-updater": "6.8.11",
     "ensure-array": "1.0.0",
     "errorhandler": "1.5.2",
     "esprima": "4.0.1",
-    "esprima-next": "5.7.0",
+    "esprima-next": "6.0.3",
     "express": "5.3.0",
     "express-jwt": "8.5.1",
     "express-session": "1.19.0",
@@ -47,8 +49,8 @@
     "i18next-fs-backend": "2.6.9",
     "i18next-http-middleware": "3.9.11",
     "is-electron": "2.2.2",
-    "jimp": "0.16.2",
-    "jpeg-autorotate": "7.1.1",
+    "jimp": "2.3.0",
+    "jpeg-autorotate": "9.0.0",
     "jpeg-js": "0.4.4",
     "jsonwebtoken": "~9.0.3",
     "jszip": "3.10.2",
@@ -147,7 +149,7 @@
       "eslint": "^9.39.5"
     },
     "consolidate": {
-      "@babel/core": "$@babel/core"
+      "@babel/core": "^8.0.0"
     }
   }
 }

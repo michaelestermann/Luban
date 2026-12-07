@@ -83,15 +83,15 @@ function spot2thresh(type, width) {
  * @param cellType cell type of the effect
  * @param cellWidth cell width of the effect
  * @param angle angle of the effect
- * @returns {Jimp} this for chaining of methods
+ * @returns {Jimp} the image for chaining of methods
  */
-export default () => ({
-    halftone(cellType = 'line', cellWidth = 50, angle = -45) {
+export default {
+    halftone(image, cellType = 'line', cellWidth = 50, angle = -45) {
         const rot = angle * Math.PI / 180;
         const x1 = 0;
         const y1 = 0;
-        const x2 = this.bitmap.width;
-        const y2 = this.bitmap.height;
+        const x2 = image.bitmap.width;
+        const y2 = image.bitmap.height;
 
         const thresh = spot2thresh(cellType, cellWidth, angle);
 
@@ -118,17 +118,17 @@ export default () => ({
 
                         const idxThresh = (p2.y * cellWidth + p2.x);
 
-                        const idx = (p1.x + p1.y * this.bitmap.width) << 2;
+                        const idx = (p1.x + p1.y * image.bitmap.width) << 2;
 
                         const val = idxThresh < thresh.length ? thresh[idxThresh] : 0;
 
-                        this.bitmap.data[idx] = this.bitmap.data[idx] > val ? 255 : 0;
-                        this.bitmap.data[idx + 1] = this.bitmap.data[idx];
-                        this.bitmap.data[idx + 2] = this.bitmap.data[idx];
+                        image.bitmap.data[idx] = image.bitmap.data[idx] > val ? 255 : 0;
+                        image.bitmap.data[idx + 1] = image.bitmap.data[idx];
+                        image.bitmap.data[idx + 2] = image.bitmap.data[idx];
                     }
                 }
             }
         }
-        return this;
+        return image;
     }
-});
+};

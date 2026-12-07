@@ -1,6 +1,6 @@
-import Jimp from 'jimp';
 import request from 'superagent';
 
+import Jimp from './jimp';
 import { LEVEL_TWO_POWER_LASER_FOR_SM2 } from '../../app/constants/machines';
 import DataStorage from '../DataStorage';
 import { connectionManager, isUsingSACP } from '../services/machine/ConnectionManager';

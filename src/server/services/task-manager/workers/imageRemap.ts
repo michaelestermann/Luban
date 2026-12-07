@@ -1,6 +1,6 @@
 /* eslint-disable */
 
-const Jimp = require('jimp');
+import Jimp from '../../../lib/jimp';
 const fs = require('fs');
 const { cv } = require('opencv-wasm');
 
@@ -31,7 +31,7 @@ const remap = async () => {
             data: Buffer.from(dst.data)
         })
         const outputFileName = `remaped_${fileName}`
-        await result.writeAsync(`${Tmpdir}/${outputFileName}`);
+        await result.write(`${Tmpdir}/${outputFileName}`);
         log.info(`Remap done, output file = ${outputFileName}`);
 
         // cleanup

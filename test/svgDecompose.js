@@ -14,7 +14,7 @@ import {
 } from '../src/app/lib/svg-decompose';
 
 const deps = {
-    parser: new DOMParser({ errorHandler: { warning: () => {}, error: () => {}, fatalError: () => {} } }),
+    parser: new DOMParser({ onError: () => {} }),
     serializer: new XMLSerializer()
 };
 

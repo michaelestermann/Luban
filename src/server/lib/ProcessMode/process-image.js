@@ -78,14 +78,13 @@ export async function processLaserGreyscale(modelInfo, onProgress) {
         img.invert();
     }
 
+    img.background = 0xffffffff;
     img
-        .background(0xffffffff)
         .brightness((brightness - 50.0) / 50)
-        .quality(100)
         .contrast((contrast - 50.0) / 50)
         .greyscale(greyscaleAlgorithm)
-        .flip(scaleX < 0, scaleY < 0)
-        .resize(width * density, height * density);
+        .flip({ horizontal: scaleX < 0, vertical: scaleY < 0 })
+        .resize({ w: width * density, h: height * density });
     if (rotationZ !== 0) {
         img.rotate(-rotationZ * 180 / Math.PI); // Rotating zero degrees will result in white edges
     }
@@ -135,13 +134,10 @@ export async function processLaserGreyscale(modelInfo, onProgress) {
         }
     }
     onProgress && onProgress(1);
-    return new Promise(resolve => {
-        img.write(`${process.env.Tmpdir}/${outputFilename}`, () => {
-            resolve({
-                filename: outputFilename
-            });
-        });
-    });
+    await img.write(`${process.env.Tmpdir}/${outputFilename}`);
+    return {
+        filename: outputFilename
+    };
 }
 
 export async function processCNCGreyscale(modelInfo, onProgress) {
@@ -162,18 +158,15 @@ export async function processCNCGreyscale(modelInfo, onProgress) {
     onProgress && onProgress(0.6);
     img
         .greyscale()
-        .flip(scaleX < 0, scaleY < 0)
-        .resize(width * density, height * density)
-        .rotate(-rotationZ * 180 / Math.PI)
-        .background(0xffffffff);
+        .flip({ horizontal: scaleX < 0, vertical: scaleY < 0 })
+        .resize({ w: width * density, h: height * density })
+        .rotate(-rotationZ * 180 / Math.PI);
+    img.background = 0xffffffff;
     onProgress && onProgress(1);
-    return new Promise(resolve => {
-        img.write(`${process.env.Tmpdir}/${outputFilename}`, () => {
-            resolve({
-                filename: outputFilename
-            });
-        });
-    });
+    await img.write(`${process.env.Tmpdir}/${outputFilename}`);
+    return {
+        filename: outputFilename
+    };
 }
 
 export async function processBW(modelInfo, onProgress) {
@@ -191,8 +184,8 @@ export async function processBW(modelInfo, onProgress) {
     onProgress && onProgress(0.5);
     img
         .greyscale()
-        .flip(scaleX < 0, scaleY < 0)
-        .resize(width * density, height * density)
+        .flip({ horizontal: scaleX < 0, vertical: scaleY < 0 })
+        .resize({ w: width * density, h: height * density })
         .rotate(-rotationZ * 180 / Math.PI); // rotate: unit is degree and clockwise
 
     onProgress && onProgress(0.8);
@@ -200,18 +193,15 @@ export async function processBW(modelInfo, onProgress) {
     if (invert) {
         img.invert();
     }
-    img.bw(bwThreshold)
-        .background(0xffffffff)
-        .alphaToWhite();
+    img.bw(bwThreshold);
+    img.background = 0xffffffff;
+    img.alphaToWhite();
 
     onProgress && onProgress(1);
-    return new Promise(resolve => {
-        img.write(`${process.env.Tmpdir}/${outputFilename}`, () => {
-            resolve({
-                filename: outputFilename
-            });
-        });
-    });
+    await img.write(`${process.env.Tmpdir}/${outputFilename}`);
+    return {
+        filename: outputFilename
+    };
 }
 
 export async function processHalftone(modelInfo, onProgress) {
@@ -227,21 +217,18 @@ export async function processHalftone(modelInfo, onProgress) {
     onProgress && onProgress(0.6);
     img
         .greyscale()
-        .flip(scaleX < 0, scaleY < 0)
-        .resize(width * density, height * density)
+        .flip({ horizontal: scaleX < 0, vertical: scaleY < 0 })
+        .resize({ w: width * density, h: height * density })
         .rotate(-rotationZ * 180 / Math.PI) // rotate: unit is degree and clockwise
         .threshold({ max: threshold })
-        .halftone(npType, npSize, npAngle)
-        .background(0xffffffff)
-        .alphaToWhite();
+        .halftone(npType, npSize, npAngle);
+    img.background = 0xffffffff;
+    img.alphaToWhite();
     onProgress && onProgress(1);
-    return new Promise(resolve => {
-        img.write(`${process.env.Tmpdir}/${outputFilename}`, () => {
-            resolve({
-                filename: outputFilename
-            });
-        });
-    });
+    await img.write(`${process.env.Tmpdir}/${outputFilename}`);
+    return {
+        filename: outputFilename
+    };
 }
 
 /**

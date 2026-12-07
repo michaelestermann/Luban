@@ -1,8 +1,8 @@
 import path from 'path';
 import fs from 'fs';
 import mv from 'mv';
-import jimp from 'jimp';
 import jpegAutoRotate from 'jpeg-autorotate';
+import Jimp from '../../lib/jimp';
 import logger from '../../lib/logger';
 import SVGParser from '../../../shared/lib/SVGParser';
 import {
@@ -75,11 +75,7 @@ export const set = async (req, res) => {
                     const { buffer: imageBuffer } = await jpegAutoRotate.rotate(
                         originalPath
                     );
-                    await fs.writeFile(tempPath, imageBuffer, (err) => {
-                        if (err) {
-                            throw new Error(err);
-                        }
-                    });
+                    await fs.promises.writeFile(tempPath, imageBuffer);
                 } catch (e) {
                     await moveFile(originalPath, tempPath);
                 }
@@ -87,11 +83,7 @@ export const set = async (req, res) => {
                 await moveFile(originalPath, tempPath);
             }
         } else {
-            await fs.copyFile(originalPath, tempPath, (err) => {
-                if (err) {
-                    throw new Error(err);
-                }
-            });
+            await fs.promises.copyFile(originalPath, tempPath);
         }
         if (extname === '.svg') {
             const svgParser = new SVGParser();
@@ -141,7 +133,7 @@ export const set = async (req, res) => {
                 }
             );
         } else {
-            await jimp.read(tempPath)
+            await Jimp.read(tempPath)
                 .then((image) => {
                     res.send({
                         originalName: originalName,

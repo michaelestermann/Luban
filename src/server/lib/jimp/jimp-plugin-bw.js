@@ -1,32 +1,25 @@
-import { isNodePattern, throwError } from '@jimp/utils';
+import { limit255 } from '@jimp/utils';
 
 /**
  * Applies a bwThreshold  to a greyscale image.
-  * @param {number} options object
- *  threshold: A number auto limited between 0 - 255. value > threshold => 255, else 0
- *  autoGreyscale: (optional) A boolean whether to apply greyscale beforehand (default true)
- * @param {function} cb (optional) a callback for when complete
- * @return {this} this for chaining of methods
+ * @param {number} threshold A number auto limited between 0 - 255. value > threshold => 255, else 0
  */
-export default () => ({
-    bw(threshold, cb) {
+export default {
+    bw(image, threshold) {
         if (typeof threshold !== 'number') {
-            return throwError.call(this, 'threshold must be a number', cb);
+            throw new Error('threshold must be a number');
         }
 
-        threshold = this.constructor.limit255(threshold);
+        const limit = limit255(threshold);
+        const { data } = image.bitmap;
 
-        this.scan(0, 0, this.bitmap.width, this.bitmap.height, (x, y, idx) => {
-            const value = this.bitmap.data[idx] < threshold ? 0 : 255;
-            this.bitmap.data[idx] = value;
-            this.bitmap.data[idx + 1] = value;
-            this.bitmap.data[idx + 2] = value;
+        image.scan((x, y, idx) => {
+            const value = data[idx] < limit ? 0 : 255;
+            data[idx] = value;
+            data[idx + 1] = value;
+            data[idx + 2] = value;
         });
 
-        if (isNodePattern(cb)) {
-            cb.call(this, null, this);
-        }
-
-        return this;
+        return image;
     }
-});
+};
