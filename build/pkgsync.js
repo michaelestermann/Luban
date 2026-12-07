@@ -3,7 +3,7 @@
 const _ = require('lodash');
 const fs = require('fs');
 const path = require('path');
-const findImports = require('find-imports');
+const ts = require('typescript');
 
 // Ensure running from repository root so globs resolve correctly even when invoked in output/
 try {
@@ -17,20 +17,36 @@ try {
 const pkg = require('../package.json');
 const pkgApp = require('../src/package.json');
 
-const files = [
+const files = fs.globSync([
     'src/*.{ts,js}',
     'src/server/**/*.{ts,js,jsx}',
     'src/shared/**/*.{ts,js,jsx}',
-    '!src/shared/lib/FontManager.js',
     'packages/**/*.ts',
-];
+], {
+    exclude: (f) => f === 'src/shared/lib/FontManager.js' || f.split(path.sep).includes('node_modules'),
+});
+
+// Package names imported or required by the given files
+function findImports(paths) {
+    const names = new Set();
+    for (const file of paths) {
+        const info = ts.preProcessFile(fs.readFileSync(file, 'utf8'), true, true);
+        for (const { fileName } of info.importedFiles) {
+            if (!fileName.startsWith('.') && !path.isAbsolute(fileName)) {
+                const parts = fileName.split('/');
+                names.add(fileName.startsWith('@') ? parts.slice(0, 2).join('/') : parts[0]);
+            }
+        }
+    }
+    return [...names];
+}
 const deps = [
     '@babel/runtime', // 'babel-runtime' is required for electron app
     'debug', // 'debug' is required for electron app
     '@electron/remote', // '@electron/remote/main' is required
     '@sentry/electron',
     'socket.io-client' // luban-mcp (src/agent-mcp) runs from the app bundle
-].concat(findImports(files, { flatten: true })).sort();
+].concat(findImports(files)).sort();
 
 pkgApp.name = pkg.name;
 pkgApp.version = pkg.version;

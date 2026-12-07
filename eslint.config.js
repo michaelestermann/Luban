@@ -1,6 +1,14 @@
 const path = require('path');
+const { FlatCompat } = require('@eslint/eslintrc');
+const js = require('@eslint/js');
 
-module.exports = {
+const compat = new FlatCompat({
+    baseDirectory: __dirname,
+    recommendedConfig: js.configs.recommended,
+    allConfig: js.configs.all,
+});
+
+const legacyConfig = {
     extends: 'snapmaker',
     parser: '@babel/eslint-parser',
     parserOptions: {
@@ -33,17 +41,12 @@ module.exports = {
             }
         }
     },
-    ignorePatterns: [
-        '*.d.ts',
-        '**/*.es5.js', // ignore manually compiled ES5 files
-    ],
     plugins: [
         'react-hooks',
     ],
     rules: {
-        'no-use-before-define': 'off',
-        '@typescript-eslint/no-var-requires': 'off',
-        '@typescript-eslint/no-use-before-define': ['error'],
+        'no-use-before-define': 'error',
+        'no-unused-vars': ['error', { vars: 'all', args: 'after-used', ignoreRestSiblings: true, caughtErrors: 'none' }],
         'react/jsx-filename-extension': [2, {
             'extensions': [
                 '.js',
@@ -136,7 +139,10 @@ module.exports = {
             // 'react/jsx-uses-react': 'off',
             // 'react/react-in-jsx-scope': 'off',
 
-            '@typescript-eslint/ban-types': 'off',
+            '@typescript-eslint/no-empty-object-type': 'off',
+            '@typescript-eslint/no-unsafe-function-type': 'off',
+            '@typescript-eslint/no-wrapper-object-types': 'off',
+            '@typescript-eslint/no-require-imports': 'off',
             'no-use-before-define': 'off',
             '@typescript-eslint/no-use-before-define': ['error'],
             'react/prop-types': 'off',
@@ -144,10 +150,10 @@ module.exports = {
             '@typescript-eslint/no-shadow': ['error'],
             'no-empty-function': 'off',
             '@typescript-eslint/no-empty-function': ['error'],
-            'no-extra-semi': 'off',
-            '@typescript-eslint/no-extra-semi': ['error'],
+            'no-extra-semi': 'error',
             'no-unused-vars': 'off',
-            '@typescript-eslint/no-unused-vars': ['error'],
+            '@typescript-eslint/no-unused-vars': ['error', { caughtErrors: 'none' }],
+            '@typescript-eslint/no-unused-expressions': 'off',
             '@typescript-eslint/explicit-member-accessibility': ['error'], // Require explicit accessibility modifiers on class properties and methods
             '@typescript-eslint/promise-function-async': 'error',
 
@@ -161,3 +167,26 @@ module.exports = {
         }
     }]
 };
+
+module.exports = [
+    {
+        ignores: [
+            'dist/',
+            'output/',
+            'src/node_modules/',
+            'src/server/lib/SACP-SDK/',
+            // git submodules (separate Snapmaker repositories, linted there)
+            'packages/luban-print-settings/',
+            'packages/luban-print-settings-docs/',
+            '**/*.d.ts',
+            '**/*.es5.js', // manually compiled ES5 files
+        ],
+    },
+    {
+        files: ['**/*.{js,jsx,ts,tsx}'],
+        linterOptions: {
+            reportUnusedDisableDirectives: 'off',
+        },
+    },
+    ...compat.config(legacyConfig),
+];

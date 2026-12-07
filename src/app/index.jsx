@@ -60,10 +60,9 @@ async function setup() {
 }
 
 series([
-    async (next) => {
-        // setup
-        await setup();
-        next();
+    // not an async function: the async library would then pass no callback
+    (next) => {
+        setup().then(() => next(), next);
     },
     (next) => {
         const token = machineStore.get('session.token');

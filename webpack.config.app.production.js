@@ -7,11 +7,21 @@ const webpack = require('webpack');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const { WebpackManifestPlugin } = require('webpack-manifest-plugin');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
+const ESLintPlugin = require('eslint-webpack-plugin');
 const TerserPlugin = require('terser-webpack-plugin');
 const nib = require('nib');
-const stylusLoader = require('stylus-loader');
 
-const babelConfig = require('./babel.config');
+
+const stylusLoader = {
+    loader: 'stylus-loader',
+    options: {
+        stylusOptions: {
+            // nib - CSS3 extensions for Stylus, imported so the stylesheets need no '@import "nib"'
+            use: [nib()],
+            import: [require.resolve('nib/lib/nib/index.styl')]
+        }
+    }
+};
 const languages = require('./webpack.config.app-i18n').languages;
 // const pkg = require('./package.json');
 
@@ -47,11 +57,12 @@ module.exports = {
             fs: false, // the shared parsers only use fs on the server side
             timers: require.resolve('timers-browserify'),
             stream: require.resolve('stream-browserify'),
+            util: require.resolve('util/'),
+            assert: require.resolve('assert/'),
             process: require.resolve('process/browser')
         }
     },
     entry: {
-        polyfill: path.resolve(__dirname, 'src/app/polyfill/index.js'),
         app: path.resolve(__dirname, 'src/app/index.jsx')
     },
     output: {
@@ -76,13 +87,11 @@ module.exports = {
         }
     },
     plugins: [
-        new stylusLoader.OptionsPlugin({
-            default: {
-                // nib - CSS3 extensions for Stylus
-                use: [nib()],
-                // no need to have a '@import "nib"' in the stylesheet
-                import: ['~nib/lib/nib/index.styl']
-            }
+        new ESLintPlugin({
+            extensions: ['js', 'jsx', 'ts', 'tsx'],
+            exclude: ['node_modules'],
+            fix: true,
+            quiet: true,
         }),
         new webpack.ContextReplacementPlugin(
             /moment[/\\]locale$/,
@@ -109,20 +118,6 @@ module.exports = {
     ],
     module: {
         rules: [
-            // ESLint
-            {
-                enforce: 'pre',
-                test: /\.(jsx?|tsx?)$/,
-                loader: 'eslint-loader',
-                exclude: /node_modules/,
-                options: {
-                    cache: false,
-                    fix: true,
-                    emitWarning: false,
-                    quiet: true,
-                    configFile: path.resolve(__dirname, '.eslintrc.js'),
-                },
-            },
             // workers
             {
                 test: /\.worker\.(js|ts)$/,
@@ -139,11 +134,7 @@ module.exports = {
                         loader: 'babel-loader',
                         options: {
                             presets: [
-                                '@babel/preset-env',
-                                [
-                                    '@babel/preset-react',
-                                    { pragma: 'createElement' },
-                                ],
+                                ['@babel/preset-env', { targets: { electron: '45' } }],
                             ],
                         },
                     },
@@ -160,7 +151,7 @@ module.exports = {
                 test: /\.jsx?$/,
                 exclude: /node_modules/,
                 loader: 'babel-loader',
-                options: babelConfig,
+                options: { cacheDirectory: true },
             },
             // global styles
             {
@@ -178,7 +169,7 @@ module.exports = {
                             esModule: false,
                         }
                     },
-                    'stylus-loader',
+                    stylusLoader,
                 ],
                 include: [
                     path.resolve(__dirname, 'src/app/styles'),
@@ -202,7 +193,7 @@ module.exports = {
                             esModule: false,
                         }
                     },
-                    'stylus-loader',
+                    stylusLoader,
                 ],
                 exclude: [
                     path.resolve(__dirname, 'src/app/styles')
@@ -216,15 +207,15 @@ module.exports = {
             // image files
             {
                 test: /\.(png|jpg|svg)$/,
-                loader: 'url-loader',
-                options: {
-                    limit: 8192
+                type: 'asset',
+                parser: {
+                    dataUrlCondition: { maxSize: 8192 }
                 }
             },
             // font files
             {
                 test: /\.(ttf|woff|woff2|eot)(\?v=[0-9]\.[0-9]\.[0-9])?$/,
-                loader: 'file-loader'
+                type: 'asset/resource'
             }
         ]
     },

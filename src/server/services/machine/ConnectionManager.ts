@@ -256,7 +256,7 @@ class ConnectionManager {
                 errorCode,
             });
         }
-    }
+    };
 
     private bindChannelEvents(): void {
         if (!this.channel) {
@@ -470,7 +470,7 @@ class ConnectionManager {
 
             socket.emit(SocketEvent.TurnOffLaser, { err: executeResult.result !== 0 });
         }
-    }
+    };
 
     public turnOnCrosshair = async (socket: SocketServer) => {
         log.info('Turn on crosshair');
@@ -1381,7 +1381,7 @@ M3`;
         if (this.connectionType === ConnectionType.WiFi) {
             sstpHttpChannel.wifiStatusTest(options);
         }
-    }
+    };
 
     public setMotorPowerMode = async (socket: SocketServer, options) => {
         const { eventName, setMotorPowerHoldMod } = options;
@@ -1390,7 +1390,7 @@ M3`;
             log.debug(`setMotorPowerMode result: ${result}, ${eventName}`);
             socket.emit(eventName, { result });
         }
-    }
+    };
 
 
 
@@ -1470,7 +1470,7 @@ M3`;
                 msg: `Unsupported event: ${eventName}`,
             });
         }
-    }
+    };
 
     /**
      * Export log in machine to external storage.
@@ -1498,7 +1498,7 @@ M3`;
             // not supported
             socket.emit(SocketEvent.GetFirmwareVersion, { err: 1 });
         }
-    }
+    };
 
     /**
      * Upgrade firmware.

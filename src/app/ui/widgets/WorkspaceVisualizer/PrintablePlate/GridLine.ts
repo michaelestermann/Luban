@@ -11,8 +11,8 @@ class GridLine extends Object3D {
     public constructor(minX, maxX, stepX, minY, maxY, stepY, colorCenterLine, colorGrid) {
         super();
 
-        colorCenterLine = new THREE.Color(colorCenterLine) || this.colorCenterLine;
-        colorGrid = new THREE.Color(colorGrid) || this.colorGrid;
+        colorCenterLine = colorCenterLine !== undefined ? new THREE.Color(colorCenterLine) : this.colorCenterLine;
+        colorGrid = colorGrid !== undefined ? new THREE.Color(colorGrid) : this.colorGrid;
 
         minY = minY ?? minX;
         maxY = maxY ?? maxX;

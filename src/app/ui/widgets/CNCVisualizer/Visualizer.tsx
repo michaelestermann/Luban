@@ -49,6 +49,7 @@ import { isFirstView } from '../CncLaserShared/view-memory';
 interface VisualizerProps {
     // busy guard escape hatch: stops a calculation that hangs (progress overlay "Stop")
     stopCalculation: () => void;
+    // eslint-disable-next-line react/no-unused-prop-types
     series: string;
     pathname: string;
     page: string;
@@ -89,6 +90,7 @@ interface VisualizerProps {
     cut: () => void;
     copy: () => void;
     paste: () => void;
+    // eslint-disable-next-line react/no-unused-prop-types
     clearOperationHistory: () => void;
     undo: () => void;
     redo: () => void;
@@ -158,7 +160,6 @@ interface VisualizerProps {
 
 class Visualizer extends React.Component<VisualizerProps> {
     public static propTypes = {
-        series: PropTypes.string.isRequired,
         pathname: PropTypes.string,
         page: PropTypes.string.isRequired,
         materials: PropTypes.object,
@@ -193,7 +194,6 @@ class Visualizer extends React.Component<VisualizerProps> {
         cut: PropTypes.func.isRequired,
         copy: PropTypes.func.isRequired,
         paste: PropTypes.func.isRequired,
-        clearOperationHistory: PropTypes.func.isRequired,
         undo: PropTypes.func.isRequired,
         redo: PropTypes.func.isRequired,
         initContentGroup: PropTypes.func.isRequired,

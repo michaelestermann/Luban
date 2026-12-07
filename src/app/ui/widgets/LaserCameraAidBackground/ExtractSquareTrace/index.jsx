@@ -651,7 +651,7 @@ class ExtractSquareTrace extends React.PureComponent {
         imagesName[item2] = swap;
     }
 
-    componentDidUpdate
+    componentDidUpdate;
 
     render() {
         const workRangeX = this.props.workRange.max[0];

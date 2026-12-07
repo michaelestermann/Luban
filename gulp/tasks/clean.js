@@ -1,4 +1,4 @@
-import del from 'del';
+import { deleteAsync } from 'del';
 
 const list = [
     'dist/Luban/src/server',
@@ -14,7 +14,7 @@ const list = [
  * Clean
  */
 function clean() {
-    return del(list);
+    return deleteAsync(list);
 }
 
 export default clean;

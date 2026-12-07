@@ -460,7 +460,7 @@ const onContinueWorker = async () => {
     runJob();
 };
 
-onmessage = async (e) => {
+globalThis.onmessage = async (e: MessageEvent) => {
     const [type, job, jobID] = e.data as [ClipperMessageType, TJobMessage, string];
     if (type === 'stop-job') {
         onStopWorker();

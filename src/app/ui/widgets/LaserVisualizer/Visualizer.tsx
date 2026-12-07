@@ -74,6 +74,7 @@ interface VisualizerProps {
     // objects and models
     modelGroup: ModelGroup;
     toolPathGroup: ToolPathGroup;
+    // eslint-disable-next-line react/no-unused-prop-types
     printableArea: PrintablePlate;
     // canvas coordinate mode (where the workpiece origin is)
     coordinateMode?: CoordinateMode;
@@ -105,7 +106,6 @@ interface VisualizerProps {
 
 class Visualizer extends React.Component<VisualizerProps> {
     public static propTypes = {
-        series: PropTypes.string.isRequired,
         pathname: PropTypes.string,
         page: PropTypes.string.isRequired,
         stage: PropTypes.number.isRequired,
@@ -142,7 +142,6 @@ class Visualizer extends React.Component<VisualizerProps> {
         cut: PropTypes.func.isRequired,
         copy: PropTypes.func.isRequired,
         paste: PropTypes.func.isRequired,
-        clearOperationHistory: PropTypes.func.isRequired,
         undo: PropTypes.func.isRequired,
         redo: PropTypes.func.isRequired,
         initContentGroup: PropTypes.func.isRequired,

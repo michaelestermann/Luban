@@ -5,7 +5,7 @@ test('toleranceBucket: a power of two, never coarser than asked', (t) => {
     for (const tol of [0.001, 0.0123, 0.05, 0.1, 0.11, 0.3, 1]) {
         const b = toleranceBucket(tol);
         t.ok(b <= tol && b > tol / 2, `${tol} -> ${b}`);
-        t.equal(Math.log2(b) % 1, 0, 'power of two');
+        t.ok(Number.isInteger(Math.log2(b)), 'power of two');
     }
     t.equal(toleranceBucket(0.1), toleranceBucket(0.12), 'close sizes share a bucket');
     t.end();

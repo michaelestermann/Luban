@@ -4,6 +4,8 @@ import arrangeModels from '../../workers/arrangeModels';
 import autoRotateModels from '../../workers/autoRotateModels';
 import boxSelect from '../../workers/boxSelect';
 import gcodeToArraybufferGeometry from '../../workers/gcodeToArraybufferGeometry';
+// the folder GcodeToBufferGeometry differs only in case from this module, which confuses the resolver
+// eslint-disable-next-line import/no-unresolved, import/no-named-as-default
 import gcodeToBufferGeometry from '../../workers/gcodeToBufferGeometry';
 import loadModel from '../../workers/loadModel';
 import scaleToFitWithRotate from '../../workers/scaleToFitWithRotate';

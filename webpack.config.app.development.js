@@ -6,9 +6,19 @@ const webpack = require('webpack');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
 const { WebpackManifestPlugin } = require('webpack-manifest-plugin');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
+const ESLintPlugin = require('eslint-webpack-plugin');
 const nib = require('nib');
-const stylusLoader = require('stylus-loader');
-const babelConfig = require('./babel.config');
+
+const stylusLoader = {
+    loader: 'stylus-loader',
+    options: {
+        stylusOptions: {
+            // nib - CSS3 extensions for Stylus, imported so the stylesheets need no '@import "nib"'
+            use: [nib()],
+            import: [require.resolve('nib/lib/nib/index.styl')]
+        }
+    }
+};
 
 const languages = require('./webpack.config.app-i18n').languages;
 const pkg = require('./package.json');
@@ -68,12 +78,13 @@ module.exports = {
             fs: false, // the shared parsers only use fs on the server side
             timers: require.resolve('timers-browserify'),
             stream: require.resolve('stream-browserify'),
+            util: require.resolve('util/'),
+            assert: require.resolve('assert/'),
             process: require.resolve('process/browser')
         }
     },
     entry: {
         app: path.resolve(__dirname, 'src/app/index.jsx'),
-        polyfill: path.resolve(__dirname, 'src/app/polyfill/index.js'),
         // 'Pool.worker': path.resolve(__dirname, 'src/app/lib/manager/Pool.worker.js')
     },
     output: {
@@ -86,6 +97,7 @@ module.exports = {
     },
     optimization: {
         minimize: false,
+        emitOnErrors: false,
         splitChunks: {
             chunks: 'all',
             name: false,
@@ -98,17 +110,11 @@ module.exports = {
         }
     },
     plugins: [
-        new webpack.LoaderOptionsPlugin({
-            debug: true
-        }),
-        new webpack.NoEmitOnErrorsPlugin(),
-        new stylusLoader.OptionsPlugin({
-            default: {
-                // nib - CSS3 extensions for Stylus
-                use: [nib()],
-                // no need to have a '@import "nib"' in the stylesheet
-                import: ['~nib/lib/nib/index.styl']
-            }
+        new ESLintPlugin({
+            extensions: ['js', 'jsx', 'ts', 'tsx'],
+            exclude: ['node_modules'],
+            fix: false,
+            quiet: true,
         }),
         new webpack.ContextReplacementPlugin(
             /moment[/\\]locale$/,
@@ -133,20 +139,6 @@ module.exports = {
     ],
     module: {
         rules: [
-            // ESLint
-            {
-                enforce: 'pre',
-                test: /(\.jsx?|\.tsx?)$/,
-                loader: 'eslint-loader',
-                exclude: /node_modules/,
-                options: {
-                    cache: false,
-                    fix: false,
-                    emitWarning: false,
-                    quiet: true,
-                    configFile: path.resolve(__dirname, '.eslintrc.js'),
-                },
-            },
             // workers
             {
                 test: /\.worker\.(js|ts)$/,
@@ -179,10 +171,7 @@ module.exports = {
                 ],
                 exclude: /node_modules/,
                 loader: 'babel-loader',
-                options: {
-                    ...babelConfig,
-                    cacheDirectory: true
-                },
+                options: { cacheDirectory: true },
             },
             // Stylus
             {
@@ -206,7 +195,7 @@ module.exports = {
                                     esModule: false,
                                 }
                             },
-                            'stylus-loader',
+                            stylusLoader,
                         ],
                     },
                     // module
@@ -228,7 +217,7 @@ module.exports = {
                                     esModule: false,
                                 }
                             },
-                            'stylus-loader',
+                            stylusLoader,
                         ]
                     },
                 ]
@@ -241,15 +230,15 @@ module.exports = {
             // image files
             {
                 test: /\.(png|jpg|svg)$/,
-                loader: 'url-loader',
-                options: {
-                    limit: 8192
+                type: 'asset',
+                parser: {
+                    dataUrlCondition: { maxSize: 8192 }
                 }
             },
             // font files
             {
                 test: /\.(ttf|woff|woff2|eot)(\?v=[0-9]\.[0-9]\.[0-9])?$/,
-                loader: 'file-loader'
+                type: 'asset/resource'
             },
         ]
     },

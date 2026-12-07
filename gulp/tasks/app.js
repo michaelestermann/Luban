@@ -14,7 +14,7 @@ export function appCopyDevelopment() {
         'src/app/resources/print-board/*'
     ];
 
-    return gulp.src(files, { base: 'src/app' })
+    return gulp.src(files, { base: 'src/app', encoding: false })
         .pipe(gulp.dest('output/src/app'));
 }
 
@@ -29,7 +29,7 @@ export function appCopyProduction() {
         'src/app/resources/print-board/*'
     ];
 
-    return gulp.src(files, { base: 'src/app' })
+    return gulp.src(files, { base: 'src/app', encoding: false })
         .pipe(gulp.dest('dist/Luban/src/app'));
 }
 

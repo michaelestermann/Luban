@@ -441,7 +441,7 @@ export const actions = {
         actions.createABpositionMask(x, y, width, height, withHighLine);
     },
     updateABpositionBackground: (APosition: Position, BPosition: Position) => (dispatch, getState) => {
-        const { materials } = getState()?.laser;
+        const { materials } = getState().laser;
         const isNoSet = (v) => (isUndefined(v) || Number.isNaN(v) || isNull(v));
         const notSetA = isNoSet(APosition.y) || (!materials.isRotate && isNoSet(APosition.x)) || (materials.isRotate && isNoSet(APosition.b));
         const notSetB = isNoSet(BPosition.y) || (!materials.isRotate && isNoSet(BPosition.x)) || (materials.isRotate && isNoSet(BPosition.b));

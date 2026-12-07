@@ -10,7 +10,7 @@ import webpack from 'webpack';
 export function serverCopyDevelopment() {
     const files = ['src/server/{i18n,views}/**/*'];
     return gulp
-        .src(files, { base: 'src/server' })
+        .src(files, { base: 'src/server', encoding: false })
         .pipe(gulp.dest('output/src/server'));
 }
 
@@ -74,7 +74,7 @@ export function serverCopyProduction() {
     const files = ['src/server/{i18n,views}/**/*'];
 
     return gulp
-        .src(files, { base: 'src/server' })
+        .src(files, { base: 'src/server', encoding: false })
         .pipe(gulp.dest('dist/Luban/src/server'));
 }
 

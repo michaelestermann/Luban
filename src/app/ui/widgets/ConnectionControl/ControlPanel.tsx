@@ -103,7 +103,7 @@ const ControlPanel: React.FC<ControlPanelProps> = (props) => {
 
     const dispatch = useDispatch();
 
-    const goHome = useCallback(() => {
+    const goHome = useCallback(async () => {
         if (isConnectedRay) {
             dispatch(workspaceActions.updateState({ isMoving: true }));
 

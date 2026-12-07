@@ -35,14 +35,9 @@ class ParameterContext {
         this.usedProperties.clear();
 
         if (context) {
-            // eslint-disable-next-line no-eval
-            return eval(`
-            (function func() {
-                with (context) {
-                    return ${expression};                    
-                }
-            })();
-            `);
+            // class code is strict, where `with` is a syntax error; a Function body is not
+            // eslint-disable-next-line no-new-func
+            return new Function('context', `with (context) { return ${expression}; }`)(context);
         } else {
             return '';
         }

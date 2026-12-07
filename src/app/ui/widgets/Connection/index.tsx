@@ -8,6 +8,7 @@ declare interface WidgetActions {
 }
 
 export declare interface ConnectionProps {
+    // eslint-disable-next-line react/no-unused-prop-types
     widgetId: string;
     widgetActions: WidgetActions;
 }

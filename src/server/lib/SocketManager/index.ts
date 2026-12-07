@@ -3,7 +3,6 @@ import socketioJwt from 'socketio-jwt';
 import rangeCheck from 'range_check';
 import EventEmitter from 'events';
 
-import { DefaultEventsMap } from 'socket.io/dist/typed-events';
 import settings from '../../config/settings';
 import { IP_WHITELIST } from '../../constants';
 import logger from '../logger';
@@ -18,7 +17,7 @@ type TMessage = {
 class SocketServer extends EventEmitter {
     private server = null;
 
-    private io: Server<DefaultEventsMap, DefaultEventsMap> = null;
+    private io: Server = null;
 
     private sockets: Socket[] = [];
 

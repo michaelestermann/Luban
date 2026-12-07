@@ -165,7 +165,7 @@ class MarlinController extends EventEmitter {
     };
 
 
-    seriesSize = null
+    seriesSize = null;
 
     queryState = (() => {
         let index = 0;

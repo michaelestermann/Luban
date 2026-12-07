@@ -120,7 +120,10 @@ function useRenderMainToolBar({ headType, setShowJobType, setShowMaterialTest, o
         if (currentAdjustedTargetModel) {
             setCurrentAdjustedTargetModel(null);
             setTimeout(() => {
-                const { width, height, scaleX, scaleY } = SVGActions?.getSelectedElementsTransformation();
+                if (!SVGActions) {
+                    return;
+                }
+                const { width, height, scaleX, scaleY } = SVGActions.getSelectedElementsTransformation();
                 currentAdjustedTargetModel.width && onChangeWidth(currentAdjustedTargetModel.width || 0, width, height, scaleX, scaleY);
                 onChangeLogicalX(currentAdjustedTargetModel.x || 0);
                 onChangeLogicalY(currentAdjustedTargetModel.y || 0);

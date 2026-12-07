@@ -1,8 +1,10 @@
 {
     "compilerOptions": {
         "module": "commonjs",
+        "moduleResolution": "bundler",
+        "strict": false,
+        "types": ["node"],
         "rootDir": ".",
-        "baseUrl": ".",
         "resolveJsonModule": true,
         "outDir": "./output",
         "sourceMap": false,
@@ -11,12 +13,11 @@
         "target": "ESNext",
         "noUnusedLocals": true,
         "esModuleInterop": true,
-        "watch": false,
         "skipLibCheck": true,
 
         "paths": {
             "@snapmaker/luban-platform": [
-                "output/packages/luban-platform"
+                "./output/packages/luban-platform"
             ]
         }
     },

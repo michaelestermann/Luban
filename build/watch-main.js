@@ -3,7 +3,8 @@ const { spawn } = require('child_process');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const babel = require.resolve('@babel/cli/bin/babel.js');
+// @babel/cli exports only its package.json, so resolve the bin script from there
+const babel = path.join(path.dirname(require.resolve('@babel/cli/package.json')), 'bin/babel.js');
 const children = [
     ['src', '--out-dir', 'output/src', '--ignore', 'src/*/**'],
     ['src/electron-app', '--out-dir', 'output/src/electron-app']

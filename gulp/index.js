@@ -1,19 +1,19 @@
 // import _ from 'lodash';
 import gulp from 'gulp';
-import clean from './gulp/tasks/clean';
+import clean from './tasks/clean';
 import {
     serverCopyDevelopment,
     serverBuildDevelopment,
     serverStartDevelopment,
     serverCopyProduction,
     serverBuildProduction
-} from './gulp/tasks/server';
+} from './tasks/server';
 import {
     appCopyDevelopment,
     appCopyProduction,
     appBuildProduction
-} from './gulp/tasks/app';
-import { i18nextServer, i18nextApp } from './gulp/tasks/i18next';
+} from './tasks/app';
+import { i18nextServer, i18nextApp } from './tasks/i18next';
 
 function prepareDevelopment() {
     process.env.NODE_ENV = 'development';

@@ -50,7 +50,7 @@ export function registerAgent(socketServer: SocketServer, port: number): void {
     });
     namespace.on('connection', (socket) => {
         log.info('Agent client connected');
-        socket.on('call', ({ method, params, timeoutMs } = {}, ack) => {
+        socket.on('call', ({ method, params, timeoutMs }: { method?: string; params?: Record<string, unknown>; timeoutMs?: number } = {}, ack) => {
             if (typeof ack !== 'function') {
                 return;
             }

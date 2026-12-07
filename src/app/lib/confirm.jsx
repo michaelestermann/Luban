@@ -25,14 +25,14 @@ class ConfirmHOC extends PureComponent {
             this.removeContainer();
             this.props.onConfirm();
         });
-    }
+    };
 
     handleCancel = () => {
         setTimeout(() => {
             this.removeContainer();
             this.props.onCancel();
         });
-    }
+    };
 
     render() {
         return (

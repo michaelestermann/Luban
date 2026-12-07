@@ -25,7 +25,7 @@ const log = logger('services:machine:instances:RayInstance');
 
 
 class RayMachineInstance extends MachineInstance {
-    public id = uuidv4()
+    public id = uuidv4();
 
     private async _prepareMachineSACP() {
         // configure channel

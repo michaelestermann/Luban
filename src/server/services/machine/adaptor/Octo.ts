@@ -94,7 +94,7 @@ class Octo {
         this.server.listen(this.port, this.ip, () => {
             log.info(`octo adapter server start, address: ${this.ip}:${this.port}`);
         });
-    }
+    };
 
     public onStop = () => {
         if (this.server === null) {
@@ -105,7 +105,7 @@ class Octo {
             log.info('octo adapter server closed');
         });
         this.server = null;
-    }
+    };
 
     public onResetPort = (socket: SocketServer, options: ConnectionCloseOptions, callback) => {
         this.port = options.port;
@@ -115,7 +115,7 @@ class Octo {
             this.onStart();
         }
         callback(`Octo port is : ${this.port}`);
-    }
+    };
 
     private sendGcodeFile = async (socket: SocketServer, file): Promise<{ err?: unknown; text?: string }> => {
         return new Promise((resolve) => {
@@ -128,7 +128,7 @@ class Octo {
                 targetFilename: file.originalFilename,
             });
         });
-    }
+    };
 
     private printGcodeFile = async (file, headType): Promise<never> => {
         return new Promise((resolve) => {
@@ -142,7 +142,7 @@ class Octo {
                 renderName: file.originalFilename,
             });
         });
-    }
+    };
 }
 
 

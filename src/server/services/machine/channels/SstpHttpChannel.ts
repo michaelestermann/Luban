@@ -956,7 +956,7 @@ class SstpHttpChannel extends Channel implements
         };
 
         apiTest(5);
-    }
+    };
 }
 
 const channel = new SstpHttpChannel();

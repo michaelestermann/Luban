@@ -79,7 +79,6 @@ class Visualizer extends PureComponent {
         recordAddOperation: PropTypes.func.isRequired,
         recordModelBeforeTransform: PropTypes.func.isRequired,
         recordModelAfterTransform: PropTypes.func.isRequired,
-        clearOperationHistory: PropTypes.func.isRequired,
         // offsetGcodeLayers: PropTypes.func.isRequired,
         destroyGcodeLine: PropTypes.func.isRequired,
         selectMultiModel: PropTypes.func.isRequired,

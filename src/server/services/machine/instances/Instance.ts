@@ -3,7 +3,7 @@ import Channel from '../channels/Channel';
 import SacpChannelBase from '../channels/SacpChannel';
 
 class MachineInstance {
-    public id: string
+    public id: string;
 
     protected channel: Channel;
     protected socket: SocketServer;

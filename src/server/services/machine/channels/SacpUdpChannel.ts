@@ -140,7 +140,7 @@ class SacpUdpChannel extends SacpChannelBase {
         await this.sacpClient.requestHome().then(({ response }) => {
             this.socket && this.socket.emit('serialport:read', { data: response.result === 0 ? 'OK' : 'WARNING' });
         });
-    }
+    };
 }
 
 const channel = new SacpUdpChannel();

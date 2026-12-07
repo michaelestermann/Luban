@@ -22,7 +22,7 @@ const log = logger('machine:instance:J1Instance');
 
 
 class J1MachineInstance extends MachineInstance {
-    public id = uuidv4()
+    public id = uuidv4();
     private async _onMachineReadySACP() {
         // TO DO: Need to get seriesSize for 'connection:connected' event
         const state: ConnectedData = {};

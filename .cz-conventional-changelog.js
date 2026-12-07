@@ -94,10 +94,10 @@ function format(answers, config) {
         width: config.bodyLineLength,
     };
 
-    const head = answers.type + ': ' + answers.subject.trim();
+    const head = `${answers.type}: ${answers.subject.trim()}`;
     const body = wrap(answers.body, wrapOptions);
     const footer = answers.issues
-        ? 'Closes ' + (answers.issues.match(/#\d+/g) || []).join(', closes')
+        ? `Closes ${(answers.issues.match(/#\d+/g) || []).join(', closes')}`
         : '';
 
     return [head, body, footer].filter(x => x).join('\n\n');

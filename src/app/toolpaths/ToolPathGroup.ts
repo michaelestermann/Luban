@@ -279,7 +279,7 @@ class ToolPathGroup {
         this.selectedToolPathArray.forEach((id) => {
             const selectedToolpath = this._getToolPath(id);
             if (selectedToolpath && selectedToolpath.visibleModelIDs) {
-                for (const modelId of selectedToolpath?.visibleModelIDs) {
+                for (const modelId of selectedToolpath.visibleModelIDs) {
                     const model = modelGroup.getModel(modelId);
                     model && model.updateIsToolPathSelect(true);
                 }

@@ -98,7 +98,7 @@ class PrintablePlate extends Object3D {
 
     private zeroRing: Mesh = null;
 
-    private workpiece: Workpiece
+    private workpiece: Workpiece;
     private origin: Origin;
 
     /**
