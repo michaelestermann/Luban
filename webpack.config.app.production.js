@@ -49,7 +49,9 @@ module.exports = {
             'node_modules'
         ],
         alias: {
-            'process/browser': require.resolve('process/browser.js')
+            'process/browser': require.resolve('process/browser.js'),
+            // src/node_modules has its own three for the server; one copy keeps instanceof working across libraries
+            three: path.resolve(__dirname, 'node_modules/three')
         },
         extensions: ['.js', '.json', '.jsx', '.styl', '.ts', '.tsx'],
         fallback: {
