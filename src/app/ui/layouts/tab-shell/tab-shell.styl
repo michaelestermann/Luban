@@ -212,8 +212,10 @@
     }
 }
 
+// max-width, not flex-basis: the strip sizes itself from the tabs' content width, so a long name would leave a gap
 .tab.doc-tab {
-    flex: 0 1 190px;
+    flex: 0 1 auto;
+    max-width: 190px;
     min-width: 120px;
 }
 
