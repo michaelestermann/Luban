@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import React, { useEffect, useRef, useState } from 'react';
 import pubsub from 'pubsub-js';
 import { shallowEqual, useDispatch, useSelector } from 'react-redux';
-import { useHistory, withRouter } from 'react-router-dom';
+import { useHistory, withRouter } from '../../../lib/router';
 
 import { controller } from '../../../communication/socket-communication';
 import SocketEvent from '../../../communication/socket-events';

@@ -3,10 +3,6 @@
 //
 
 
-import Widget from './Widget';
-
-import SMSortableHandle from './SMSortableHandle';
-import SMDropdownButton from './SMDropdownButton';
 import SMMinimizeButton from './SMMinimizeButton';
 
 
@@ -50,9 +46,6 @@ class WidgetState {
 }
 
 export {
-    Widget,
     WidgetState,
-    SMSortableHandle,
-    SMMinimizeButton,
-    SMDropdownButton
+    SMMinimizeButton
 };

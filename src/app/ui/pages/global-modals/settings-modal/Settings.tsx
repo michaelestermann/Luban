@@ -6,7 +6,7 @@ import _ from 'lodash';
 import camelCase from 'lodash/camelCase';
 import PropTypes from 'prop-types';
 import React from 'react';
-import { withRouter } from 'react-router-dom';
+import { withRouter } from '../../../../lib/router';
 
 import settings from '../../../../config/settings';
 import confirm from '../../../../lib/confirm';

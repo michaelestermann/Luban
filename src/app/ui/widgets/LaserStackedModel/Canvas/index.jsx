@@ -52,8 +52,10 @@ const Controls = forwardRef(({ onReady }, ref) => {
         camera.fov = 45;
         camera.near = 0.1;
         camera.far = 10000;
+        camera.updateProjectionMatrix();
+        invalidate();
         // setSize(containerWidth, containerHeight);
-    }, [setSize, camera, gl]);
+    }, [setSize, camera, gl, invalidate]);
 
     // the scene mounts after the canvas was created, so the camera is placed once the controls exist
     useEffect(() => {
@@ -91,8 +93,9 @@ const ModelViewer = React.memo(({ geometry }) => {
     }, [geometry]);
     return (
         <div style={{ width: '696px', height: '509px' }}>
+            {/* layout size, as the modal mounts this mid zoom-in and the transformed size would stick */}
             {geometry && (
-                <Canvas frameloop="demand" legacy>
+                <Canvas frameloop="demand" legacy resize={{ offsetSize: true }}>
                     <Controls ref={controlsRef} onReady={toTopFrontRight} />
                     <group rotation={[-Math.PI / 2, 0, 0]}>
                         <mesh position={[0, 0, 0]}>

@@ -1,8 +1,8 @@
 import * as React from 'react';
 import classNames from 'classnames';
-import useMergedState from 'rc-util/lib/hooks/useMergedState';
-import { composeRef } from 'rc-util/lib/ref';
-import omit from 'rc-util/lib/omit';
+import useMergedState from '@rc-component/util/lib/hooks/useMergedState';
+import { composeRef } from '@rc-component/util/lib/ref';
+import omit from '@rc-component/util/lib/omit';
 
 import MotionThumb from './MotionThumb';
 
@@ -47,6 +47,8 @@ function getValidTitle(option: SegmentedLabeledOption) {
 
     return '';
 }
+
+const EMPTY_OPTIONS: SegmentedOptions = [];
 
 function normalizeOptions(options: SegmentedOptions): SegmentedLabeledOption[] {
     return options.map((option) => {
@@ -122,7 +124,7 @@ const Segmented = React.forwardRef<HTMLDivElement, SegmentedProps>(
         const {
             prefixCls = 'rc-segmented',
             direction,
-            options,
+            options = EMPTY_OPTIONS,
             disabled,
             defaultValue,
             value,
@@ -221,9 +223,5 @@ const Segmented = React.forwardRef<HTMLDivElement, SegmentedProps>(
 );
 
 Segmented.displayName = 'Segmented';
-
-Segmented.defaultProps = {
-    options: []
-};
 
 export default Segmented;

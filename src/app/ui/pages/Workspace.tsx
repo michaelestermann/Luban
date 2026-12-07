@@ -121,7 +121,7 @@ const Workspace: React.FC<WorkspaceProps> = ({ style, className }) => {
     const [isDraggingWidget, setIsDraggingWidget] = useState(false);
     const [connected, setConnected] = useState(controller.connected);
 
-    const defaultContainer = useRef();
+    const defaultContainer = useRef(null);
     const childRef = (ref) => {
         workspaceVisualizerRef = ref;
     };

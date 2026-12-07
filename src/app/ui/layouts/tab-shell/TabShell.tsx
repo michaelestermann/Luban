@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { shallowEqual, useDispatch, useSelector, useStore } from 'react-redux';
-import { useHistory } from 'react-router-dom';
+import { useHistory } from '../../../lib/router';
 
 import { tabsActions } from '../../../flux/project/actions-tabs';
 import { TabsState, droppedFilesToOpen } from '../../../flux/project/tabs-model';

@@ -5,6 +5,17 @@ import ReactMarkdown from 'react-markdown';
 import i18n from '../../../../lib/i18n';
 import styles from './styles.styl';
 
+// the links of the release notes open in a new window (linkTarget of react-markdown 8)
+const NewWindowLink = ({ href, title, children }) => (
+    <a href={href} title={title} target="_blank" rel="noopener noreferrer">{children}</a>
+);
+NewWindowLink.propTypes = {
+    href: PropTypes.string,
+    title: PropTypes.string,
+    children: PropTypes.node
+};
+const markdownComponents = { a: NewWindowLink };
+
 function DownloadUpdate({ releaseNotes, releaseChangeLog, prevVersion, version }) {
     const notesRef = useRef('');
 
@@ -31,7 +42,7 @@ function DownloadUpdate({ releaseNotes, releaseChangeLog, prevVersion, version }
                         >
                             {
                                 releaseChangeLog && (
-                                    <ReactMarkdown linkTarget="_blank">
+                                    <ReactMarkdown components={markdownComponents}>
                                         {releaseChangeLog}
                                     </ReactMarkdown>
                                 )

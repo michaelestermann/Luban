@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
 import { throttle } from 'lodash';
 import i18next from 'i18next';
-import ReactMarkdown from 'react-markdown';
+import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 
 import i18n from '../../../lib/i18n';
 import Anchor from '../../components/Anchor';
@@ -415,7 +415,7 @@ const ParametersTableView: React.FC<TProps> = (props) => {
                 </div>
                 <div className={classNames(styles['manager-params-docs'], styles['open-params-profile'], 'width-percent-40 background-grey-3 border-radius-16 position-re margin-right-12')}>
                     <div className={classNames(styles['manager-params-docs-content'], 'padding-vertical-16 padding-horizontal-16 overflow-y-auto height-percent-100')}>
-                        <ReactMarkdown transformImageUri={(input) => (`atom:///${imgPath}/${input.slice(3)}`)}>
+                        <ReactMarkdown urlTransform={(url, key) => (key === 'src' ? `atom:///${imgPath}/${url.slice(3)}` : defaultUrlTransform(url))}>
                             {mdContent}
                         </ReactMarkdown>
                     </div>

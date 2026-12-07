@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 function usePrevious<T>(value: T): T {
-    const ref = useRef<T>();
+    const ref = useRef<T>(undefined);
     useEffect(() => {
         ref.current = value;
     });

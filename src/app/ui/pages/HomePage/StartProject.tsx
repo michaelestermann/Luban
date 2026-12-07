@@ -3,7 +3,7 @@ import classNames from 'classnames';
 import { cloneDeep, reverse, slice } from 'lodash';
 import React, { useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useHistory } from 'react-router-dom';
+import { useHistory } from '../../../lib/router';
 
 import { HEAD_CNC, HEAD_LASER, HEAD_PRINTING, MAX_RECENT_FILES_LENGTH } from '../../../constants';
 import { RootState } from '../../../flux/index.def';

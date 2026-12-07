@@ -1,8 +1,8 @@
 import { Machine } from '@snapmaker/luban-platform';
 import PropTypes from 'prop-types';
 import React from 'react';
-import { connect } from 'react-redux';
-import { HashRouter, Route, Switch } from 'react-router-dom';
+import { connect, useSelector } from 'react-redux';
+import { Outlet, RouterProvider, createHashRouter, useRouteError } from 'react-router';
 
 import { actions as appGlobalActions } from '../flux/app-global';
 import { actions as cncActions } from '../flux/cnc';
@@ -29,6 +29,7 @@ import { LaserMainPage } from './pages/laser-main';
 import { LaserWorkspaceRay } from './pages/laser-workspace-ray';
 import { PrintMainPage } from './pages/print-main';
 import log from '../lib/log';
+import { bindRouter } from '../lib/router';
 
 
 // Register Canvas2dZoom with tag name '', it will defaults to <canvas2d-zoom>
@@ -38,12 +39,66 @@ Canvas2dZoom.register('');
 interface AppProps {
     enableShortcut: boolean;
     menuDisabledCount?: number;
-    activeMachine: Machine | null;
-    // 4.17 tabs: the edit page of a mode is mounted again when another document of that mode becomes live
-    printingDocKey: string;
-    laserDocKey: string;
-    cncDocKey: string;
 }
+
+// 4.17 tabs: the edit page of a mode is mounted again when another document of that mode becomes live,
+// or when the machine changes (its init reads the machine)
+const selectDocKey = (head: string) => (state) => {
+    const { series, toolHead } = state.machine;
+    return `${state.project.tabs.activeDocByHead[head] ?? 'none'}|${series}|${toolHead?.[`${head}Toolhead`] ?? ''}`;
+};
+
+const DocumentPage: React.FC<{ head: string; page: React.ComponentType }> = ({ head, page: Page }) => {
+    const docKey = useSelector(selectDocKey(head));
+    return <Page key={docKey} />;
+};
+
+const WorkspacePage: React.FC = () => {
+    const activeMachine = useSelector((state: { machine: { activeMachine: Machine | null } }) => state.machine.activeMachine);
+    const Page = (activeMachine?.identifier === SnapmakerRayMachine.identifier ? LaserWorkspaceRay : Workspace) as React.ComponentType;
+    return <Page />;
+};
+
+const RootLayout: React.FC = () => (
+    <AppLayout>
+        <TabShell>
+            <Outlet />
+        </TabShell>
+        <ToastContainer
+            position="top-center"
+            autoClose={5000}
+            hideProgressBar
+            newestOnTop
+            closeOnClick
+            rtl={false}
+            pauseOnFocusLoss
+            draggable
+            pauseOnHover
+        />
+    </AppLayout>
+);
+
+// errors reach the error boundary of App, as they did before the data router
+const RethrowError: React.FC = () => {
+    throw useRouteError();
+};
+
+const router = createHashRouter([
+    {
+        element: <RootLayout />,
+        errorElement: <RethrowError />,
+        children: [
+            { index: true, element: <HomePage /> },
+            { path: 'workspace/*', element: <WorkspacePage /> },
+            { path: 'printing/*', element: <DocumentPage head="printing" page={PrintMainPage} /> },
+            { path: 'laser/*', element: <DocumentPage head="laser" page={LaserMainPage} /> },
+            { path: 'cnc/*', element: <DocumentPage head="cnc" page={CNCMainPage} /> },
+            { path: 'settings/*', element: <Settings /> },
+            { path: '*', element: <HomePage /> }
+        ]
+    }
+]);
+bindRouter(router);
 
 interface AppState {
     hasError: boolean;
@@ -66,8 +121,6 @@ class App extends React.PureComponent<AppProps, AppState> {
     };
 
     public state = { hasError: false };
-
-    private router = React.createRef();
 
     private shortcutHandler = {
         title: this.constructor.name,
@@ -176,61 +229,19 @@ class App extends React.PureComponent<AppProps, AppState> {
             return <h1>Something went wrong. Please reload the app</h1>;
         }
 
-        const { printingDocKey, laserDocKey, cncDocKey } = this.props;
-        const workspaceComponent = this.props.activeMachine?.identifier === SnapmakerRayMachine.identifier
-            ? LaserWorkspaceRay
-            : Workspace;
-
-        return (
-            <HashRouter ref={this.router}>
-                <AppLayout>
-                    <TabShell>
-                        <Switch>
-                            <Route path="/" exact component={HomePage} />
-                            <Route path="/workspace" component={workspaceComponent} />
-                            <Route path="/printing" render={(p) => <PrintMainPage {...p} key={printingDocKey} />} />
-                            <Route path="/laser" render={(p) => <LaserMainPage {...p} key={laserDocKey} />} />
-                            <Route path="/cnc" render={(p) => <CNCMainPage {...p} key={cncDocKey} />} />
-                            <Route path="/settings" component={Settings} />
-                            <Route component={HomePage} />
-                        </Switch>
-                    </TabShell>
-                    <ToastContainer
-                        position="top-center"
-                        autoClose={5000}
-                        hideProgressBar
-                        newestOnTop
-                        closeOnClick
-                        rtl={false}
-                        pauseOnFocusLoss
-                        draggable
-                        pauseOnHover
-                    />
-                </AppLayout>
-            </HashRouter>
-        );
+        return <RouterProvider router={router} />;
     }
 }
 
 const mapStateToProps = (state) => {
     const machineInfo = state.machine;
 
-    const activeMachine = state.machine.activeMachine;
-
     const { menuDisabledCount } = state.appbarMenu;
     let enableShortcut = state[window.location.hash.slice(2)]?.enableShortcut;
     enableShortcut = (typeof enableShortcut === 'undefined' ? true : enableShortcut);
     const { shouldCheckForUpdate } = machineInfo;
-    const activeDocByHead = state.project.tabs.activeDocByHead;
-    // an editor page is mounted again when its document or the machine changes (its init reads the machine)
-    const { series, toolHead } = state.machine;
-    const docKey = (head: string) => `${activeDocByHead[head] ?? 'none'}|${series}|${toolHead?.[`${head}Toolhead`] ?? ''}`;
 
     return {
-        printingDocKey: docKey('printing'),
-        laserDocKey: docKey('laser'),
-        cncDocKey: docKey('cnc'),
-        activeMachine,
         enableShortcut,
         menuDisabledCount,
         shouldCheckForUpdate

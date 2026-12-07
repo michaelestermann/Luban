@@ -1,17 +1,86 @@
 @import "./global-var.styl"
 
-.react-contexify {
+// react-contexify 6 with the look of react-contexify 4, which Luban's context menus were designed on
+
+.contexify {
+    position: fixed;
+    opacity: 0;
+    user-select: none;
+    background-color: #ffffff;
+    box-sizing: border-box;
+    padding: 5px 0;
+    min-width: 180px;
     border-radius: 8px;
     border: 1px solid $black-5;
     box-shadow: 0 0 8px -3px #A5A5A5;
     z-index: 510;
 }
-.react-contexify__item:not(.react-contexify__item--disabled):hover {
-    >.react-contexify__item__content{
+.contexify .contexify_submenu {
+    position: absolute;
+    top: 0;
+    left: 100%;
+    pointer-events: none;
+    transition: opacity 0.275s;
+    margin: 0 5px;
+}
+.contexify .contexify_submenu-bottom {
+    bottom: 0;
+    top: unset;
+}
+.contexify .contexify_submenu-right {
+    right: 100%;
+    left: unset;
+}
+.contexify_submenu-isOpen > .contexify_submenu {
+    pointer-events: initial;
+    opacity: 1;
+}
+.contexify_willLeave-disabled {
+    pointer-events: none;
+}
+.contexify_rightSlot {
+    margin-left: auto;
+    display: flex;
+}
+.submenu-arrow {
+    position: absolute;
+    right: 10px;
+    line-height: 22px;
+    font-size: 0;
+    background-size: contain;
+    background-position: center;
+    height: 12px;
+    width: 6px;
+    background-repeat: no-repeat;
+    display: inline-block;
+    top: 50%;
+    transform: translate(0, -50%);
+    background-image: url('../resources/images/24x24/ic_right_arrow.png');
+}
+.contexify_separator {
+    float: left;
+    width: 100%;
+    cursor: default;
+    margin: 4px 0;
+    height: 0;
+    border-top: 1px solid rgba(0,0,0,.2);
+    background-color: unset;
+}
+.contexify_item {
+    cursor: pointer;
+    position: relative;
+}
+.contexify_item:focus {
+    outline: 0;
+}
+.contexify_item:not(.contexify_item-disabled):hover {
+    >.contexify_itemContent {
         color: $black-3 !important;
         background: $grey-2 !important;
     }
-    >.react-contexify__submenu {
+    >.contexify_submenu {
+        pointer-events: initial;
+        opacity: 1;
         ::before {
             content: '';
             display: block;
@@ -23,27 +92,16 @@
         }
     }
 }
-.react-contexify__item--disabled {
+.contexify_item-disabled {
+    cursor: default;
+    opacity: .5;
     color: $black-5;
 }
-.react-contexify__submenu {
-    // left: 103% !important;
-    margin: 0 5px;
-}
-.react-contexify__submenu-arrow {
-    font-size: 0 !important;
-    background-size: contain;
-    background-position: center;
-    height: 12px;
-    width: 6px;
-    background-repeat: no-repeat;
-    display: inline-block;
-    top: 50%;
-    transform: translate(0, -50%);
-    background-image: url('../resources/images/24x24/ic_right_arrow.png');
-}
-.react-contexify__separator {
-    height: 0;
-    border-top: 1px solid rgba(0,0,0,.2);
-    background-color: unset;
+.contexify_itemContent {
+    padding: 6px 12px;
+    display: flex;
+    text-align: left;
+    white-space: nowrap;
+    color: #333;
+    position: relative;
 }

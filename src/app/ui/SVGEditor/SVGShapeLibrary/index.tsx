@@ -4,9 +4,9 @@ import { Checkbox, Spin, message } from 'antd';
 import classNames from 'classnames';
 import _ from 'lodash';
 import type { CheckboxChangeEvent } from 'antd';
-import { VariableSizeList as List } from 'react-window';
-import InfiniteLoader from 'react-window-infinite-loader';
-import AutoSizer from 'react-virtualized-auto-sizer';
+import { List } from 'react-window';
+import type { RowComponentProps } from 'react-window';
+import { useInfiniteLoader } from 'react-window-infinite-loader';
 import styles from './styles.styl';
 import api from '../../../api';
 import MainToolBar from '../../layouts/MainToolBar';
@@ -22,8 +22,27 @@ type SvgShapeApiResponse = {
     };
 };
 
+interface ShapeRowProps {
+    svgList: Array<{ id: number }>;
+    rowCount: number;
+    renderSvgShape: (row: number, col: number) => React.ReactElement | string;
+}
+
+const ShapeRow = ({ index, style, svgList, rowCount, renderSvgShape }: RowComponentProps<ShapeRowProps>) => {
+    const key = new Array(rowCount).fill(1).map((v, columnIndex) => svgList[index * rowCount + columnIndex] && svgList[index * rowCount + columnIndex].id).join('-');
+    return (
+        <div
+            key={key}
+            data-key={key}
+            style={{ ...style, display: 'flex', justifyContent: 'space-between' }}
+        >
+            {new Array(rowCount).fill(1).map((v, columnIndex) => renderSvgShape(index, columnIndex))}
+        </div>
+    );
+};
+
 const SVGShapeLibrary = (props) => {
-    const rightSideBlock = useRef();
+    const rightSideBlock = useRef(null);
     const [blockH, setBlockH] = useState(648);
     const [blockW, setBlockW] = useState(768);
 
@@ -32,7 +51,6 @@ const SVGShapeLibrary = (props) => {
     const mainToolBarId = 'svg-shape-library-main-tool-bar';
     const [isLoading, setIsLoading] = useState(true);
     const [svgList, setSvgList] = useState([]);
-    const svgListMap = useRef({});
 
     const [labelList, setLabelList] = useState([]);
     const [selectedLabelList, setSelectedLabelList] = useState([]);
@@ -68,18 +86,15 @@ const SVGShapeLibrary = (props) => {
 
         if (isRefresh) {
             setSvgList(data);
-            svgListMap.current = {};
         } else {
+            // a page goes to its place in the list, where isItemLoaded looks for it
+            const start = query?.start ?? 0;
             setSvgList(pre => {
-                const newData = [];
-                data.forEach(item => {
-                    if (svgListMap.current[item.id]) {
-                        return;
-                    }
-                    newData.push(item);
-                    svgListMap.current[item.id] = true;
+                const list = pre.slice();
+                data.forEach((item, i) => {
+                    list[start + i] = item;
                 });
-                return pre.concat(newData);
+                return list;
             });
         }
         setIsLoading(false);
@@ -185,14 +200,20 @@ const SVGShapeLibrary = (props) => {
         }
         return !!svgList[index * rowCount];
     };
-    const loadMoreItems = async (startIndex, stopIndex) => {
-        return !isLoading && getSvgList({ labelIds: selectedLabelList, start: startIndex * rowCount, size: (stopIndex - startIndex) * rowCount })
+    const loadMoreItems = async (startIndex: number, stopIndex: number) => {
+        if (isLoading) {
+            return;
+        }
+        await getSvgList({ labelIds: selectedLabelList, start: startIndex * rowCount, size: (stopIndex - startIndex + 1) * rowCount })
             .catch(error => {
                 message.error(error);
             });
     };
 
-    const renderSvgShape = (row, col) => {
+    const itemCount = Math.ceil(svgShapeCount / rowCount) || 1000 / rowCount;
+    const onRowsRendered = useInfiniteLoader({ isRowLoaded: isItemLoaded, loadMoreRows: loadMoreItems, rowCount: itemCount });
+
+    const renderSvgShape = (row: number, col: number): React.ReactElement | string => {
         const v = svgList[row * rowCount + col];
         // console.log('render', row, col, rowCount, row * rowCount + col);
         if (!v) return ('');
@@ -268,38 +289,17 @@ const SVGShapeLibrary = (props) => {
                             </Checkbox.Group>
                         </div>
                         <div className={styles['svg-shape-rightside']} ref={rightSideBlock}>
-                            <AutoSizer disableWidth disableHeight>
-                                {() => (
-                                    <InfiniteLoader
-                                        isItemLoaded={isItemLoaded}
-                                        itemCount={Math.ceil(svgShapeCount / rowCount) || 1000 / rowCount}
-                                        loadMoreItems={loadMoreItems}
-                                    >
-                                        {({ onItemsRendered, ref }) => (
-                                            <List
-                                                className="List"
-                                                height={blockH || 648}
-                                                itemCount={Math.ceil(svgShapeCount / rowCount) || 1000 / rowCount}
-                                                itemSize={() => blockW / rowCount || 100}
-                                                onItemsRendered={onItemsRendered}
-                                                ref={ref}
-                                                width={blockW || 768}
-                                            >
-                                                {({ index, style }) => (
-                                                    <div
-                                                        key={new Array(rowCount).fill(1).map((v, columnIndex) => svgList[index * rowCount + columnIndex] && svgList[index * rowCount + columnIndex].id).join('-')}
-                                                        data-key={new Array(rowCount).fill(1).map((v, columnIndex) => svgList[index * rowCount + columnIndex] && svgList[index * rowCount + columnIndex].id).join('-')}
-                                                        style={{ ...style, display: 'flex', justifyContent: 'space-between' }}
-                                                    >
-                                                        {new Array(rowCount).fill(1).map((v, columnIndex) => renderSvgShape(index, columnIndex))}
-                                                    </div>
-
-                                                )}
-                                            </List>
-                                        )}
-                                    </InfiniteLoader>
-                                )}
-                            </AutoSizer>
+                            <div style={{ overflow: 'visible' }}>
+                                <List
+                                    className="List"
+                                    style={{ height: blockH || 648, width: blockW || 768 }}
+                                    rowCount={itemCount}
+                                    rowHeight={blockW / rowCount || 100}
+                                    onRowsRendered={onRowsRendered}
+                                    rowComponent={ShapeRow}
+                                    rowProps={{ svgList, rowCount, renderSvgShape }}
+                                />
+                            </div>
                         </div>
                     </div>
                 </Spin>

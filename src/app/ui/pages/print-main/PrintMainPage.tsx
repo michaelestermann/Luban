@@ -3,7 +3,7 @@ import isElectron from 'is-electron';
 import { find } from 'lodash';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { shallowEqual, useDispatch, useSelector } from 'react-redux';
-import { useHistory, withRouter } from 'react-router-dom';
+import { useHistory, withRouter } from '../../../lib/router';
 
 import { LEFT_EXTRUDER, PRINTING_MANAGER_TYPE_MATERIAL } from '../../../constants';
 import { HEAD_PRINTING, isDualExtruder } from '../../../constants/machines';
@@ -401,7 +401,7 @@ const Printing: React.FC<PrintMainPageProps> = ({ location }) => {
     ] = useRenderMainToolBar(pageMode, setPageMode, !!materialDefinitions.length);
     const modelGroup = useSelector((state: RootState) => state.printing.modelGroup);
     const { qualityDefinitions } = useSelector((state: RootState) => state.printing);
-    const thumbnail = useRef();
+    const thumbnail = useRef(null);
     useUnsavedTitle(pageHeadType);
 
     useEffect(() => {

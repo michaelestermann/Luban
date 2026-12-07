@@ -8,6 +8,8 @@ import '../../../styles/contextmenu.styl';
 const CustomItem = ({ render }) => <div>{render()}</div>;
 CustomItem.propTypes = { render: PropTypes.func.isRequired };
 
+const submenuArrow = <span className="submenu-arrow" />;
+
 // ref: https://fkhadra.github.io/react-contexify/api/context-menu
 class ContextMenu extends PureComponent {
     static hide() {
@@ -27,7 +29,7 @@ class ContextMenu extends PureComponent {
         let key = 0;
         return (
             <div>
-                <Menu id={id}>
+                <Menu id={id} animation={false}>
                     {menuItems.map((menuItem) => {
                         if (!menuItem) {
                             return null;
@@ -49,7 +51,7 @@ class ContextMenu extends PureComponent {
                                 );
                             case 'subMenu':
                                 return (
-                                    <Submenu key={key++} label={label} disabled={disabled}>
+                                    <Submenu key={key++} label={label} disabled={disabled} arrow={submenuArrow}>
                                         {items.map((item) => {
                                             switch (item.type) {
                                                 case 'separator':

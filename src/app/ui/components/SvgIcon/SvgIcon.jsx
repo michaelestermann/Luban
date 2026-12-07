@@ -187,6 +187,8 @@ class SvgIcon extends PureComponent {
                         <div className={classNames('display-inline')} style={{ height: hoversize, width: hoversize, textAlign: 'center', lineHeight: iconLineHeight, background: iconBackground, borderRadius: borderRadius }}>
                             <Component
                                 {...props}
+                                // the icons keep their default size in defaultProps, which React 19 ignores on function components
+                                size={props.size ?? '24'}
                                 disabled={disabled}
                                 color={disabled ? '#D5D6D9' : color}
                                 style={{ background: iconBackground, borderBottom: hasBorderBottom ? '1px solid #D5D6D9' : 0 }}

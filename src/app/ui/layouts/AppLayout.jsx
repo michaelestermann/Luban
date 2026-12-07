@@ -6,8 +6,8 @@ import Mousetrap from 'mousetrap';
 import PropTypes from 'prop-types';
 import React from 'react';
 import { connect } from 'react-redux';
-import { withRouter } from 'react-router-dom';
 import { Group } from 'three';
+import { withRouter } from '../../lib/router';
 
 
 import {

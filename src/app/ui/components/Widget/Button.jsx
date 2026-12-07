@@ -22,6 +22,5 @@ const Button = (props) => {
 };
 
 Button.propTypes = Anchor.propTypes;
-Button.defaultProps = Anchor.defaultProps;
 
 export default Button;

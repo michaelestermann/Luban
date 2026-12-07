@@ -8,6 +8,10 @@ import styles from './index.styl';
 const PROJECT_EXTENSIONS = ['.snap3dp', '.snaplzr', '.snapcnc'];
 const OPENED_IN_TABS = [...PROJECT_EXTENSIONS, '.gcode', '.nc', '.cnc'];
 
+// the drop zone and its hidden file input as react-dropzone 4 laid them out
+const rootStyle = { position: 'relative' };
+const inputStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, opacity: 0.00001, pointerEvents: 'none' };
+
 
 // react-dropzone doc: https://react-dropzone.js.org/
 // do not use the "accept" prop.
@@ -75,9 +79,8 @@ class Dropzone extends PureComponent {
                     </div>
                 </div>
                 <ReactDropzone
-                    className={styles.dropzone}
-                    disableClick
-                    disablePreview
+                    noClick
+                    noKeyboard
                     disabled={disabled}
                     multiple={this.props.multiple || false}
                     onDragEnter={() => {
@@ -95,7 +98,12 @@ class Dropzone extends PureComponent {
                         this.onDrop(acceptedFiles);
                     }}
                 >
-                    {children}
+                    {({ getRootProps, getInputProps }) => (
+                        <div {...getRootProps({ className: styles.dropzone, style: rootStyle, 'aria-disabled': disabled })}>
+                            {children}
+                            <input {...getInputProps({ style: inputStyle })} />
+                        </div>
+                    )}
                 </ReactDropzone>
             </div>
         );

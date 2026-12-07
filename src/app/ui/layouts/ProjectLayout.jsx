@@ -1,5 +1,4 @@
 import React, { PureComponent } from 'react';
-// import Sortable from 'react-sortablejs';
 import PropTypes from 'prop-types';
 import classNames from 'classnames';
 // import i18next from 'i18next';

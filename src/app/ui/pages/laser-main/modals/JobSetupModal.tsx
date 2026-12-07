@@ -15,7 +15,7 @@ interface JobSetupModalProps {
 const JobSetupModal: React.FC<JobSetupModalProps> = (props) => {
     const { onClose } = props;
 
-    const jobSetupViewRef = useRef<JobSetupViewHandle>();
+    const jobSetupViewRef = useRef<JobSetupViewHandle>(null);
     const dispatch = useDispatch();
     // "Edit…" of the work origin: Job Setup is applied as on OK and closes, the work origin dialog opens
     const onEditOrigin = () => {

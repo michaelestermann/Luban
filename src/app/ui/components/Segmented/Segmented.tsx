@@ -40,12 +40,14 @@ export interface SegmentedProps extends Omit<RCSegmentedProps, 'size' | 'options
     size?: SizeType;
 }
 
+const EMPTY_OPTIONS: SegmentedProps['options'] = [];
+
 const Segmented = React.forwardRef<HTMLDivElement, SegmentedProps>((props, ref) => {
     const {
         prefixCls: customizePrefixCls,
         className,
         block,
-        options,
+        options = EMPTY_OPTIONS,
         size: customSize = 'middle',
         ...restProps
     } = props;
@@ -96,9 +98,5 @@ const Segmented = React.forwardRef<HTMLDivElement, SegmentedProps>((props, ref) 
 if (process.env.NODE_ENV !== 'production') {
     Segmented.displayName = 'Segmented';
 }
-
-Segmented.defaultProps = {
-    options: [],
-};
 
 export default Segmented;

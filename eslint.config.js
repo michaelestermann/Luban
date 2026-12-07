@@ -85,6 +85,8 @@ const legacyConfig = {
             // the package exports of three.js only resolve its add-ons with the extension
             'pathGroupOverrides': [{ 'pattern': 'three/examples/**', 'action': 'ignore' }]
         }],
+        // the import resolvers predate package exports, and these entries are only declared there
+        'import/no-unresolved': ['error', { commonjs: true, caseSensitive: true, ignore: ['^react-router$', '^react-toastify/unstyled$'] }],
         'no-self-assign': 0,
         'prefer-object-spread': 0,
         'no-async-promise-executor': 0,

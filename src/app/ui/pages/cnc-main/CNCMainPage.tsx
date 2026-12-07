@@ -2,7 +2,7 @@ import { message } from 'antd';
 import React, { useEffect, useRef, useState } from 'react';
 import { Trans } from 'react-i18next';
 import { shallowEqual, useDispatch, useSelector } from 'react-redux';
-import { useHistory, withRouter } from 'react-router-dom';
+import { useHistory, withRouter } from '../../../lib/router';
 
 import { HEAD_CNC } from '../../../constants';
 import { actions as cncActions } from '../../../flux/cnc';
@@ -142,7 +142,7 @@ const Cnc: React.FC<CNCMainPageProps> = ({ location }) => {
     const history = useHistory();
     const page = useSelector(state => state?.cnc.page);
     useUnsavedTitle(pageHeadType);
-    const thumbnail = useRef();
+    const thumbnail = useRef(null);
     const series = useSelector(state => state.machine.series, shallowEqual);
     // the project is larger than the machine: a message (shown from an effect; called during render it
     // updated antd's message holder while rendering this page and returned its close function as a child)

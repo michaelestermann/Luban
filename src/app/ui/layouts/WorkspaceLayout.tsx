@@ -18,9 +18,9 @@ interface WorkspaceLayoutProps {
 }
 
 const WorkspaceLayout: React.FC<WorkspaceLayoutProps> = ({ renderLeftView, renderRightView, renderMainToolBar, children }) => {
-    const primaryContainer = useRef<HTMLDivElement>();
-    const visualizerContainer = useRef<HTMLDivElement>();
-    const secondaryContainer = useRef<HTMLDivElement>();
+    const primaryContainer = useRef<HTMLDivElement>(null);
+    const visualizerContainer = useRef<HTMLDivElement>(null);
+    const secondaryContainer = useRef<HTMLDivElement>(null);
 
     const resizeWindow = () => {
         if (visualizerContainer.current) {

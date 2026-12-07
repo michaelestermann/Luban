@@ -104,9 +104,9 @@ const WifiTransport: React.FC<FileTransferViewProps> = (props) => {
 
     const [showLaserStartJobModal, setShowLaserStartJobModal] = useState(false);
     const [hasFile, setHasFile] = useState(gcodeFiles.length > 0);
-    const fileInput = useRef();
+    const fileInput = useRef(null);
     const gcodeItemRef = useRef([]);
-    const canvas = useRef();
+    const canvas = useRef(null);
     const prevProps = usePrevious({
         previewStage
     });

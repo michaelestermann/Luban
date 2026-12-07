@@ -1,6 +1,6 @@
 import React from 'react';
 import { useDispatch } from 'react-redux';
-import { useHistory } from 'react-router-dom';
+import { useHistory } from '../../lib/router';
 import renderModal from './renderModal';
 
 import i18n from '../../lib/i18n';

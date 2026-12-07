@@ -1,7 +1,7 @@
 import classNames from 'classnames';
 import React from 'react';
 import { shallowEqual, useDispatch, useSelector } from 'react-redux';
-import { useHistory } from 'react-router-dom';
+import { useHistory } from '../../../lib/router';
 
 import { CONNECTION_STATUS_CONNECTING } from '../../../constants';
 import { MACHINE_TOOL_HEADS } from '../../../constants/machines';

@@ -1,4 +1,3 @@
-import '@trendmicro/react-modal/dist/react-modal.css';
 import React, { PureComponent } from 'react';
 import PropTypes from 'prop-types';
 import Modal from './index';

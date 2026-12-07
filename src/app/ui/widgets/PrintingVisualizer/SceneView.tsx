@@ -2,8 +2,8 @@ import { includes, isEqual, some, throttle } from 'lodash';
 import PropTypes from 'prop-types';
 import React, { PureComponent } from 'react';
 import { connect } from 'react-redux';
-import { withRouter } from 'react-router';
 import { Box3, Quaternion, MathUtils as ThreeMath, Vector3 } from 'three';
+import { withRouter } from '../../../lib/router';
 
 import { EPSILON, HEAD_PRINTING, ROTATE_MODE, SCALE_MODE, TRANSLATE_MODE } from '../../../constants';
 import { actions as machineActions } from '../../../flux/machine';

@@ -160,7 +160,7 @@ const RayLaserWorkspace: React.FC<RayLaserWorkspaceProps> = ({ isPopup, onClose,
         },
     ]);
 
-    const defaultContainer = useRef();
+    const defaultContainer = useRef(null);
     const childRef = useCallback((ref) => {
         workspaceVisualizerRef = ref;
     }, []);

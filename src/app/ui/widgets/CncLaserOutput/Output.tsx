@@ -52,7 +52,7 @@ const Output: React.FC<OutputViewProps> = (props) => {
     const [showExportOptions, setShowExportOptions] = useState(false);
 
     const dispatch = useDispatch();
-    const thumbnail = useRef();
+    const thumbnail = useRef(null);
     // 4.17 tabs: loaded G-code (count) is shown in the Workspace tab with a toast
     const onOpenWorkspace = useOpenWorkspace(headType);
 

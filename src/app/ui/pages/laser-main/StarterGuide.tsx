@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo } from 'react';
 import { useDispatch } from 'react-redux';
-import { useHistory } from 'react-router-dom';
+import { useHistory } from '../../../lib/router';
 
 import { HEAD_LASER, PAGE_PROCESS } from '../../../constants';
 import { actions as editorActions } from '../../../flux/editor';

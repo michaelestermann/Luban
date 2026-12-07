@@ -4,10 +4,10 @@ import noop from 'lodash/noop';
 import PropTypes from 'prop-types';
 import React from 'react';
 import { connect } from 'react-redux';
-import { withRouter } from 'react-router-dom';
 import * as THREE from 'three';
 
 import path from 'path';
+import { withRouter } from '../../../lib/router';
 import {
     DISPLAYED_TYPE_TOOLPATH, HEAD_CNC, MAX_LASER_CNC_CANVAS_SCALE, MIN_LASER_CNC_CANVAS_SCALE,
     PAGE_EDITOR,

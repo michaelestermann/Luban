@@ -10,7 +10,7 @@ import { Button } from '../../components/Buttons';
 
 const VisualizerOverlay: React.FC = () => {
     const dispatch = useDispatch();
-    const fileInputRef = useRef<HTMLInputElement>();
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const onUploadGCode = useCallback(() => {
         if (fileInputRef.current) {

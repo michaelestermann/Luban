@@ -21,7 +21,7 @@ export default function renderWidgetList(
     listActions,
     widgetProps,
     controlActions = null,
-): React.ReactNode {
+): React.ReactElement {
     return (
         <div
             className={classNames(
@@ -33,17 +33,7 @@ export default function renderWidgetList(
                 height: 'auto'
             }}
         >
-            <WidgetList
-                tab={tab}
-                container={container}
-                className="widget-list-intro"
-                {...listActions}
-            // widgets={Widgets}
-            // toggleToDefault={this.actions.toggleToDefault}
-            // onDragStart={this.widgetEventHandler.onDragStart}
-            // onDragEnd={this.widgetEventHandler.onDragEnd}
-            // updateTabContainer={this.props.updateTabContainer}
-            >
+            <WidgetList className="widget-list-intro">
                 {
                     widgetIds.map(widgetId => (
                         <Widget

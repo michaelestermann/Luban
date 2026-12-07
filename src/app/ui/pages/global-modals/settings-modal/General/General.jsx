@@ -136,6 +136,7 @@ function General({ state: generalState, actions }) {
         return (
             <FacebookLoading
                 delay={400}
+                duration={800}
                 zoom={2}
                 style={{ margin: '15px auto' }}
             />

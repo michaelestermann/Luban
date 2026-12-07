@@ -16,7 +16,6 @@ import { actions as widgetActions } from '../../../flux/widget';
 
 class WebcamWidget extends PureComponent {
     static propTypes = {
-        onRemove: PropTypes.func.isRequired,
         sortable: PropTypes.object,
 
         disabled: PropTypes.bool.isRequired,
@@ -275,28 +274,6 @@ class WebcamWidget extends PureComponent {
                                 })}
                             />
                         </Widget.Button>
-                        <Widget.DropdownButton
-                            title={i18n._('key-unused-More')}
-                            toggle={<i className="fa fa-ellipsis-v" />}
-                            onSelect={(eventKey) => {
-                                if (eventKey === 'fullscreen') {
-                                    actions.toggleFullscreen();
-                                } else if (eventKey === 'remove') {
-                                    this.props.onRemove();
-                                }
-                            }}
-                        >
-                            <Widget.DropdownMenuItem eventKey="fullscreen">
-                                <i
-                                    className={cx('fa', 'fa-fw', {
-                                        'fa-expand': !isFullscreen,
-                                        'fa-compress': isFullscreen
-                                    })}
-                                />
-                                <Space width="4" />
-                                {!isFullscreen ? i18n._('key-unused-Enter Full Screen') : i18n._('key-unused-Exit Full Screen')}
-                            </Widget.DropdownMenuItem>
-                        </Widget.DropdownButton>
                     </Widget.Controls>
                 </Widget.Header>
                 <Widget.Content

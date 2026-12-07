@@ -4,7 +4,7 @@ import isElectron from 'is-electron';
 import { cloneDeep, reverse } from 'lodash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useHistory } from 'react-router-dom';
+import { useHistory } from '../../../lib/router';
 
 import {
     CylinderWorkpieceSize,
@@ -171,8 +171,8 @@ const ModeChooser: React.FC<ModeChooserProps> = ({ onClose }) => {
     const [dropState, setDropState] = useState<'idle' | 'over' | 'rejected'>('idle');
     const dialogRef = useRef<HTMLDivElement | null>(null);
     const nameRef = useRef<HTMLInputElement | null>(null);
-    const laserFormRef = useRef<LaserJobSetupHandle>();
-    const cncFormRef = useRef<CncJobSetupHandle>();
+    const laserFormRef = useRef<LaserJobSetupHandle>(null);
+    const cncFormRef = useRef<CncJobSetupHandle>(null);
     const creatingRef = useRef(false);
 
     const tabs: TabsState = useSelector((state: { project: { tabs: TabsState } }) => state.project.tabs);

@@ -8,7 +8,7 @@ import React from 'react';
 import { connect } from 'react-redux';
 import * as THREE from 'three';
 import { includes } from 'lodash';
-import { toast } from 'react-toastify';
+import { toast } from '../../components/Toast';
 import { humanReadableTime } from '../../../lib/time-utils';
 
 import {

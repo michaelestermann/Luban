@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { connect, shallowEqual, useSelector, useDispatch } from 'react-redux';
-import { withRouter, useHistory } from 'react-router-dom';
 import PropTypes from 'prop-types';
 import i18next from 'i18next';
 import isElectron from 'is-electron';
+import { withRouter, useHistory } from '../../../lib/router';
 import i18n from '../../../lib/i18n';
 import { actions as projectActions } from '../../../flux/project';
 import { actions as appGlobalActions } from '../../../flux/app-global';

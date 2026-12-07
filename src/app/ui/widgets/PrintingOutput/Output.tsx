@@ -119,7 +119,7 @@ const Output: React.FC = () => {
     }, [onClickExportGcode]);
 
 
-    const toastRef = useRef();
+    const toastRef = useRef(null);
     useEffect(() => {
         if (outOfMemoryForRenderGcode) {
             window.requestAnimationFrame(() => {

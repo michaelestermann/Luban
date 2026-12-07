@@ -3,9 +3,9 @@ import isElectron from 'is-electron';
 import { noop } from 'lodash';
 import PropTypes from 'prop-types';
 import React, { useEffect, useRef, useState } from 'react';
-import { withRouter } from 'react-router-dom';
-
 import classNames from 'classnames';
+import { withRouter } from '../../../lib/router';
+
 import { HEAD_CNC, HEAD_LASER, HEAD_PRINTING } from '../../../constants';
 import { machineStore } from '../../../store/local-storage';
 import MainToolBar from '../../layouts/MainToolBar';
@@ -30,7 +30,7 @@ interface HomePageProps {
 
 const HomePage: React.FC<HomePageProps> = (props) => { // Todo, what's the props ?
     const { isPopup = false, onClose = noop } = props;
-    const resourcesBlock = useRef();
+    const resourcesBlock = useRef(null);
     const [modalShow, setModalShow] = useState(false);
 
     const calcuHeightLayout = () => {

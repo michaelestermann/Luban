@@ -102,19 +102,19 @@ const Modal: ModalType = React.memo((props) => {
         };
     }, [open, tile]);
 
-    const renderSection = (type) => {
+    // a section is a Modal.Header, Modal.Body or Modal.Footer (their `key` default names the section)
+    const renderSection = (type: string): React.ReactElement | React.ReactElement[] | null => {
+        const isSection = (o) => o?.type?.defaultProps?.key === type;
         if (children instanceof Array) {
-            const titleNode = filter(children, (o) => {
-                return o?.props?.key === type;
-            });
+            const titleNode = filter(children, isSection);
             if (!titleNode.length) {
                 return null;
             } else {
-                return titleNode;
+                return titleNode as React.ReactElement[];
             }
         } else {
-            if (children.props.key === type) {
-                return children;
+            if (isSection(children)) {
+                return children as React.ReactElement;
             } else {
                 return null;
             }

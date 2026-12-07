@@ -1,10 +1,10 @@
 /* eslint-disable jsx-a11y/no-noninteractive-tabindex */
 import classNames from 'classnames';
 import PropTypes from 'prop-types';
-import { withRouter, useHistory } from 'react-router-dom';
 import React, { useEffect, useRef, useState } from 'react';
 import { connect, shallowEqual, useDispatch, useSelector } from 'react-redux';
 import { Progress } from 'antd';
+import { withRouter, useHistory } from '../../../lib/router';
 import Anchor from '../../components/Anchor';
 import { actions as projectActions } from '../../../flux/project';
 import { actions as appGlobalActions } from '../../../flux/app-global';

@@ -1,8 +1,8 @@
 import path from 'path';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { shallowEqual, useDispatch, useSelector } from 'react-redux';
-import { withRouter } from 'react-router-dom';
 import { Machine } from '@snapmaker/luban-platform';
+import { withRouter } from '../../../lib/router';
 
 import { HEAD_LASER, PROCESS_MODE_GREYSCALE, PROCESS_MODE_VECTOR } from '../../../constants';
 import { actions as editorActions } from '../../../flux/editor';
@@ -73,7 +73,7 @@ const LaserMainPage: React.FC<LaserMainPageProps> = ({ location }) => {
 
     const dispatch = useDispatch();
 
-    const thumbnail = useRef();
+    const thumbnail = useRef(null);
 
     useEffect(() => {
         setShowMaterialTest(false);

@@ -189,7 +189,8 @@ module.exports = {
                             {
                                 loader: 'css-loader',
                                 options: {
-                                    importLoaders: 1,
+                                    // css files imported by the global styles are plain css, not stylus
+                                    importLoaders: 0,
                                     modules: {
                                         mode: 'global',
                                         exportLocalsConvention: 'camelCase',

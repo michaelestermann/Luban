@@ -63,7 +63,7 @@ const PreviewModal: React.FC<PreviewModalProps> = (props) => {
     }, [dispatch]);
 
 
-    const canvas = useRef<Canvas>();
+    const canvas = useRef<Canvas>(null);
     const printableArea = useMemo(() => {
         return new PrintablePlate({
             x: size.x * 2,
