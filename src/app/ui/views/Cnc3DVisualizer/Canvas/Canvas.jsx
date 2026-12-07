@@ -2,6 +2,7 @@ import React, { Component } from 'react';
 import { Vector3, Matrix4, Color, PerspectiveCamera, Scene, Group, DirectionalLight, HemisphereLight } from 'three';
 import PropTypes from 'prop-types';
 import TWEEN from '@tweenjs/tween.js';
+import { LEGACY_LIGHT_SCALE } from '../../../../lib/threejs/legacy-look';
 
 import Controls from './Controls';
 import Detector from '../../../../scene/three-extensions/Detector';
@@ -42,7 +43,7 @@ class Canvas extends Component {
         this.camera = new PerspectiveCamera(45, 1, 0.1, 10000);
         this.camera.up = new Vector3(0, 0, 1);
         this.scene = new Scene();
-        this.light = new DirectionalLight(0x666666, 1);
+        this.light = new DirectionalLight(0x666666, LEGACY_LIGHT_SCALE);
         // this.light = new HemisphereLight(0xffffff, 0xffffff);
         this.renderer = new WebGLRendererWrapper({ antialias: true });
 
@@ -154,7 +155,7 @@ class Canvas extends Component {
 
         this.scene.add(this.camera);
         this.scene.add(this.light);
-        this.scene.add(new HemisphereLight(0x999999, 0x999999));
+        this.scene.add(new HemisphereLight(0x999999, 0x999999, LEGACY_LIGHT_SCALE));
 
 
         this.group.position.copy(DEFAULT_MODEL_POSITION);

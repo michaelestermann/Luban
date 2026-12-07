@@ -137,9 +137,8 @@ function addInsertContent(entities, dxf, position = { x: 0, y: 0 }) {
     }
 }
 
-function BulgeGeometry(startPoint, endPoint, bulge, segments) {
-    let vertex, i;
-    THREE.Geometry.call(this);
+// the points of a polyline segment with a bulge (an arc), without its end point
+function bulgePoints(startPoint, endPoint, bulge, segments) {
     const p0 = startPoint
         ? new THREE.Vector2(startPoint.x, startPoint.y)
         : new THREE.Vector2(0, 0);
@@ -147,9 +146,6 @@ function BulgeGeometry(startPoint, endPoint, bulge, segments) {
         ? new THREE.Vector2(endPoint.x, endPoint.y)
         : new THREE.Vector2(1, 0);
     bulge = bulge || 1;
-    this.startPoint = p0;
-    this.endPoint = p1;
-    this.bulge = bulge;
 
     const angle = 4 * Math.atan(bulge);
     const radius = p0.distanceTo(p1) / 2 / Math.sin(angle / 2);
@@ -159,28 +155,32 @@ function BulgeGeometry(startPoint, endPoint, bulge, segments) {
         angle2(p0, p1) + (Math.PI / 2 - angle / 2)
     );
 
-    if (segments !== undefined) {
-        this.segments = segments;
-    } else {
-        this.segments = Math.max(
+    if (segments === undefined) {
+        segments = Math.max(
             Math.abs(Math.ceil(angle / (Math.PI / 36))),
             6
         ); // By default want a segment roughly every 5 degrees
     }
 
     const startAngle = angle2(center, p0);
-    const thetaAngle = angle / this.segments;
+    const thetaAngle = angle / segments;
 
-    this.vertices.push(new THREE.Vector3(p0.x, p0.y, 0));
-
-    for (i = 1; i <= this.segments - 1; i++) {
-        vertex = polar(center, Math.abs(radius), startAngle + thetaAngle * i);
-
-        this.vertices.push(new THREE.Vector3(vertex.x, vertex.y, 0));
+    const points = [p0];
+    for (let i = 1; i <= segments - 1; i++) {
+        points.push(polar(center, Math.abs(radius), startAngle + thetaAngle * i));
     }
+    return points;
 }
 
-BulgeGeometry.prototype = Object.create(THREE.Geometry.prototype);
+// the points of an arc around the origin, as the vertices of the former THREE.CircleGeometry without its center
+function arcPoints(radius, segments, thetaStart, thetaLength) {
+    const points = [];
+    for (let i = 0; i <= segments; i++) {
+        const theta = thetaStart + i / segments * thetaLength;
+        points.push({ x: radius * Math.cos(theta), y: radius * Math.sin(theta) });
+    }
+    return points;
+}
 
 export const dxfToSvg = (dxf, strokeWidth = 0.72) => {
     const shapes = [];
@@ -208,7 +208,7 @@ export const dxfToSvg = (dxf, strokeWidth = 0.72) => {
             pathsObj.points = [];
             pathsObj.closed = false;
 
-            let vertex, startPoint, endPoint, bulgeGeometry, bulge, i;
+            let vertex, startPoint, endPoint, bulge, i;
 
             // create geometry
             for (i = 0; i < entities.vertices.length; i++) {
@@ -219,12 +219,11 @@ export const dxfToSvg = (dxf, strokeWidth = 0.72) => {
                         ? entities.vertices[i + 1]
                         : entities.vertices[0];
 
-                    bulgeGeometry = new BulgeGeometry(
+                    bulgePoints(
                         startPoint,
                         endPoint,
                         bulge
-                    );
-                    bulgeGeometry.vertices.forEach((vertice) => {
+                    ).forEach((vertice) => {
                         pathsObj.points.push([vertice.x, vertice.y]);
                     });
                 } else {
@@ -277,18 +276,14 @@ export const dxfToSvg = (dxf, strokeWidth = 0.72) => {
             const { radius, startAngle, endAngle, angleLength } = entities;
 
             if (startAngle <= endAngle) {
-                const geometry = new THREE.CircleGeometry(radius, 64, startAngle, angleLength);
-                geometry.vertices.shift();
-                geometry.vertices.forEach((item) => {
+                arcPoints(radius, 64, startAngle, angleLength).forEach((item) => {
                     pathsObj.points.push([
                         item.x + entities.center.x,
                         item.y + entities.center.y
                     ]);
                 });
             } else {
-                const geometry2 = new THREE.CircleGeometry(radius, 64, startAngle, Math.PI * 2 + angleLength);
-                geometry2.vertices.shift();
-                geometry2.vertices.forEach((item) => {
+                arcPoints(radius, 64, startAngle, Math.PI * 2 + angleLength).forEach((item) => {
                     pathsObj.points.push([
                         item.x + entities.center.x,
                         item.y + entities.center.y
@@ -402,12 +397,11 @@ export const measureBoundary = (dxfString) => {
                         ? entities.vertices[i + 1]
                         : entities.vertices[0];
 
-                    const bulgeGeometry = new BulgeGeometry(
+                    bulgePoints(
                         startPoint,
                         endPoint,
                         bulge
-                    );
-                    bulgeGeometry.vertices.forEach((vertice) => {
+                    ).forEach((vertice) => {
                         pointsArr.push([vertice.x, vertice.y]);
                     });
                 } else {
@@ -470,14 +464,10 @@ export const measureBoundary = (dxfString) => {
             minY = Math.min(center.y - radius, minY);
         } else if (entities.type === 'ARC') {
             const { center, radius, startAngle, endAngle, angleLength } = entities;
-            let geometry;
-            if (startAngle <= endAngle) {
-                geometry = new THREE.CircleGeometry(radius, 64, startAngle, angleLength);
-            } else {
-                geometry = new THREE.CircleGeometry(radius, 64, startAngle, Math.PI * 2 + angleLength);
-            }
-            geometry.vertices.shift();
-            geometry.vertices.forEach((item) => {
+            const points = startAngle <= endAngle
+                ? arcPoints(radius, 64, startAngle, angleLength)
+                : arcPoints(radius, 64, startAngle, Math.PI * 2 + angleLength);
+            points.forEach((item) => {
                 maxX = Math.max(item.x + center.x, maxX);
                 minX = Math.min(item.x + center.x, minX);
                 maxY = Math.max(item.y + center.y, maxY);

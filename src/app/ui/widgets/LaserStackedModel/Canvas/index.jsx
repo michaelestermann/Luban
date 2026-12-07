@@ -6,16 +6,17 @@ import React, {
     useState
 } from 'react';
 import { useThree, Canvas, extend } from '@react-three/fiber';
-import { Vector3, DoubleSide, NoToneMapping, LinearEncoding } from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
+import { Vector3, DoubleSide } from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import PropType from 'prop-types';
 import classNames from 'classnames';
+import { LEGACY_LIGHT_SCALE } from '../../../../lib/threejs/legacy-look';
 import styles from './styles.styl';
 import SvgIcon from '../../../components/SvgIcon';
 
 extend({ OrbitControls });
 
-const Controls = forwardRef((props, ref) => {
+const Controls = forwardRef(({ onReady }, ref) => {
     const { camera, gl, setSize, invalidate } = useThree();
     const controls = useRef();
     const [directionalLightPosition, setDirectionalLightPosition] = useState([0, 0, 0]);
@@ -51,22 +52,30 @@ const Controls = forwardRef((props, ref) => {
         camera.fov = 45;
         camera.near = 0.1;
         camera.far = 10000;
-        gl.toneMapping = NoToneMapping;
-        gl.outputEncoding = LinearEncoding;
         // setSize(containerWidth, containerHeight);
     }, [setSize, camera, gl]);
+
+    // the scene mounts after the canvas was created, so the camera is placed once the controls exist
+    useEffect(() => {
+        onReady();
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only
+    }, []);
 
     return (
         <>
             {/* eslint-disable */}
             <orbitControls args={[camera, gl.domElement]} ref={controls} />
             {/* eslint-disable */}
-            <hemisphereLight args={[0xdddddd, 0x666666, 1]} position={[0, -1000, 0]} />
+            <hemisphereLight args={[0xdddddd, 0x666666, LEGACY_LIGHT_SCALE]} position={[0, -1000, 0]} />
             {/* eslint-disable */}
-            <directionalLight args={[0x666666, 0.4]} position={directionalLightPosition} />
+            <directionalLight args={[0x666666, 0.4 * LEGACY_LIGHT_SCALE]} position={directionalLightPosition} />
         </>
     );
 });
+
+Controls.propTypes = {
+    onReady: PropType.func.isRequired
+};
 
 const ModelViewer = React.memo(({ geometry }) => {
     const controlsRef = useRef();
@@ -83,8 +92,8 @@ const ModelViewer = React.memo(({ geometry }) => {
     return (
         <div style={{ width: '696px', height: '509px' }}>
             {geometry && (
-                <Canvas frameloop="demand" onCreated={() => toTopFrontRight()} flat="true" linear="true">
-                    <Controls ref={controlsRef} />
+                <Canvas frameloop="demand" legacy>
+                    <Controls ref={controlsRef} onReady={toTopFrontRight} />
                     <group rotation={[-Math.PI / 2, 0, 0]}>
                         <mesh position={[0, 0, 0]}>
                             {geometry ? <primitive object={geometry} attach="geometry" /> : null}

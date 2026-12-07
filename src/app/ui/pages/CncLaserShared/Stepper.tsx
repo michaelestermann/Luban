@@ -169,13 +169,13 @@ export const StepperActions: React.FC<StepperActionsProps> = ({ headType, blocke
         primary = {
             label: i18n._('key-CncLaser/Stepper-Next: Toolpaths'),
             disabled: !canEnter.toolpaths,
-            onClick: () => dispatch(goToStep(headType, 'toolpaths')),
+            onClick: async () => dispatch(goToStep(headType, 'toolpaths')),
         };
     } else if (step === 'toolpaths') {
         primary = {
             label: i18n._('key-CncLaser/Stepper-Generate G-code'),
             disabled: !canEnter.gcode,
-            onClick: () => dispatch(goToStep(headType, 'gcode')),
+            onClick: async () => dispatch(goToStep(headType, 'gcode')),
         };
     } else {
         primary = {
@@ -218,7 +218,7 @@ export const StepperActions: React.FC<StepperActionsProps> = ({ headType, blocke
                         type="button"
                         className={styles.secondary}
                         disabled={blocked}
-                        onClick={() => dispatch(goToStep(headType, previous))}
+                        onClick={async () => dispatch(goToStep(headType, previous))}
                     >
                         {i18n._('key-CncLaser/Stepper-Back')}
                     </button>

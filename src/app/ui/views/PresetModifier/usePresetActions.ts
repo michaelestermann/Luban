@@ -49,7 +49,7 @@ const usePresetActions = (): PresetActionsType => {
         ));
     };
 
-    const onDeletePresetModel = (presetModel) => {
+    const onDeletePresetModel = async (presetModel) => {
         return dispatch(printingActions.removeDefinitionByType(
             PRINTING_MANAGER_TYPE_QUALITY,
             presetModel,
@@ -57,7 +57,7 @@ const usePresetActions = (): PresetActionsType => {
     };
 
     // Create
-    const createPreset = (file) => {
+    const createPreset = async (file) => {
         return dispatch(printingActions.onUploadManagerDefinition(file, PRINTING_MANAGER_TYPE_QUALITY));
     };
 

@@ -197,7 +197,7 @@ const StartProject: React.FC = () => {
                                             return (
                                                 <div
                                                     className={classNames(styles['file-item'], 'heading-3-normal-with-hover')}
-                                                    onClick={() => dispatch(projectActions.openProject(item, history))}
+                                                    onClick={async () => dispatch(projectActions.openProject(item, history))}
                                                     aria-hidden="true"
                                                 >
                                                     <span className={classNames(styles['file-name'])}>{fileName}</span>

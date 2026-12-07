@@ -11,7 +11,6 @@ import {
     LinearFilter,
     LinearMipmapLinearFilter,
     Loader,
-    LoaderUtils,
     Matrix4,
     Mesh,
     MeshPhongMaterial,
@@ -20,7 +19,6 @@ import {
     NearestFilter,
     RepeatWrapping,
     TextureLoader,
-    sRGBEncoding,
     Texture
 } from 'three';
 import JSZip from 'jszip';
@@ -44,17 +42,19 @@ import { DOMParser } from '@xmldom/xmldom';
  * - Metallic Display Properties (PBR)
  */
 
-var ThreeMFLoader = function (manager) {
+class ThreeMFLoader extends Loader {
 
-    Loader.call(this, manager);
+    constructor(manager) {
 
-    this.availableExtensions = [];
+        super(manager);
 
-};
+        this.availableExtensions = [];
 
-ThreeMFLoader.prototype = Object.assign(Object.create(Loader.prototype), {
+    }
 
-    constructor: ThreeMFLoader,
+}
+
+Object.assign(ThreeMFLoader.prototype, {
 
     load: function (url, onLoad, onProgress, onError) {
 
@@ -187,7 +187,7 @@ ThreeMFLoader.prototype = Object.assign(Object.create(Loader.prototype), {
             //
 
             var relsView = await zip.file(relsName).async('uint8array');
-            var relsFileText = LoaderUtils.decodeText(relsView);
+            var relsFileText = new TextDecoder().decode(relsView);
             rels = parseRelsXml(relsFileText);
 
             //
@@ -196,7 +196,7 @@ ThreeMFLoader.prototype = Object.assign(Object.create(Loader.prototype), {
 
                 var relsView = await zip.file(modelRelsName).async('uint8array');
 
-                var relsFileText = LoaderUtils.decodeText(relsView);
+                var relsFileText = new TextDecoder().decode(relsView);
 
                 modelRels = parseRelsXml(relsFileText);
 
@@ -209,7 +209,7 @@ ThreeMFLoader.prototype = Object.assign(Object.create(Loader.prototype), {
                 var modelPart = modelPartNames[i];
                 var view = await zip.file(modelPart).async('uint8array');
 
-                var fileText = LoaderUtils.decodeText(view);
+                var fileText = new TextDecoder().decode(view);
                 // remove namespaced label
                 fileText = fileText.replaceAll(/<(\/?)[^\s<>/:?!]+:/g, '<$1');
                 var xmlData = new DOMParser().parseFromString(fileText, 'application/xml');
@@ -841,7 +841,7 @@ ThreeMFLoader.prototype = Object.assign(Object.create(Loader.prototype), {
 
                 // } );
 
-                // texture.encoding = sRGBEncoding;
+                // texture.colorSpace = SRGBColorSpace;
 
                 // // texture parameters
 

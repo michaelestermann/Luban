@@ -258,7 +258,7 @@ class PrintableCube extends Object3D {
 
         if (this.series === SnapmakerArtisanMachine.identifier) {
             const hotArea = this.roundedRectShape(-130, -130, 260, 260, 10);
-            const geometry = new ShapeGeometry(hotArea);
+            const geometry = new BufferGeometry().setFromPoints(hotArea.getPoints());
             const mesh = new Line(geometry, new LineBasicMaterial({
                 color: '#D5D6D9',
                 side: FrontSide,

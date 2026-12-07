@@ -2,11 +2,12 @@ import { v4 as uuid } from 'uuid';
 import * as THREE from 'three';
 import noop from 'lodash/noop';
 import {
-    DoubleSide, Geometry, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, ObjectLoader, Plane, Color,
+    DoubleSide, Mesh, MeshBasicMaterial, MeshLambertMaterial, Object3D, ObjectLoader, Plane, Color,
     Int16BufferAttribute,
     Float32BufferAttribute,
 } from 'three';
 
+import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { LOAD_MODEL_FROM_INNER } from '../constants';
 import log from '../lib/log';
 import ThreeUtils from '../scene/three-extensions/ThreeUtils';
@@ -40,7 +41,7 @@ class ThreeModel extends BaseModel {
     public target: unknown = null;
     public supportTag = false;
     public supportFaceMarks: number[] = [];
-    public convexGeometry: THREE.Geometry;
+    public convexGeometry: THREE.BufferGeometry;
 
     public originalGeometry: THREE.BufferGeometry;
     public originalColorAttribute: Float32BufferAttribute;
@@ -87,6 +88,12 @@ class ThreeModel extends BaseModel {
             const json = JSON.parse(machineStore.get('scene'));
             const images = objectLoader.parseImages(json.images, noop);
             const textures = objectLoader.parseTextures(json.textures, images);
+            // the scene was saved by three.js r124, which kept the color space in `encoding` (3001: sRGB)
+            for (const textureJson of json.textures || []) {
+                if (textureJson.encoding === 3001) {
+                    textures[textureJson.uuid].colorSpace = THREE.SRGBColorSpace;
+                }
+            }
             const materials = objectLoader.parseMaterials(json.materials, textures);
             const newMaterial = Object.values(materials)[0] as THREE.MeshStandardMaterial;
             material = newMaterial;
@@ -501,14 +508,7 @@ class ThreeModel extends BaseModel {
 
     // 3D
     public setConvexGeometry(convexGeometry: THREE.BufferGeometry) {
-        if (convexGeometry instanceof THREE.BufferGeometry) {
-            this.convexGeometry = new THREE.Geometry().fromBufferGeometry(convexGeometry);
-            // Optimize GC
-            convexGeometry = null;
-            this.convexGeometry.mergeVertices();
-        } else {
-            this.convexGeometry = convexGeometry;
-        }
+        this.convexGeometry = BufferGeometryUtils.mergeVertices(convexGeometry);
     }
 
     public isModelInGroup() {
@@ -734,21 +734,26 @@ class ThreeModel extends BaseModel {
         // this.updateMatrix();
         this.meshObject.updateMatrix();
         convexGeometryClone.applyMatrix4(this.meshObject.matrix);
-        const faces = convexGeometryClone.faces;
-        let minAngleFace = null;
+        const position = convexGeometryClone.getAttribute('position');
+        const index = convexGeometryClone.getIndex();
+        const faceCount = (index ? index.count : position.count) / 3;
+        const triangle = new THREE.Triangle();
+        const normal = new THREE.Vector3();
+        let minAngleNormal = null;
         let minAngle = Math.PI;
-        for (let i = 0; i < faces.length; i++) {
-            const face = faces[i];
-            const angle = face.normal.angleTo(new THREE.Vector3(0, 0, -1));
+        for (let i = 0; i < faceCount; i++) {
+            const [a, b, c] = [0, 1, 2].map((k) => (index ? index.getX(i * 3 + k) : i * 3 + k));
+            triangle.setFromAttributeAndIndices(position, a, b, c);
+            triangle.getNormal(normal);
+            const angle = normal.angleTo(new THREE.Vector3(0, 0, -1));
             if (angle < minAngle) {
                 minAngle = angle;
-                minAngleFace = face;
+                minAngleNormal = normal.clone();
             }
         }
 
-
         const xyPlaneNormal = new THREE.Vector3(0, 0, -1);
-        const vb2 = minAngleFace.normal;
+        const vb2 = minAngleNormal;
         this.meshObject.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(vb2, xyPlaneNormal));
         this.stickToPlate();
         this.meshObject.position.x = positionX;
@@ -839,7 +844,7 @@ class ThreeModel extends BaseModel {
     }
 
     // model support
-    public generateSupportMesh(geometry: Geometry) {
+    public generateSupportMesh(geometry: THREE.BufferGeometry) {
         geometry.computeVertexNormals();
         const group = this.createPlaneStencilGroup(geometry);
 

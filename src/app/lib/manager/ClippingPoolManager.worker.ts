@@ -220,7 +220,7 @@ async function calculateSectionPoints({
     matrix.fromArray(modelMatrix.elements);
     position.applyMatrix4(matrix);
     bvhGeometry.setAttribute('position', position);
-    let colliderBvh = new MeshBVH(bvhGeometry, { maxLeafTris: 3 });
+    let colliderBvh = new MeshBVH(bvhGeometry, { targetLeafSize: 3 });
 
     if (hasCancelled()) {
         return;

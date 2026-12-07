@@ -24,6 +24,7 @@ import {
     Scene,
     Vector3
 } from 'three';
+import { LEGACY_LIGHT_SCALE } from '../../../lib/threejs/legacy-look';
 
 import { TRANSLATE_MODE } from '../../../constants';
 import log from '../../../lib/log';
@@ -336,12 +337,12 @@ class Canvas extends React.PureComponent<CanvasProps> {
         this.camera = new PerspectiveCamera(45, width / height, 0.1, 10000);
         this.camera.position.copy(this.cameraInitialPosition);
         if (this.transformSourceType === '2D') {
-            this.light = new DirectionalLight(0xffffff, 0.6);
+            this.light = new DirectionalLight(0xffffff, 0.6 * LEGACY_LIGHT_SCALE);
             this.light.position.copy(this.cameraInitialPosition);
         }
         if (this.transformSourceType === '3D') {
-            this.light = new DirectionalLight(0x666666, 0.4);
-            const pLight = new PointLight(0xffffff, 0.6, 0, 0.6);
+            this.light = new DirectionalLight(0x666666, 0.4 * LEGACY_LIGHT_SCALE);
+            const pLight = new PointLight(0xffffff, 0.6 * LEGACY_LIGHT_SCALE, 0, 0);
             this.camera.add(pLight);
             pLight.position.copy(new Vector3(-4000, 7000, 50000));
         }
@@ -363,15 +364,15 @@ class Canvas extends React.PureComponent<CanvasProps> {
         this.scene.add(this.group);
 
         if (this.transformSourceType === '3D') {
-            const lightTop = new HemisphereLight(0xa3a3a3, 0x545454, 0.5);
-            const lightInside = new AmbientLight(0x666666);
+            const lightTop = new HemisphereLight(0xa3a3a3, 0x545454, 0.5 * LEGACY_LIGHT_SCALE);
+            const lightInside = new AmbientLight(0x666666, LEGACY_LIGHT_SCALE);
             lightTop.position.copy(new Vector3(0, 0, -49000));
             lightInside.position.copy(new Vector3(0, 0, 0));
             this.scene.add(lightTop);
             this.scene.add(lightInside);
         }
         if (this.transformSourceType === '2D') {
-            this.scene.add(new HemisphereLight(0x000000, 0xcecece));
+            this.scene.add(new HemisphereLight(0x000000, 0xcecece, LEGACY_LIGHT_SCALE));
         }
 
         this.node.current.appendChild(this.renderer.domElement);

@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import React, { Component } from 'react';
 import * as THREE from 'three';
+import { LEGACY_LIGHT_SCALE } from '../../../../lib/threejs/legacy-look';
 
 import api from '../../../../api';
 import { DATA_PREFIX, DEFAULT_LUBAN_HOST } from '../../../../constants';
@@ -481,7 +482,7 @@ class ManualCalibration extends Component {
         this.group = new THREE.Group();
         this.scene.add(this.group);
 
-        this.scene.add(new THREE.HemisphereLight(0x000000, 0xe0e0e0));
+        this.scene.add(new THREE.HemisphereLight(0x000000, 0xe0e0e0, LEGACY_LIGHT_SCALE));
 
         this.node.current.appendChild(this.renderer.domElement);
     }

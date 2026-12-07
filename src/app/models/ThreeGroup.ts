@@ -2,14 +2,13 @@ import { ConvexGeometry } from '@snapmaker/luban-platform';
 import { cloneDeep } from 'lodash';
 import * as THREE from 'three';
 
-import { BufferGeometryUtils } from 'three/examples/jsm/utils/BufferGeometryUtils';
+import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { BOTH_EXTRUDER_MAP_NUMBER } from '../constants';
 import ThreeUtils from '../scene/three-extensions/ThreeUtils';
 import type ModelGroup from './ModelGroup';
 import BaseModel, { ModelInfo, ModelTransformation, TSize } from './ThreeBaseModel';
 import type ThreeModel from './ThreeModel';
 import { ModelEvents } from './events';
-import log from '../lib/log';
 
 type traverseCallback = (mesh: ThreeModel) => void;
 
@@ -20,7 +19,7 @@ export default class ThreeGroup extends BaseModel {
 
     private processImageName: string;
 
-    private convexGeometry: THREE.Geometry;
+    private convexGeometry: THREE.BufferGeometry;
 
     private mergedGeometry: THREE.BufferGeometry;
 
@@ -120,7 +119,7 @@ export default class ThreeGroup extends BaseModel {
     public mergeGeometriesInGroup(): THREE.BufferGeometry {
         let geometry = new THREE.BufferGeometry();
         if (this.children.length > 0) {
-            geometry = BufferGeometryUtils.mergeBufferGeometries(this.children.map((model) => {
+            geometry = BufferGeometryUtils.mergeGeometries(this.children.map((model) => {
                 if (model.meshObject instanceof THREE.Group) {
                     return (model as ThreeGroup).mergeGeometriesInGroup();
                 } else {
@@ -288,16 +287,8 @@ export default class ThreeGroup extends BaseModel {
         this.boundingBox = ThreeUtils.computeBoundingBox(this.meshObject);
     }
 
-    public setConvexGeometry(convexGeometry: THREE.BufferGeometry | THREE.Geometry) {
-        if (convexGeometry instanceof THREE.BufferGeometry) {
-            this.convexGeometry = new THREE.Geometry().fromBufferGeometry(convexGeometry);
-            // Optimize GC
-            convexGeometry = null;
-            this.convexGeometry.mergeVertices();
-        } else {
-            log.error('setConvexGeometry, met Geometry!!');
-            this.convexGeometry = convexGeometry;
-        }
+    public setConvexGeometry(convexGeometry: THREE.BufferGeometry) {
+        this.convexGeometry = BufferGeometryUtils.mergeVertices(convexGeometry);
     }
 
     public isModelInGroup() {

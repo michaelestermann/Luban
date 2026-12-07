@@ -1,6 +1,7 @@
 import React, { PureComponent } from 'react';
 import { Box3, Color, HemisphereLight, PerspectiveCamera, Scene, Vector3 } from 'three';
 import PropTypes from 'prop-types';
+import { LEGACY_LIGHT_SCALE } from '../../../lib/threejs/legacy-look';
 
 import ThreeUtils from '../../../scene/three-extensions/ThreeUtils';
 import WebGLRendererWrapper from '../../../scene/three-extensions/WebGLRendererWrapper';
@@ -46,7 +47,7 @@ class Thumbnail extends PureComponent {
         this.scene = new Scene();
         this.scene.add(this.camera);
 
-        this.scene.add(new HemisphereLight(0x000000, 0xe0e0e0));
+        this.scene.add(new HemisphereLight(0x000000, 0xe0e0e0, LEGACY_LIGHT_SCALE));
 
         this.node.current.appendChild(this.renderer.domElement);
         this.renderScene();

@@ -78,8 +78,12 @@ const legacyConfig = {
         'react/no-deprecated': 'warn',
         'react/jsx-fragments': 0,
         'import/extensions': ['error', 'never', {
-            'styl': 'always',
-            'json': 'always'
+            'pattern': {
+                'styl': 'always',
+                'json': 'always'
+            },
+            // the package exports of three.js only resolve its add-ons with the extension
+            'pathGroupOverrides': [{ 'pattern': 'three/examples/**', 'action': 'ignore' }]
         }],
         'no-self-assign': 0,
         'prefer-object-spread': 0,

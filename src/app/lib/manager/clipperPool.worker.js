@@ -1,3 +1,4 @@
+import '../threejs/legacy-look';
 import { expose } from 'threads/worker';
 
 import sortUnorderedLine from '../../workers/sortUnorderedLine';

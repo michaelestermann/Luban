@@ -1,6 +1,8 @@
 import { isUndefined } from 'lodash';
 import type { WebGLRendererParameters } from 'three';
-import { Color, WebGLRenderer } from 'three';
+import { Color, LinearSRGBColorSpace, WebGLRenderer } from 'three';
+
+import '../../lib/threejs/legacy-look';
 
 import log from '../../lib/log';
 import Detector from './Detector';
@@ -32,6 +34,7 @@ class WebGLRendererWrapper {
                 this.setClearAlpha(options.clearAlpha);
             }
 
+            this.renderer.outputColorSpace = LinearSRGBColorSpace;
             this.renderer.shadowMap.enabled = true;
             this.renderer.localClippingEnabled = true;
         } else {

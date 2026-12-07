@@ -45,7 +45,7 @@ const LaserPresentManager: React.FC<LaserPresentManagerProps> = (
         closeManager: () => {
             closeToolManager && closeToolManager();
         },
-        onChangeFileForManager: (event) => {
+        onChangeFileForManager: async (event) => {
             const toolFile = event.target.files[0];
             return dispatch(editorActions.onUploadToolDefinition(HEAD_LASER, toolFile));
         },

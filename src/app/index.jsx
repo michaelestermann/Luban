@@ -1,3 +1,5 @@
+// before any module creates three.js colors
+import './lib/threejs/legacy-look';
 import series from 'async/series';
 import i18next from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';

@@ -16,7 +16,7 @@ import {
     Texture,
     Vector2,
     Vector3,
-    Math as ThreeMath
+    MathUtils as ThreeMath
 } from 'three';
 
 import { DEFAULT_LUBAN_HOST } from '../../../../constants';

@@ -7,7 +7,6 @@ import {
 	Float32BufferAttribute,
 	Group,
 	Loader,
-	LoaderUtils,
 	Mesh,
 	MeshPhongMaterial
 } from 'three';
@@ -148,7 +147,7 @@ AMFLoader.prototype = Object.assign( Object.create( Loader.prototype ), {
 
 			}
 
-			var fileText = LoaderUtils.decodeText( view );
+			var fileText = new TextDecoder().decode( view );
 			var xmlData = new DOMParser().parseFromString( fileText, 'application/xml' );
 
 			if ( xmlData.documentElement.nodeName.toLowerCase() !== 'amf' ) {

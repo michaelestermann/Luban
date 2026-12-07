@@ -67,7 +67,7 @@ const OffsetPanel: React.FC<OffsetPanelProps> = ({ headType }) => {
             isActive: () => panelKeysActive(!!ref.current.session, ref.current.canvasMode, ref.current.editing),
             shortcuts: {
                 'OFFSET-CANCEL': { keys: ['esc'], callback: () => dispatch(editorActions.cancelOffset(headType)) },
-                'OFFSET-CREATE': { keys: ['enter'], callback: () => dispatch(editorActions.applyOffset(headType)) },
+                'OFFSET-CREATE': { keys: ['enter'], callback: async () => dispatch(editorActions.applyOffset(headType)) },
             }
         };
         ShortcutManager.register(handler);
@@ -154,7 +154,7 @@ const OffsetPanel: React.FC<OffsetPanelProps> = ({ headType }) => {
                     className={ps['offset-create']}
                     disabled={!valid}
                     title={valid ? '' : i18n._('key-CncLaser/Offset-Enter a distance greater than 0')}
-                    onClick={() => dispatch(editorActions.applyOffset(headType))}
+                    onClick={async () => dispatch(editorActions.applyOffset(headType))}
                 >
                     {i18n._('key-CncLaser/Offset-Create offset')}
                 </button>
