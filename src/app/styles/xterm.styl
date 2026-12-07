@@ -1,9 +1,31 @@
 // @stylint off
-@import url("~xterm/css/xterm.css");
+@import url("~@xterm/xterm/css/xterm.css");
 // @stylint on
 
 .terminal {
     font-family Consolas, Menlo, Monaco, Lucida Console, Liberation Mono, DejaVu Sans Mono, Bitstream Vera Sans Mono, Courier New, monospace, serif;
     background-color: #000;
     color: #FFF;
+}
+
+// xterm 6 draws its own scrollbar; shown like the native one of xterm 4: always there, a light track
+.xterm .xterm-scrollable-element > .scrollbar.vertical {
+    right 6px !important
+    opacity 1
+    visibility visible
+    background #f5f5f7
+
+    > .slider {
+        visibility hidden
+        border-radius 10px
+    }
+}
+
+.xterm.xterm-overflow .xterm-scrollable-element > .scrollbar.vertical > .slider {
+    visibility visible
+}
+
+// the overview ruler only sets the scrollbar width; Luban has no decorations to show in it
+.xterm .xterm-decoration-overview-ruler {
+    display none
 }

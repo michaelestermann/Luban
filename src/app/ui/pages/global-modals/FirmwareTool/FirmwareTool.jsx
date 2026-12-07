@@ -54,7 +54,7 @@ class FirmwareTool extends PureComponent {
                         const packageName = res.body.packageName;
                         if (packageName) {
                             request.get(`/data/Tmp/${packageName}`).responseType('blob').end((err, result) => {
-                                FileSaver.saveAs(result.body, packageName, true);
+                                FileSaver.saveAs(result.body, packageName);
                             });
                         }
                     });

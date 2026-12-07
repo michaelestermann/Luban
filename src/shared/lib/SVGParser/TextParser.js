@@ -4,6 +4,7 @@ import * as opentype from 'opentype.js';
 import svgPath from 'svgpath';
 import BaseTagParser from './BaseTagParser';
 import fontManager from '../FontManager';
+import { toPathData } from '../opentype-path';
 import PathTagParser from './PathTagParser';
 import AttributesParser from './AttributesParser';
 
@@ -185,7 +186,7 @@ class textParser extends BaseTagParser {
 
             fullPath.extend(fontPath.path);
             fullPath.stroke = 'black';
-            const d = fullPath.toPathData();
+            const d = toPathData(fullPath);
             const newSvgPath = svgPath(d)
                 .matrix(attributes.xform);
 

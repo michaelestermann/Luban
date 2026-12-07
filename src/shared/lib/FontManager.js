@@ -6,6 +6,37 @@ import * as opentype from 'opentype.js';
 import path from 'path';
 import request from 'superagent';
 
+// opentype.js 1+ keeps the names per platform; Luban reads them merged, as opentype.js 0.9 did, the Windows names winning
+function parseFont(buffer) {
+    const font = opentype.parse(buffer);
+    const merged = {};
+    for (const platform of ['unicode', 'macintosh', 'windows']) {
+        for (const [key, value] of Object.entries(font.names[platform] || {})) {
+            merged[key] = { ...merged[key], ...value };
+        }
+    }
+    Object.assign(font.names, merged);
+    return font;
+}
+
+const parseFontFile = async (file) => parseFont(await fs.promises.readFile(file));
+
+// opentype.js 2 only closes glyph contours that have a stroke; every glyph contour is closed
+function closeContours(glyphPath) {
+    const commands = [];
+    for (const command of glyphPath.commands) {
+        if (command.type === 'M' && commands.length) {
+            commands.push({ type: 'Z' });
+        }
+        commands.push(command);
+    }
+    if (commands.length) {
+        commands.push({ type: 'Z' });
+    }
+    glyphPath.commands = commands;
+    return glyphPath;
+}
+
 
 /*
 const WEB_SAFE_FONTS = [
@@ -93,7 +124,7 @@ class FontManager {
         }
         const dir = `${fontDir}/${DEFAULT_FONT_NAME}`;
         try {
-            this.defaultFont = opentype.loadSync(dir);
+            this.defaultFont = parseFont(fs.readFileSync(dir));
         } catch (e) {
             log.error(e);
         }
@@ -138,16 +169,12 @@ class FontManager {
     }
 
     loadLocalFont(filePath, displayName = '') {
-        return new Promise((resolve) => {
-            opentype.load(filePath, (err, font) => {
-                if (err) {
-                    log.error(`Failed to parse file: ${filePath}`, String(err));
-                    resolve(null);
-                    return;
-                }
-                patchFont(font, displayName);
-                resolve(font);
-            });
+        return parseFontFile(filePath).then((font) => {
+            patchFont(font, displayName);
+            return font;
+        }, (err) => {
+            log.error(`Failed to parse file: ${filePath}`, String(err));
+            return null;
         });
     }
 
@@ -164,23 +191,19 @@ class FontManager {
     }
 
     addFontFile(fontPath) {
-        return new Promise((resolve, reject) => {
-            opentype.load(fontPath, (err, font) => {
-                if (err) {
-                    log.error(`Failed to parse file: ${path}`, String(err));
-                    reject(new Error(err));
-                    return;
-                }
-                patchFont(font);
+        return parseFontFile(fontPath).catch((err) => {
+            log.error(`Failed to parse file: ${path}`, String(err));
+            throw new Error(err);
+        }).then((font) => new Promise((resolve) => {
+            patchFont(font);
 
-                const ext = path.extname(fontPath);
-                const destPath = `${this.fontDir}/${font.names.fontFamily.en}${ext}`;
-                mv(fontPath, destPath, () => {
-                    this.fonts.push(font);
-                    resolve(font);
-                });
+            const ext = path.extname(fontPath);
+            const destPath = `${this.fontDir}/${font.names.fontFamily.en}${ext}`;
+            mv(fontPath, destPath, () => {
+                this.fonts.push(font);
+                resolve(font);
             });
-        });
+        }));
     }
 
     downloadFont(family) {
@@ -285,12 +308,12 @@ class FontManager {
 
                 const newWidth = 1 / this.defaultFont.unitsPerEm * gFontSize * glyph.advanceWidth;
 
-                glyphPath = glyph.getPath(gX + diffWidth, gY, gFontSize, {}, this.defaultFont);
+                glyphPath = closeContours(glyph.getPath(gX + diffWidth, gY, gFontSize, {}, this.defaultFont));
 
                 diffWidth += newWidth - glyphWidth;
                 width += newWidth - glyphWidth;
             } else {
-                glyphPath = glyph.getPath(gX + diffWidth, gY, gFontSize, {}, font);
+                glyphPath = closeContours(glyph.getPath(gX + diffWidth, gY, gFontSize, {}, font));
             }
             fullPath.extend(glyphPath);
             index++;

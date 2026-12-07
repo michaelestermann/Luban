@@ -129,7 +129,7 @@ export default class Steps extends Component {
 
         this.isVisible = false;
 
-        onExit(this.introJs._currentStep);
+        onExit(this.introJs.getCurrentStep());
     };
 
     /**
@@ -140,7 +140,7 @@ export default class Steps extends Component {
         const { onBeforeExit } = this.props;
 
         if (onBeforeExit) {
-            return onBeforeExit(this.introJs._currentStep);
+            return onBeforeExit(this.introJs.getCurrentStep());
         }
 
         return true;
@@ -158,15 +158,16 @@ export default class Steps extends Component {
         const { onBeforeChange, onPreventChange } = this.props;
 
         if (onBeforeChange) {
-            const continueStep = onBeforeChange(this.introJs._currentStep);
+            const continueStep = onBeforeChange(this.introJs.getCurrentStep());
 
             if (continueStep === false && onPreventChange) {
                 setTimeout(() => {
-                    onPreventChange(this.introJs._currentStep);
+                    onPreventChange(this.introJs.getCurrentStep());
                 }, 0);
             }
 
-            return continueStep;
+            // intro.js 6+ awaits a returned promise; the guides' async handlers ran alongside the step change before
+            return continueStep !== false;
         }
 
         return true;
@@ -184,7 +185,7 @@ export default class Steps extends Component {
         const { onAfterChange } = this.props;
 
         if (onAfterChange) {
-            onAfterChange(this.introJs._currentStep, element);
+            onAfterChange(this.introJs.getCurrentStep(), element);
         }
     };
 
@@ -200,7 +201,7 @@ export default class Steps extends Component {
         const { onChange } = this.props;
 
         if (onChange) {
-            onChange(this.introJs._currentStep, element);
+            onChange(this.introJs.getCurrentStep(), element);
         }
     };
 
@@ -216,24 +217,10 @@ export default class Steps extends Component {
     };
 
     /**
-     * Updates the element associated to a step based on its index.
-     * This is useful when the associated element is not present in the DOM on page load.
-     * @param  {number} stepIndex - The index of the step to update.
-     */
-    updateStepElement = stepIndex => {
-        const element = document.querySelector(this.introJs._options.steps[stepIndex].element);
-
-        if (element) {
-            this.introJs._introItems[stepIndex].element = element;
-            this.introJs._introItems[stepIndex].position = this.introJs._options.steps[stepIndex].position || 'auto';
-        }
-    };
-
-    /**
      * Installs Intro.js.
      */
     installIntroJs() {
-        this.introJs = introJs();
+        this.introJs = introJs.tour();
 
         this.introJs.onexit(this.onExit);
         this.introJs.onbeforeexit(this.onBeforeExit);
@@ -273,15 +260,20 @@ export default class Steps extends Component {
         const { enabled, initialStep, steps, onStart } = this.props;
 
         if (enabled && steps.length > 0 && !this.isVisible) {
-            this.introJs.start();
-
             this.isVisible = true;
 
-            this.introJs.goToStepNumber(initialStep + 1);
+            this.introJs.start().then(async () => {
+                if (!this.isVisible) {
+                    return;
+                }
+                if (initialStep > 0) {
+                    await this.introJs.goToStep(initialStep + 1);
+                }
 
-            if (onStart) {
-                onStart(this.introJs._currentStep);
-            }
+                if (onStart) {
+                    onStart(this.introJs.getCurrentStep());
+                }
+            });
         } else if (!enabled && this.isVisible) {
             this.isVisible = false;
 

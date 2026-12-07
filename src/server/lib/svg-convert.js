@@ -8,6 +8,7 @@ import logger from './logger';
 import SVGParser from '../../shared/lib/SVGParser';
 import fontManager from '../../shared/lib/FontManager';
 import { svgToString } from '../../shared/lib/SVGParser/SvgToString';
+import { toSVG } from '../../shared/lib/opentype-path';
 
 const log = logger('svg-convert');
 
@@ -141,7 +142,7 @@ const convertTextToSvg = async (options) => {
     const height = boundingBox.y2 - boundingBox.y1;
 
     const svgString = _.template(TEMPLATE)({
-        path: fullPath.toSVG(),
+        path: toSVG(fullPath),
         x0: boundingBox.x1,
         y0: boundingBox.y1,
         width: width,
@@ -183,7 +184,7 @@ const convertOneLineTextToSvg = async (options) => {
     fullPath.extend(p);
     fullPath.stroke = 'black';
     const svgString = _.template(TEMPLATE)({
-        path: fullPath.toSVG(),
+        path: toSVG(fullPath),
         x0: bbox.x,
         y0: bbox.y,
         width: bbox.width,

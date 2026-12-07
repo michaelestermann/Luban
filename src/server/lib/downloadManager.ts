@@ -7,7 +7,7 @@ class DownloadManager {
             fetch(url, {
                 headers: { 'Content-Type': 'application/octet-stream' },
             })
-                .then(res => res.buffer())
+                .then(async res => res.buffer())
                 .then(_ => {
                     fs.writeFile(savePath, _, 'binary', (err) => {
                         if (err) {

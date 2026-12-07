@@ -1,5 +1,5 @@
 import { WorkflowStatus } from '@snapmaker/luban-platform';
-import TWEEN from '@tweenjs/tween.js';
+import { Tween } from '@tweenjs/tween.js';
 import colornames from 'colornames';
 import isEqual from 'lodash/isEqual';
 import PropTypes from 'prop-types';
@@ -44,6 +44,7 @@ import { ConnectionType } from '../../../flux/workspace/state';
 import SocketEvent from '../../../communication/socket-events';
 import { makeSceneToast } from '../../views/toasts/SceneToast';
 import { agentProviders } from '../../../lib/agent/providers';
+import tweens from '../../../lib/tweens';
 
 
 class Visualizer extends React.PureComponent {
@@ -707,7 +708,7 @@ class Visualizer extends React.PureComponent {
                     this.toolhead = new ToolHead(color, texture);
                     this.visualizerGroup.object.add(this.toolhead);
 
-                    this.toolheadRotationAnimation = new TWEEN.Tween(this.toolhead.rotation)
+                    this.toolheadRotationAnimation = new Tween(this.toolhead.rotation, tweens)
                         .to({ x: 0, y: 0, z: Number.MAX_VALUE }, Number.MAX_VALUE);
                     resolve();
                 }

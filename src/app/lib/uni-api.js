@@ -203,7 +203,7 @@ const File = {
             };
             fileReader.readAsArrayBuffer(blob);
         } else {
-            FileSaver.saveAs(blob, newPath, true);
+            FileSaver.saveAs(blob, newPath);
             callback && callback('web');
         }
     },
@@ -286,7 +286,7 @@ const File = {
                 .get(`/${DATA_PATH}${tmpFile}`)
                 .responseType('blob')
                 .end((err, res) => {
-                    FileSaver.saveAs(res.body, targetFile, true);
+                    FileSaver.saveAs(res.body, targetFile);
                     callback && callback('web');
                 });
             return null;
@@ -349,7 +349,7 @@ const File = {
                     .end((err, res) => {
                         const json = res.body;
                         const newProfile = this.resetProfile(json);
-                        FileSaver.saveAs(new Blob([newProfile]), renderGcodeFileName, true);
+                        FileSaver.saveAs(new Blob([newProfile]), renderGcodeFileName);
                         callback && callback('web');
                     });
             } else {
@@ -357,7 +357,7 @@ const File = {
                     .get(`/${DATA_PATH}${tmpFile}`)
                     .responseType('blob')
                     .end((err, res) => {
-                        FileSaver.saveAs(res.body, renderGcodeFileName, true);
+                        FileSaver.saveAs(res.body, renderGcodeFileName);
                         callback && callback('web');
                     });
             }

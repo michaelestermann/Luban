@@ -6,7 +6,7 @@
  */
 
 import { checkSceneFaceless } from '@snapmaker/luban-platform';
-import TWEEN from '@tweenjs/tween.js';
+import { Tween, Easing } from '@tweenjs/tween.js';
 import { isNil } from 'lodash';
 import noop from 'lodash/noop';
 import PropTypes from 'prop-types';
@@ -33,6 +33,7 @@ import Detector from '../../../scene/three-extensions/Detector';
 import WebGLRendererWrapper from '../../../scene/three-extensions/WebGLRendererWrapper';
 import ControlManager, { EVENTS } from './ControlManager';
 import MeshColoringControl from '../../../scene/controls/MeshColoringControl';
+import tweens from '../../../lib/tweens';
 
 const ANIMATION_DURATION = 500;
 const DEFAULT_MODEL_POSITION = new Vector3(0, 0, 0);
@@ -520,7 +521,7 @@ class Canvas extends React.PureComponent<CanvasProps> {
         const to = { nonce: 20 };
 
         let lastNonce = 0;
-        const tween = new TWEEN.Tween(object)
+        const tween = new Tween(object, tweens)
             .to(to, ANIMATION_DURATION)
             .onUpdate(() => {
                 if (object.nonce - lastNonce > 1) {
@@ -537,7 +538,7 @@ class Canvas extends React.PureComponent<CanvasProps> {
         const to = { nonce: 20 };
 
         let lastNonce = 0;
-        const tween = new TWEEN.Tween(object)
+        const tween = new Tween(object, tweens)
             .to(to, ANIMATION_DURATION)
             .onUpdate(() => {
                 if (object.nonce - lastNonce > 1) {
@@ -567,9 +568,9 @@ class Canvas extends React.PureComponent<CanvasProps> {
             positionY: this.props.cameraInitialPosition.y,
             positionZ: this.props.cameraInitialPosition.z
         };
-        const tween = new TWEEN.Tween(object)
+        const tween = new Tween(object, tweens)
             .to(to, ANIMATION_DURATION)
-            .easing(TWEEN.Easing.Quadratic.Out)
+            .easing(Easing.Quadratic.Out)
             .onUpdate(() => {
                 this.camera.position.x = object.positionX;
                 this.camera.position.y = object.positionY;
@@ -739,7 +740,7 @@ class Canvas extends React.PureComponent<CanvasProps> {
             oy: o2.y,
             oz: o2.z
         };
-        const tween = new TWEEN.Tween(object)
+        const tween = new Tween(object, tweens)
             .to(to, ANIMATION_DURATION)
             .onUpdate(() => {
                 this.camera.position.x = object.ox;
@@ -774,7 +775,7 @@ class Canvas extends React.PureComponent<CanvasProps> {
                 * (Math.PI / 2)
                 + Math.PI / 2
         };
-        const tween = new TWEEN.Tween(object)
+        const tween = new Tween(object, tweens)
             .to(to, ANIMATION_DURATION)
             .onUpdate(() => {
                 const rotation = object.rotationX;
@@ -857,6 +858,7 @@ class Canvas extends React.PureComponent<CanvasProps> {
 
     public startTween(tween) {
         tween.onComplete(() => {
+            tweens.remove(tween);
             this.animationCount--;
             this.animationCount = Math.max(this.animationCount, 0); // TODO: tween bug that onComplete called twice
             if (this.animationCount === 0) {
@@ -971,7 +973,7 @@ class Canvas extends React.PureComponent<CanvasProps> {
         checkSceneFaceless(this.scene);
 
         this.renderer.render(this.scene, this.camera);
-        TWEEN.update();
+        tweens.update();
     }
 
     public render() {

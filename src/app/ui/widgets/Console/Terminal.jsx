@@ -1,17 +1,15 @@
+import { FitAddon } from '@xterm/addon-fit';
+import { Terminal } from '@xterm/xterm';
 import color from 'cli-color';
 // import trimEnd from 'lodash/trimEnd';
-import PerfectScrollbar from 'perfect-scrollbar';
 import PropTypes from 'prop-types';
 import React, { useEffect, useRef, useState, forwardRef, useImperativeHandle } from 'react';
-import { Terminal } from 'xterm';
-import { FitAddon } from 'xterm-addon-fit';
 import UniApi from '../../../lib/uni-api';
 import log from '../../../lib/log';
 import styles from './index.styl';
 
 // .widget-header-absolute widget-content-absolute
 const prompt = '> ';
-let verticalScrollbar = null;
 let term = null;
 let fitAddon = null;
 
@@ -31,10 +29,6 @@ const TerminalWrapper = forwardRef(({ inputValue: inputValueProp, terminalHistor
         onResize: () => {
             const { rows, cols } = term;
             log.debug(`Resizing the terminal to ${rows} rows and ${cols} cols`);
-
-            if (verticalScrollbar) {
-                verticalScrollbar.update();
-            }
         },
         onPaste: (data) => {
             if (document.activeElement === input) {
@@ -59,8 +53,13 @@ const TerminalWrapper = forwardRef(({ inputValue: inputValueProp, terminalHistor
             cursorStyle: 'block',
             theme: {
                 // set cursor color the same to the background, for hiding
-                cursor: 'black'
+                cursor: 'black',
+                scrollbarSliderBackground: '#85888c',
+                scrollbarSliderHoverBackground: '#85888c',
+                scrollbarSliderActiveBackground: '#85888c'
             },
+            // also the scrollbar width: the 4px of Luban's scrollbars
+            overviewRuler: { width: 4 },
             cursorBlink: false,
             scrollback: 1000,
             tabStopWidth: 4
@@ -95,17 +94,16 @@ const TerminalWrapper = forwardRef(({ inputValue: inputValueProp, terminalHistor
         });
         term.focus(false);
 
-        term.setOption('fontFamily', 'Consolas, Menlo, Monaco, Lucida Console, Liberation Mono, DejaVu Sans Mono, Bitstream Vera Sans Mono, Courier New, monospace, serif');
+        term.options.fontFamily = 'Consolas, Menlo, Monaco, Lucida Console, Liberation Mono, DejaVu Sans Mono, Bitstream Vera Sans Mono, Courier New, monospace, serif';
         const xtermElement = el.querySelector('.xterm');
         xtermElement.style.paddingLeft = '3px';
-        const viewportElement = el.querySelector('.xterm-viewport');
-        verticalScrollbar = new PerfectScrollbar(viewportElement);
+        const updateOverflow = () => {
+            xtermElement.classList.toggle('xterm-overflow', term.buffer.active.length > term.rows);
+        };
+        term.onWriteParsed(updateOverflow);
+        term.onResize(updateOverflow);
 
         return () => {
-            if (verticalScrollbar) {
-                verticalScrollbar.destroy();
-                verticalScrollbar = null;
-            }
             if (term) {
                 term.dispose();
                 term = null;

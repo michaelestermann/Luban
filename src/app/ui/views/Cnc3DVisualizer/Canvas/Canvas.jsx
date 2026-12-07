@@ -1,12 +1,13 @@
 import React, { Component } from 'react';
 import { Vector3, Matrix4, Color, PerspectiveCamera, Scene, Group, DirectionalLight, HemisphereLight } from 'three';
 import PropTypes from 'prop-types';
-import TWEEN from '@tweenjs/tween.js';
+import { Tween } from '@tweenjs/tween.js';
 import { LEGACY_LIGHT_SCALE } from '../../../../lib/threejs/legacy-look';
 
 import Controls from './Controls';
 import Detector from '../../../../scene/three-extensions/Detector';
 import WebGLRendererWrapper from '../../../../scene/three-extensions/WebGLRendererWrapper';
+import tweens from '../../../../lib/tweens';
 
 const ANIMATION_DURATION = 500;
 const DEFAULT_MODEL_POSITION = new Vector3(0, 0, 0);
@@ -203,7 +204,7 @@ class Canvas extends Component {
         const to = { nonce: 20 };
 
         let lastNonce = 0;
-        const tween = new TWEEN.Tween(object)
+        const tween = new Tween(object, tweens)
             .to(to, ANIMATION_DURATION)
             .onUpdate(() => {
                 if (object.nonce - lastNonce > 1) {
@@ -220,7 +221,7 @@ class Canvas extends Component {
         const to = { nonce: 20 };
 
         let lastNonce = 0;
-        const tween = new TWEEN.Tween(object)
+        const tween = new Tween(object, tweens)
             .to(to, ANIMATION_DURATION)
             .onUpdate(() => {
                 if (object.nonce - lastNonce > 1) {
@@ -243,6 +244,7 @@ class Canvas extends Component {
 
     startTween(tween) {
         tween.onComplete(() => {
+            tweens.remove(tween);
             this.animationCount--;
             this.animationCount = Math.max(this.animationCount, 0); // TODO: tween bug that onComplete called twice
             if (this.animationCount === 0) {
@@ -260,7 +262,7 @@ class Canvas extends Component {
     renderScene() {
         this.light.position.copy(this.camera.position);
         this.renderer.render(this.scene, this.camera);
-        TWEEN.update();
+        tweens.update();
     }
 
     render() {

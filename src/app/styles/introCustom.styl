@@ -52,7 +52,36 @@
 }
 
 .introjs-tooltip-header {
+    position static
     border-bottom 1px solid #D5D6D9;
+
+    // the intro.js 5 header layout: floated title and close button
+    &:after {
+        content "."
+        visibility hidden
+        display block
+        height 0
+        clear both
+    }
+}
+
+.introjs-tooltip-title {
+    float left
+    width auto
+    min-height 0
+    line-height 32px
+}
+
+.introjs-skipbutton {
+    position static
+    float right
+    width auto
+    height auto
+    box-sizing content-box
+    color #616161
+    font-size 20px
+    line-height 1
+    padding 7px 10px
 }
 
 .printing-preview-intro {
