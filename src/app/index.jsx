@@ -24,6 +24,18 @@ import { startAgentHost } from './lib/agent/host';
 import App from './ui/App';
 
 
+// Electron 32 removed File.path; Luban reads it on dropped and picked files in many places
+function setupFilePath() {
+    if (isElectron() && !Object.getOwnPropertyDescriptor(File.prototype, 'path')) {
+        const { webUtils } = window.require('electron');
+        Object.defineProperty(File.prototype, 'path', {
+            get() {
+                return webUtils.getPathForFile(this);
+            },
+        });
+    }
+}
+
 function setupLog() {
     log.setLevel(settings.log.level);
 }
@@ -46,6 +58,8 @@ function setupWorkerManager() {
 
 async function setup() {
     log.info('Bootstrap');
+
+    setupFilePath();
 
     // Setup log level
     setupLog();

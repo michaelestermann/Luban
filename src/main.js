@@ -1,5 +1,5 @@
 import { enable as electronEnable, initialize as electronRemoteMainInitialize } from '@electron/remote/main';
-import { app, BrowserWindow, dialog, ipcMain, Menu, powerSaveBlocker, protocol, screen, session, shell } from 'electron';
+import { app, BrowserWindow, dialog, ipcMain, Menu, net, powerSaveBlocker, protocol, screen, session, shell } from 'electron';
 import Store from 'electron-store';
 import { autoUpdater } from 'electron-updater';
 import fs from 'fs';
@@ -281,34 +281,27 @@ const startToBegin = (data) => {
     loadUrl = `http://${address}:${port}`;
 
     // register file protocol
-    protocol.registerFileProtocol(
-        'luban',
-        (request, callback) => {
-            log.info('file protocol URL:', request.url);
-            const { pathname } = url.parse(request.url);
-            const p = pathname === '/' ? 'index.html' : pathname.substr(1);
-            const filePath = path.normalize(`${__dirname}/app/${p}`);
-            // a missing file is a failed request, never an uncaught exception (an error box that blocks the app)
-            if (!fs.existsSync(filePath)) {
-                log.warn('file protocol: not found', filePath);
-                callback({ error: -6 }); // net::ERR_FILE_NOT_FOUND
-                return;
-            }
-            const stream = fs.createReadStream(filePath);
-            stream.on('error', (error) => log.error('file protocol: read failed', filePath, error));
-            callback(stream);
-        },
-        (error) => {
-            if (error) {
-                log.error('error', error);
-            }
+    protocol.handle('luban', (request) => {
+        log.info('file protocol URL:', request.url);
+        const { pathname } = new URL(request.url);
+        const p = pathname === '/' ? 'index.html' : pathname.substring(1);
+        const filePath = path.normalize(path.join(__dirname, 'app', p));
+        // a missing file is a failed request, never an uncaught exception (an error box that blocks the app)
+        if (!fs.existsSync(filePath)) {
+            log.warn('file protocol: not found', filePath);
+            return new Response(null, { status: 404 });
         }
-    );
+        return net.fetch(url.pathToFileURL(filePath).toString());
+    });
 
     // https://github.com/electron/electron/issues/23393
-    protocol.registerFileProtocol('atom', (request, cb) => {
-        const pathname = decodeURI(request.url.replace('atom://', ''));
-        cb(pathname);
+    protocol.handle('atom', (request) => {
+        let filePath = decodeURI(request.url.replace('atom://', ''));
+        if (process.platform === 'win32') {
+            // atom:///C:\… leaves a leading slash in front of the drive letter
+            filePath = filePath.replace(/^\/+/, '');
+        }
+        return net.fetch(url.pathToFileURL(filePath).toString());
     });
     // https://github.com/electron/electron/issues/21675
     // If needed, resolve CORS. https://stackoverflow.com/questions/51254618/how-do-you-handle-cors-in-an-electron-app
@@ -670,16 +663,16 @@ const showMainWindow = async () => {
 
 // Allow max 4G memory usage
 if (process.arch === 'x64') {
-    app.commandLine.appendSwitch('--js-flags', '--max-old-space-size=6144');
+    app.commandLine.appendSwitch('js-flags', '--max-old-space-size=6144');
 }
 
-app.commandLine.appendSwitch('ignore-gpu-blacklist');
+app.commandLine.appendSwitch('ignore-gpu-blocklist');
 
 if (process.platform === 'linux') {
     // https://github.com/electron/electron/issues/18265
     // TODO: Maybe we can only disable --disable-setuid-sandbox
     //   reference changes: https://github.com/microsoft/vscode/pull/122909/files
-    app.commandLine.appendSwitch('--no-sandbox');
+    app.commandLine.appendSwitch('no-sandbox');
 }
 
 /**

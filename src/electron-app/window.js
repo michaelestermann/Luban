@@ -15,9 +15,9 @@ const inputMenu = Menu.buildFromTemplate([
 function configureWindow(window) {
     // Open every external link in a new window
     // https://github.com/electron/electron/blob/master/docs/api/web-contents.md
-    window.webContents.on('new-window', (event, url) => {
-        event.preventDefault();
+    window.webContents.setWindowOpenHandler(({ url }) => {
         shell.openExternal(url);
+        return { action: 'deny' };
     });
 
     // https://github.com/electron/electron/issues/4068#issuecomment-274159726
