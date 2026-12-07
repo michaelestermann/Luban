@@ -31,7 +31,7 @@ const ObjectSvgIcon: React.FC<ObjectSvgIconProps> = (props) => {
                         This is a deficient model. Select it and click <b>Repair</b>.
                     </Trans>
                 )}
-                arrowPointAtCenter
+                arrow={{ pointAtCenter: true }}
             >
                 {Icon}
             </Tooltip>

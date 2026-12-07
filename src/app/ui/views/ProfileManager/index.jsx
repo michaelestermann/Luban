@@ -1,4 +1,4 @@
-import { Menu, Tooltip } from 'antd';
+import { Tooltip } from 'antd';
 import classNames from 'classnames';
 import { cloneDeep, findIndex, isUndefined, orderBy, uniqWith } from 'lodash';
 import PropTypes from 'prop-types';
@@ -591,23 +591,29 @@ function ProfileManager(
                                                                 <div className={classNames(styles['manager-action'])}>
                                                                     <Dropdown
                                                                         placement="bottomRight"
-                                                                        overlay={(
-                                                                            <Menu>
-                                                                                <Menu.Item>
-                                                                                    <Anchor onClick={() => {
-                                                                                        actions.setRenamingStatus(true);
-                                                                                    }}
-                                                                                    >
-                                                                                        <div className="width-120 text-overflow-ellipsis">{i18n._('key-App/Menu-Rename')}</div>
-                                                                                    </Anchor>
-                                                                                </Menu.Item>
-                                                                                <Menu.Item>
-                                                                                    <Anchor onClick={removeCurrentDefinition}>
-                                                                                        <div>{i18n._('key-Printing/ProfileManager-Delete')}</div>
-                                                                                    </Anchor>
-                                                                                </Menu.Item>
-                                                                            </Menu>
-                                                                        )}
+                                                                        menu={{
+                                                                            items: [
+                                                                                {
+                                                                                    key: 'item-0',
+                                                                                    label: (
+                                                                                        <Anchor onClick={() => {
+                                                                                            actions.setRenamingStatus(true);
+                                                                                        }}
+                                                                                        >
+                                                                                            <div className="width-120 text-overflow-ellipsis">{i18n._('key-App/Menu-Rename')}</div>
+                                                                                        </Anchor>
+                                                                                    ),
+                                                                                },
+                                                                                {
+                                                                                    key: 'item-1',
+                                                                                    label: (
+                                                                                        <Anchor onClick={removeCurrentDefinition}>
+                                                                                            <div>{i18n._('key-Printing/ProfileManager-Delete')}</div>
+                                                                                        </Anchor>
+                                                                                    ),
+                                                                                },
+                                                                            ],
+                                                                        }}
                                                                     >
                                                                         <SvgIcon
                                                                             name="More"
@@ -680,49 +686,58 @@ function ProfileManager(
                                                                                             <div className={classNames(styles['manager-action'])}>
                                                                                                 <Dropdown
                                                                                                     placement="bottomRight"
-                                                                                                    overlay={(
-                                                                                                        <Menu>
-                                                                                                            {!isCurrentDefinitionOfficial && (
-                                                                                                                <Menu.Item>
+                                                                                                    menu={{
+                                                                                                        items: [
+                                                                                                            !isCurrentDefinitionOfficial && {
+                                                                                                                key: 'item-0',
+                                                                                                                label: (
                                                                                                                     <Anchor onClick={() => {
                                                                                                                         actions.setRenamingStatus(true);
                                                                                                                     }}
                                                                                                                     >
                                                                                                                         <div className="width-120 text-overflow-ellipsis">{i18n._('key-App/Menu-Rename')}</div>
                                                                                                                     </Anchor>
-                                                                                                                </Menu.Item>
-                                                                                                            )}
-                                                                                                            <Menu.Item>
-                                                                                                                <Anchor onClick={() => {
-                                                                                                                    actions.showDuplicateModal();
-                                                                                                                }}
-                                                                                                                >
-                                                                                                                    <div className="width-120 text-overflow-ellipsis">{i18n._('key-App/Menu-Copy')}</div>
-                                                                                                                </Anchor>
-                                                                                                            </Menu.Item>
-                                                                                                            {!isAllValueDefault && (
-                                                                                                                <Menu.Item>
+                                                                                                                ),
+                                                                                                            },
+                                                                                                            {
+                                                                                                                key: 'item-1',
+                                                                                                                label: (
+                                                                                                                    <Anchor onClick={() => {
+                                                                                                                        actions.showDuplicateModal();
+                                                                                                                    }}
+                                                                                                                    >
+                                                                                                                        <div className="width-120 text-overflow-ellipsis">{i18n._('key-App/Menu-Copy')}</div>
+                                                                                                                    </Anchor>
+                                                                                                                ),
+                                                                                                            },
+                                                                                                            !isAllValueDefault && {
+                                                                                                                key: 'item-2',
+                                                                                                                label: (
                                                                                                                     <Anchor
                                                                                                                         onClick={resetCurrentOption}
                                                                                                                     >
                                                                                                                         <div className="width-120 text-overflow-ellipsis">{i18n._('key-Printing/LeftBar-Reset')}</div>
                                                                                                                     </Anchor>
-                                                                                                                </Menu.Item>
-                                                                                                            )}
-                                                                                                            <Menu.Item>
-                                                                                                                <Anchor onClick={exportCurrentDefinition}>
-                                                                                                                    <div className="width-120 text-overflow-ellipsis">{i18n._('key-Printing/ProfileManager-Export')}</div>
-                                                                                                                </Anchor>
-                                                                                                            </Menu.Item>
-                                                                                                            {!isCurrentDefinitionOfficial && (
-                                                                                                                <Menu.Item>
+                                                                                                                ),
+                                                                                                            },
+                                                                                                            {
+                                                                                                                key: 'item-3',
+                                                                                                                label: (
+                                                                                                                    <Anchor onClick={exportCurrentDefinition}>
+                                                                                                                        <div className="width-120 text-overflow-ellipsis">{i18n._('key-Printing/ProfileManager-Export')}</div>
+                                                                                                                    </Anchor>
+                                                                                                                ),
+                                                                                                            },
+                                                                                                            !isCurrentDefinitionOfficial && {
+                                                                                                                key: 'item-4',
+                                                                                                                label: (
                                                                                                                     <Anchor onClick={removeCurrentDefinition}>
                                                                                                                         <div>{i18n._('key-Printing/ProfileManager-Delete')}</div>
                                                                                                                     </Anchor>
-                                                                                                                </Menu.Item>
-                                                                                                            )}
-                                                                                                        </Menu>
-                                                                                                    )}
+                                                                                                                ),
+                                                                                                            },
+                                                                                                        ].filter(Boolean),
+                                                                                                    }}
                                                                                                 >
                                                                                                     <SvgIcon
                                                                                                         name="More"
@@ -766,44 +781,50 @@ function ProfileManager(
                                         <Dropdown
                                             trigger={['click']}
                                             placement="top"
-                                            overlayClassName="horizontal-menu"
-                                            overlay={(
-                                                <Menu>
-                                                    <Menu.Item>
-                                                        <Tooltip title={managerType === PRINTING_MANAGER_TYPE_MATERIAL ? i18n._('key-Settings/Create Material Tips') : null} placement="top">
-                                                            <Anchor onClick={() => {
-                                                                if (managerType === PRINTING_MANAGER_TYPE_MATERIAL) {
-                                                                    setShowCreateMaterialModal(true);
-                                                                } else {
-                                                                    actions.showNewModal();
-                                                                }
-                                                            }}
-                                                            >
-                                                                <div className="width-112 height-88 sm-flex sm-flex-direction-c align-center margin-right-8">
+                                            classNames={{ root: 'horizontal-menu' }}
+                                            menu={{
+                                                items: [
+                                                    {
+                                                        key: 'item-0',
+                                                        label: (
+                                                            <Tooltip title={managerType === PRINTING_MANAGER_TYPE_MATERIAL ? i18n._('key-Settings/Create Material Tips') : null} placement="top">
+                                                                <Anchor onClick={() => {
+                                                                    if (managerType === PRINTING_MANAGER_TYPE_MATERIAL) {
+                                                                        setShowCreateMaterialModal(true);
+                                                                    } else {
+                                                                        actions.showNewModal();
+                                                                    }
+                                                                }}
+                                                                >
+                                                                    <div className="width-112 height-88 sm-flex sm-flex-direction-c align-center margin-right-8">
+                                                                        <SvgIcon
+                                                                            name="PresetQuickCreate"
+                                                                            className="margin-bottom-8"
+                                                                            size={48}
+                                                                        />
+                                                                        <span className="display-inline width-percent-100 text-overflow-ellipsis align-c">{i18n._('key-Printing/ProfileManager-Quick Create')}</span>
+                                                                    </div>
+                                                                </Anchor>
+                                                            </Tooltip>
+                                                        ),
+                                                    },
+                                                    {
+                                                        key: 'item-1',
+                                                        label: (
+                                                            <Anchor onClick={() => actions.importFile(refs.fileInput)}>
+                                                                <div className="width-112 height-88 sm-flex sm-flex-direction-c align-center">
                                                                     <SvgIcon
-                                                                        name="PresetQuickCreate"
+                                                                        name="PresetLocal"
                                                                         className="margin-bottom-8"
                                                                         size={48}
                                                                     />
-                                                                    <span className="display-inline width-percent-100 text-overflow-ellipsis align-c">{i18n._('key-Printing/ProfileManager-Quick Create')}</span>
+                                                                    <span className="display-inline width-percent-100 text-overflow-ellipsis align-c">{i18n._('key-Printing/ProfileManager-Local Import')}</span>
                                                                 </div>
                                                             </Anchor>
-                                                        </Tooltip>
-                                                    </Menu.Item>
-                                                    <Menu.Item>
-                                                        <Anchor onClick={() => actions.importFile(refs.fileInput)}>
-                                                            <div className="width-112 height-88 sm-flex sm-flex-direction-c align-center">
-                                                                <SvgIcon
-                                                                    name="PresetLocal"
-                                                                    className="margin-bottom-8"
-                                                                    size={48}
-                                                                />
-                                                                <span className="display-inline width-percent-100 text-overflow-ellipsis align-c">{i18n._('key-Printing/ProfileManager-Local Import')}</span>
-                                                            </div>
-                                                        </Anchor>
-                                                    </Menu.Item>
-                                                </Menu>
-                                            )}
+                                                        ),
+                                                    },
+                                                ],
+                                            }}
                                         >
                                             <Button
                                                 width="230px"

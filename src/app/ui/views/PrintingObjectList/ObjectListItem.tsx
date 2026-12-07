@@ -192,7 +192,7 @@ const ObjectListItem: React.FC<ObjectListItemProps> = (
                 title={i18n._('key-PrintingCncLaser/ObjectList-Object')}
                 content={model.modelName}
                 placement="right"
-                visible={!hasChildren && tipVisible}
+                open={!hasChildren && tipVisible}
             >
                 <div
                     className={classNames(
@@ -266,7 +266,7 @@ const ObjectListItem: React.FC<ObjectListItemProps> = (
                                             onSelect(model);
                                         }
                                     }}
-                                    overlay={getModelExtruderOverlayMenu()}
+                                    menu={getModelExtruderOverlayMenu()}
                                     trigger={['click']}
                                     disabled={extruderCount === 1}
                                 >

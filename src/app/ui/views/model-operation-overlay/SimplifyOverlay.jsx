@@ -35,7 +35,7 @@ const SimplifyModelOverlay = ({ handleApplySimplify, handleCancelSimplify, handl
             </div>
             <div className="sm-flex justify-space-between padding-top-8 padding-horizontal-16 padding-bottom-24">
                 <TipTrigger
-                    overlayClassName="simplify-overlay-tip"
+                    classNames={{ root: 'simplify-overlay-tip' }}
                     title={i18n._('key-Printing/LeftBar-Simplify by Custom Rate')}
                     content={(
                         <div style={{ width: '270px' }}>
@@ -54,7 +54,7 @@ const SimplifyModelOverlay = ({ handleApplySimplify, handleCancelSimplify, handl
                     </Anchor>
                 </TipTrigger>
                 <TipTrigger
-                    overlayClassName="simplify-overlay-tip"
+                    classNames={{ root: 'simplify-overlay-tip' }}
                     title={i18n._('key-Printing/LeftBar-Simplify by Layer Height')}
                     content={(
                         <div style={{ width: '270px' }}>
@@ -82,7 +82,7 @@ const SimplifyModelOverlay = ({ handleApplySimplify, handleCancelSimplify, handl
                             max={100}
                             value={sliderValue}
                             onChange={(value) => setSliderValue(value)}
-                            onAfterChange={handleSimplifyPercentUpdate}
+                            onChangeComplete={handleSimplifyPercentUpdate}
                             style={{
                                 width: 120,
                                 marginLeft: 0,

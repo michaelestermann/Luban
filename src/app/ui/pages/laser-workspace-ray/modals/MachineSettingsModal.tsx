@@ -191,13 +191,13 @@ const MachineSettingsModal: React.FC<MachineNetworkModalProps> = (props) => {
                     !isConnected && (
                         <Alert
                             type="error"
-                            message={i18n._('key-Workspace/Machine not connected, please connect to the machine first.')}
+                            title={i18n._('key-Workspace/Machine not connected, please connect to the machine first.')}
                         />
                     )
                 }
                 {
                     isConnected && (
-                        <Space size={12} direction="vertical">
+                        <Space size={12} orientation="vertical">
                             <div
                                 className={classNames(
                                     'sm-flex justify-space-between',

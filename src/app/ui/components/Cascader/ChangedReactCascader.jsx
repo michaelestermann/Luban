@@ -22,7 +22,7 @@ class ChangedReactCascader extends PureComponent {
                     allowClear={false}
                     changeOnSelect
                     placement={this.props.placement ?? 'bottomRight'}
-                    dropdownRender={this.props.dropdownRender}
+                    popupRender={this.props.dropdownRender}
                     options={this.props.options}
                     value={[this.props.value]}
                     onChange={this.props.onChange}

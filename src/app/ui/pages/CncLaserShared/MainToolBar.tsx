@@ -1,5 +1,5 @@
 import { Machine } from '@snapmaker/luban-platform';
-import { message, Tooltip } from 'antd';
+import { message, Tooltip, type MenuProps } from 'antd';
 import i18next from 'i18next';
 import { includes } from 'lodash';
 import PropTypes from 'prop-types';
@@ -18,7 +18,7 @@ import { canDecomposeSelection, getDecomposeHref, loadDecomposeInfo } from '../.
 import { SnapmakerOriginalExtendedMachine, SnapmakerOriginalMachine, SnapmakerRayMachine } from '../../../machines';
 import { calculateElemsBoundingbox, handleClipPath, handleMask } from '../../SVGEditor/lib/ImageSvgCompose';
 import Dropdown from '../../components/Dropdown';
-import Menu from '../../components/Menu';
+import '../../components/Menu/styles.styl';
 import ModalSmall from '../../components/Modal/ModalSmall';
 import SvgIcon from '../../components/SvgIcon';
 import MainToolBar from '../../layouts/MainToolBar';
@@ -155,12 +155,12 @@ function useRenderMainToolBar({ headType, setShowJobType, setShowMaterialTest, o
     };
 
     // compact toolbar row: dropdown items as icon + arrow, the title is the tooltip
-    const renderCompactDropdown = (iconName: string, title: string, overlay: React.ReactElement) => (
+    const renderCompactDropdown = (iconName: string, title: string, menu: MenuProps) => (
         <Tooltip title={title}>
             <span className="display-inline">
                 <Dropdown
                     className="display-inline align-c"
-                    overlay={overlay}
+                    menu={menu}
                 >
                     <div
                         aria-label={title}
@@ -320,42 +320,46 @@ function useRenderMainToolBar({ headType, setShowJobType, setShowMaterialTest, o
             return isConnected && connectionType === ConnectionType.WiFi;
         })();
 
-        const cameraCaptureMenu = (
-            <Menu>
-                <Menu.Item
-                    onClick={() => setShowCameraCapture(true)}
-                    disabled={!cameraCaptureEnabled}
-                >
-                    <div className="align-l width-168">
-                        <SvgIcon
-                            type={['static']}
-                            disabled={!cameraCaptureEnabled}
-                            name="MainToolbarAddBackground"
-                        />
-                        <span
-                            className="margin-left-4 height-24 display-inline"
-                        >
-                            {i18n._('key-CncLaser/MainToolBar-Add Background')}
-                        </span>
-                    </div>
-                </Menu.Item>
-                <Menu.Item
-                    onClick={() => dispatch(laserActions.removeBackgroundImage())}
-                >
-                    <div className="align-l width-168">
-                        <SvgIcon
-                            type={['static']}
-                            name="MainToolbarRemoverBackground"
-                        />
-                        <span
-                            className="margin-left-4 height-24 display-inline"
-                        >
-                            {i18n._('key-CncLaser/MainToolBar-Remove Background')}
-                        </span>
-                    </div>
-                </Menu.Item>
-            </Menu>
-        );
+        const cameraCaptureMenu: MenuProps = {
+            items: [
+                {
+                    key: '0',
+                    onClick: () => setShowCameraCapture(true),
+                    disabled: !cameraCaptureEnabled,
+                    label: (
+                        <div className="align-l width-168">
+                            <SvgIcon
+                                type={['static']}
+                                disabled={!cameraCaptureEnabled}
+                                name="MainToolbarAddBackground"
+                            />
+                            <span
+                                className="margin-left-4 height-24 display-inline"
+                            >
+                                {i18n._('key-CncLaser/MainToolBar-Add Background')}
+                            </span>
+                        </div>
+                    ),
+                },
+                {
+                    key: '1',
+                    onClick: () => dispatch(laserActions.removeBackgroundImage()),
+                    label: (
+                        <div className="align-l width-168">
+                            <SvgIcon
+                                type={['static']}
+                                name="MainToolbarRemoverBackground"
+                            />
+                            <span
+                                className="margin-left-4 height-24 display-inline"
+                            >
+                                {i18n._('key-CncLaser/MainToolBar-Remove Background')}
+                            </span>
+                        </div>
+                    ),
+                },
+            ],
+        };
 
         leftItems.push(
             {
@@ -475,45 +479,49 @@ function useRenderMainToolBar({ headType, setShowJobType, setShowMaterialTest, o
 
     // CNC specific tools
     if (headType === HEAD_CNC) {
-        const showStlMenu = (
-            <Menu>
-                <Menu.Item
-                    onClick={handleShowStlModal}
-                    disabled={showStlModal}
-                >
-                    <div className="align-l width-168">
-                        <SvgIcon
-                            type={['static']}
-                            disabled={showStlModal}
-                            name="MainToolbarAddBackground"
-                        />
-                        <span
-                            className="margin-left-4 height-24 display-inline"
-                        >
-                            {i18n._('key-CncLaser/MainToolBar-Enable STL 3D View')}
-                        </span>
+        const showStlMenu: MenuProps = {
+            items: [
+                {
+                    key: '0',
+                    onClick: handleShowStlModal,
+                    disabled: showStlModal,
+                    label: (
+                        <div className="align-l width-168">
+                            <SvgIcon
+                                type={['static']}
+                                disabled={showStlModal}
+                                name="MainToolbarAddBackground"
+                            />
+                            <span
+                                className="margin-left-4 height-24 display-inline"
+                            >
+                                {i18n._('key-CncLaser/MainToolBar-Enable STL 3D View')}
+                            </span>
 
-                    </div>
-                </Menu.Item>
-                <Menu.Item
-                    onClick={handleHideStlModal}
-                    disabled={!showStlModal}
-                >
-                    <div className="align-l width-168">
-                        <SvgIcon
-                            type={['static']}
-                            disabled={!showStlModal}
-                            name="MainToolbarRemoverBackground"
-                        />
-                        <span
-                            className="margin-left-4 height-24 display-inline"
-                        >
-                            {i18n._('key-CncLaser/MainToolBar-Disable STL 3D View')}
-                        </span>
-                    </div>
-                </Menu.Item>
-            </Menu>
-        );
+                        </div>
+                    ),
+                },
+                {
+                    key: '1',
+                    onClick: handleHideStlModal,
+                    disabled: !showStlModal,
+                    label: (
+                        <div className="align-l width-168">
+                            <SvgIcon
+                                type={['static']}
+                                disabled={!showStlModal}
+                                name="MainToolbarRemoverBackground"
+                            />
+                            <span
+                                className="margin-left-4 height-24 display-inline"
+                            >
+                                {i18n._('key-CncLaser/MainToolBar-Disable STL 3D View')}
+                            </span>
+                        </div>
+                    ),
+                },
+            ],
+        };
 
         leftItems.push(
             {

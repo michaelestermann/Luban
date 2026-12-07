@@ -7,19 +7,29 @@
     max-height: 720px !important;
 }
 
-:global(.ant-modal-content) {
+:global(.ant-modal-container) {
     height: auto;
     overflow: hidden !important;
     border-radius: 16px !important;
     :global(.ant-modal-close) {
+        top: 0;
+        right: 0;
+        width: auto;
+        height: auto;
         :global(.ant-modal-close-x) {
+            display: block;
             width: $px-grade-28;
             height: $px-grade-24;
             line-height: $px-grade-20;
+            text-align: center;
         }
     }
     :global(.ant-modal-header) {
         padding: $px-grade-7 $px-grade-12;
+        :global(.ant-modal-title) {
+            font-weight: 500;
+            line-height: 22px;
+        }
     }
     :global(.ant-modal-body) {
         padding: $px-grade-12 $px-grade-12 $px-grade-20;
@@ -27,13 +37,14 @@
         overflow-y auto !important
     }
     :global(.ant-modal-footer) {
+        padding: 10px 16px;
         background: $grey-3;
     }
 }
 
 :global(.ant-modal-root) {
     :global(.no-header) {
-        :global(.ant-modal-content) {
+        :global(.ant-modal-container) {
             :global(.ant-modal-body) {
                 padding-top: $px-grade-20;
             }
@@ -47,7 +58,7 @@
     height: calc(100vh - 80px) !important;
     max-height: calc(100vh - 80px) !important;
     padding-bottom: 0px !important;
-    :global(.ant-modal-content) {
+    :global(.ant-modal-container) {
         height: 100%
         max-height: 100% !important;
         :global(.ant-modal-body) {

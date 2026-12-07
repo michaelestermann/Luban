@@ -1,5 +1,5 @@
 import { Dropdown } from 'antd';
-import { MenuProps } from 'antd/lib/menu';
+import type { MenuProps } from 'antd';
 import classNames from 'classnames';
 import { includes, remove } from 'lodash';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -387,7 +387,7 @@ const StackPresetSelector: React.FC<StackPresetSelectorProps> = (props) => {
                                                                         <div className={classNames('width-32 height-32 margin-right-4', styles['preset-actions'])}>
                                                                             <Dropdown
                                                                                 placement="bottomRight"
-                                                                                overlayClassName={classNames('border-radius-8', 'border-default-black-5')}
+                                                                                classNames={{ root: classNames('border-radius-8', 'border-default-black-5') }}
                                                                                 menu={getPresetItemDropdownMenuProps({
                                                                                     presetModel,
                                                                                     onCopyPreset: () => setShowCopyPresetModal(true),
@@ -433,7 +433,7 @@ const StackPresetSelector: React.FC<StackPresetSelectorProps> = (props) => {
                 />
                 <Dropdown
                     placement="top"
-                    overlayClassName={classNames('horizontal-menu')}
+                    classNames={{ root: classNames('horizontal-menu') }}
                     trigger={['click']}
                     menu={getAddPresetMenuProps({
                         onCreatePreset: () => setShowCreatePresetModal(true),

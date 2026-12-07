@@ -170,16 +170,16 @@ const JobStatusView: React.FC<JobStatusViewProps> = (props) => {
             {
                 activeMachine && activeMachine.identifier === SnapmakerRayMachine.identifier && (
                     <div className="margin-top-8">
-                        <Space direction="vertical">
+                        <Space orientation="vertical">
                             <Alert
                                 type="warning"
                                 showIcon
-                                message={i18n._('Keep the device attended while it is in use!')}
+                                title={i18n._('Keep the device attended while it is in use!')}
                             />
                             <Alert
                                 type="info"
                                 showIcon
-                                message={i18n._('Press the work switch to pause/resume. Press and hold the button to stop.')}
+                                title={i18n._('Press the work switch to pause/resume. Press and hold the button to stop.')}
                             />
                         </Space>
                     </div>

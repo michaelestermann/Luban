@@ -74,7 +74,7 @@ function ModelItem(
                     </>
                 )}
                 placement={placement || undefined}
-                visible={!renaming && !hasChildren && model.modelID === tipTriggerVisible && tipTriggerVisible}
+                open={!renaming && !hasChildren && model.modelID === tipTriggerVisible && tipTriggerVisible}
             >
                 <div
                     className={classNames(

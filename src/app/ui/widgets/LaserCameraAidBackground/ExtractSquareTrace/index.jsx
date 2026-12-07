@@ -694,7 +694,7 @@ class ExtractSquareTrace extends React.PureComponent {
                                     }}
                                 />
                             </div>
-                            <Spin spinning={this.state.loading} className={classNames(styles.spin)} tip={i18n._('key-StackedModel/Import-Loading')}>
+                            <Spin spinning={this.state.loading} className={classNames(styles.spin)} description={i18n._('key-StackedModel/Import-Loading')}>
                                 <div
                                     className={classNames(styles['photo-display'], 'border-radius-8')}
                                     style={{

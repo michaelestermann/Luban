@@ -225,11 +225,11 @@ function SettingItem({ definitionKey, settings, isDefaultDefinition = false, onC
                     {type === 'color' && (
                         <Popover
                             content={colorSelectorContent}
-                            visible={showColor}
+                            open={showColor}
                             trigger="click"
                             placement="bottomRight"
                             className="cancel-content-padding"
-                            onVisibleChange={(visible) => {
+                            onOpenChange={(visible) => {
                                 setShowColor(visible);
                             }}
                         >

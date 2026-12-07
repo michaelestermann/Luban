@@ -71,7 +71,7 @@ const ConfigRasterBW = ({ disabled }) => {
                                 min={0}
                                 max={255}
                                 onChange={actions.onChangeBWThreshold}
-                                onAfterChange={actions.onAfterChangeBWThreshold}
+                                onChangeComplete={actions.onAfterChangeBWThreshold}
                                 className="padding-right-8"
                             />
                             <NumberInput

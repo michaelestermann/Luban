@@ -1,5 +1,5 @@
 import { CaretRightOutlined } from '@ant-design/icons';
-import { Menu, message, Spin, Tooltip } from 'antd';
+import { message, Spin, Tooltip } from 'antd';
 import classNames from 'classnames';
 import { cloneDeep, filter, find, findIndex, includes, orderBy } from 'lodash';
 import PropTypes from 'prop-types';
@@ -170,20 +170,18 @@ const MaterialSettings = ({ toolMap, loading }) => {
         });
     };
     const renderMaterialMore = (definition) => {
-        return (
-            <Menu>
-                <Menu.Item>
-                    <Anchor className="display-block" onClick={onShowPrintingManager}>{i18n._('key-machineMaterialSettings/Profile-update')}</Anchor>
-                </Menu.Item>
+        return {
+            items: [
                 {
-                    !definition?.isDefault && (
-                        <Menu.Item>
-                            <Anchor className="display-block" onClick={e => handleDeleteMaterial(e, definition)}>{i18n._('key-App/Menu-Delete')}</Anchor>
-                        </Menu.Item>
-                    )
-                }
-            </Menu>
-        );
+                    key: 'update',
+                    label: <Anchor className="display-block" onClick={onShowPrintingManager}>{i18n._('key-machineMaterialSettings/Profile-update')}</Anchor>,
+                },
+                !definition?.isDefault && {
+                    key: 'delete',
+                    label: <Anchor className="display-block" onClick={e => handleDeleteMaterial(e, definition)}>{i18n._('key-App/Menu-Delete')}</Anchor>,
+                },
+            ].filter(Boolean),
+        };
     };
     const importFile = (ref) => {
         ref.current.value = null;
@@ -298,9 +296,10 @@ const MaterialSettings = ({ toolMap, loading }) => {
     }, [defaultMaterialId, defaultMaterialIdRight]);
 
     const renderAddMaterial = () => {
-        return (
-            <Menu>
-                <Menu.Item key="quickCreate">
+        return {
+            items: [{
+                key: 'quickCreate',
+                label: (
                     <Tooltip title={i18n._('key-Settings/Create Material Tips')}>
                         <Anchor className="sm-flex sm-flex-direction-c align-center width-112 height-88 border-radius-12" onClick={() => setShowCreateMaterialModal(true)}>
                             <SvgIcon
@@ -311,8 +310,10 @@ const MaterialSettings = ({ toolMap, loading }) => {
                             <span className="width-percent-100 height-16 text-overflow-ellipsis margin-top-16 align-c">{i18n._('key-Printing/ProfileManager-Quick Create')}</span>
                         </Anchor>
                     </Tooltip>
-                </Menu.Item>
-                <Menu.Item>
+                ),
+            }, {
+                key: 'localImport',
+                label: (
                     <Anchor className="sm-flex sm-flex-direction-c width-112 height-88 align-center border-radius-12" onClick={() => importFile(fileInput)}>
                         <SvgIcon
                             name="PresetLocal"
@@ -321,9 +322,9 @@ const MaterialSettings = ({ toolMap, loading }) => {
                         />
                         <span className="width-percent-100 height-16 text-overflow-ellipsis margin-top-16 align-c">{i18n._('key-Printing/ProfileManager-Local Import')}</span>
                     </Anchor>
-                </Menu.Item>
-            </Menu>
-        );
+                ),
+            }],
+        };
     };
     if (loading) {
         return (
@@ -388,10 +389,10 @@ const MaterialSettings = ({ toolMap, loading }) => {
                         <span className="display-inline width-142 text-overflow-ellipsis">{i18n._('key-settings/Profile Manager')}</span>
                     </Button>
                     <Dropdown
-                        overlay={renderAddMaterial()}
+                        menu={renderAddMaterial()}
                         placement="top"
                         trigger={['click']}
-                        overlayClassName="horizontal-menu"
+                        classNames={{ root: 'horizontal-menu' }}
                     >
                         <Button
                             priority="level-two"
@@ -431,7 +432,7 @@ const MaterialSettings = ({ toolMap, loading }) => {
                                                 </div>
                                                 <div className={classNames(styles['material-more-action'])}>
                                                     <Dropdown
-                                                        overlay={renderMaterialMore(definition)}
+                                                        menu={renderMaterialMore(definition)}
                                                         placement="bottomRight"
                                                     >
                                                         <SvgIcon

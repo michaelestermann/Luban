@@ -222,7 +222,7 @@ const LaserStartModal: React.FC<LaserStartModalProps> = ({
                 && (
                     <Alert
                         className="width-percent-100 border-radius-8"
-                        message={
+                        title={
                             i18n._('Key-Workspace/LaserStart-offset-warning-After printing with the 2W red light extruder connected via serial, the working origin may be changed (X offset {{ xOffset }}, Y offset {{ yOffset }}). Please be aware of this issue when performing repeated engravings.', { xOffset: round(crosshairOffset.x, 2), yOffset: round(crosshairOffset.y, 2) })
                         }
                         type="warning"

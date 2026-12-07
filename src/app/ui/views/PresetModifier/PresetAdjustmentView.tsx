@@ -269,15 +269,6 @@ const PresetAdjustmentView: React.FC<TProps> = ({ selectedStackId, selectedPrese
                     let displayName = eachParamObject?.label;
                     let displayValue = eachParamObject?.default_value;
 
-                    // let segmentedValue = null;
-                    if (allParamsName.includes(paramSetting.current_value)) {
-                        const index = allParamsName.findIndex((d) => d === paramSetting.current_value);
-                        iconName = ALL_ICON_NAMES[paramName][index] || 'PrintingSettingNormal';
-                        // segmentedValue = paramSetting.current_value;
-                    } else {
-                        iconName = ALL_ICON_NAMES[paramName][1] || 'PrintingSettingNormal';
-                    }
-
                     // select current
                     let segmentedValue = null;
                     for (const [optionKey, option] of Object.entries(actualOptions)) {
@@ -288,6 +279,13 @@ const PresetAdjustmentView: React.FC<TProps> = ({ selectedStackId, selectedPrese
                             paramSetting.current_value = optionKey;
                             break;
                         }
+                    }
+
+                    if (allParamsName.includes(paramSetting.current_value)) {
+                        const index = allParamsName.findIndex((d) => d === paramSetting.current_value);
+                        iconName = ALL_ICON_NAMES[paramName][index] || 'PrintingSettingNormal';
+                    } else {
+                        iconName = ALL_ICON_NAMES[paramName][1] || 'PrintingSettingNormal';
                     }
 
                     let segmentedDisplay = true;

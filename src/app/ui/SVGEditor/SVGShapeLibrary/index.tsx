@@ -3,7 +3,7 @@ import i18next from 'i18next';
 import { Checkbox, Spin, message } from 'antd';
 import classNames from 'classnames';
 import _ from 'lodash';
-import { CheckboxChangeEvent } from 'antd/lib/checkbox';
+import type { CheckboxChangeEvent } from 'antd';
 import { VariableSizeList as List } from 'react-window';
 import InfiniteLoader from 'react-window-infinite-loader';
 import AutoSizer from 'react-virtualized-auto-sizer';

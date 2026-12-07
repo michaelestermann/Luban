@@ -252,7 +252,7 @@ const ObjectListView: React.FC = () => {
                                 <span className="display-block sm-flex-width text-overflow-ellipsis margin-left-4">{i18n._('key-Printing/LeftBar-Adhesion')}</span>
                                 <Dropdown
                                     placement="topLeft"
-                                    overlay={getExtruderOverlayMenu('adhesion', helpersExtruderConfig.adhesion)}
+                                    menu={getExtruderOverlayMenu('adhesion', helpersExtruderConfig.adhesion)}
                                     trigger={['click']}
                                 >
                                     {/* {renderExtruderStatus(helpersExtruderConfig.adhesion)} */}
@@ -263,7 +263,7 @@ const ObjectListView: React.FC = () => {
                                 <span className="display-block sm-flex-width text-overflow-ellipsis margin-left-4">{i18n._('key-Printing/LeftBar-Support')}</span>
                                 <Dropdown
                                     placement="topLeft"
-                                    overlay={getSupportExtruderOverlayMenu()}
+                                    menu={getSupportExtruderOverlayMenu()}
                                     trigger={['click']}
                                 >
                                     {

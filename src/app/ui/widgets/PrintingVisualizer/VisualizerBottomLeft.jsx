@@ -25,7 +25,7 @@ function VisualizerBottomLeft({ actions }) {
             </div>
             {/* Camera control */}
             <div className="height-30">
-                <Tooltip title={i18n._('key-Printing/View-Isometric')} arrowPointAtCenter>
+                <Tooltip title={i18n._('key-Printing/View-Isometric')} arrow={{ pointAtCenter: true }}>
                     <SvgIcon
                         name="ViewIsometric"
                         size={24}
@@ -33,7 +33,7 @@ function VisualizerBottomLeft({ actions }) {
                         onClick={actions.toTopFrontRight}
                     />
                 </Tooltip>
-                <Tooltip title={i18n._('key-Printing/View-Front')} arrowPointAtCenter>
+                <Tooltip title={i18n._('key-Printing/View-Front')} arrow={{ pointAtCenter: true }}>
                     <SvgIcon
                         name="ViewFront"
                         size={24}
@@ -41,7 +41,7 @@ function VisualizerBottomLeft({ actions }) {
                         onClick={actions.toFront}
                     />
                 </Tooltip>
-                <Tooltip title={i18n._('key-Printing/View-Top')} arrowPointAtCenter>
+                <Tooltip title={i18n._('key-Printing/View-Top')} arrow={{ pointAtCenter: true }}>
                     <SvgIcon
                         name="ViewTop"
                         size={24}
@@ -49,7 +49,7 @@ function VisualizerBottomLeft({ actions }) {
                         onClick={actions.toTop}
                     />
                 </Tooltip>
-                <Tooltip title={i18n._('key-Printing/View-Left')} arrowPointAtCenter>
+                <Tooltip title={i18n._('key-Printing/View-Left')} arrow={{ pointAtCenter: true }}>
                     <SvgIcon
                         name="ViewLeft"
                         size={24}
@@ -57,7 +57,7 @@ function VisualizerBottomLeft({ actions }) {
                         onClick={actions.toLeft}
                     />
                 </Tooltip>
-                <Tooltip title={i18n._('key-Printing/View-Right')} arrowPointAtCenter>
+                <Tooltip title={i18n._('key-Printing/View-Right')} arrow={{ pointAtCenter: true }}>
                     <SvgIcon
                         name="ViewRight"
                         size={24}
@@ -66,7 +66,7 @@ function VisualizerBottomLeft({ actions }) {
                     />
                 </Tooltip>
                 <div className="display-inline width-1 height-22 background-grey-1 margin-horizontal-4 margin-vertical-4" />
-                <Tooltip title={i18n._('key-Printing/View-Auto Zoom')} arrowPointAtCenter>
+                <Tooltip title={i18n._('key-Printing/View-Auto Zoom')} arrow={{ pointAtCenter: true }}>
                     <SvgIcon
                         name="ScaleToFit"
                         size={24}

@@ -79,6 +79,7 @@
     "Marlin"
   ],
   "dependencies": {
+    "@ant-design/icons": "6.3.4",
     "@babel/runtime": "8.1.5",
     "@electron/remote": "2.1.4",
     "@react-three/fiber": "5.3.15",
@@ -96,7 +97,7 @@
     "@trendmicro/react-validation": "0.1.0",
     "@tweenjs/tween.js": "17.2.0",
     "@xmldom/xmldom": "^0.8.15",
-    "antd": "4.24.14",
+    "antd": "6.7.3",
     "async": "3.2.6",
     "bcrypt-nodejs": "0.0.3",
     "bezier-js": "^6.1.0",

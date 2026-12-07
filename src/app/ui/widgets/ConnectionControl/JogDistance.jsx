@@ -28,7 +28,7 @@ const JogDistance = (props) => {
         <div>
             <div>
                 <p className="margin-vertical-8">{i18n._(props.isConnectedRay ? 'key-Workspace/Control/JogDistance-XY Axis Travel Distance' : 'key-Workspace/Control/JogDistance-XYZ Axis Travel Distance')}</p>
-                <Space direction="vertical" size={8}>
+                <Space orientation="vertical" size={8}>
                     <Radio.Group
                         size="small"
                         defaultValue={distance}
@@ -85,7 +85,7 @@ const JogDistance = (props) => {
             {workPosition.isFourAxis && (
                 <div>
                     <p className="margin-vertical-8">{i18n._('key-Workspace/Control/JogDistance-B Axis Rotation Angle')}</p>
-                    <Space direction="vertical" size={8}>
+                    <Space orientation="vertical" size={8}>
                         <Radio.Group
                             size="small"
                             defaultValue={angle}

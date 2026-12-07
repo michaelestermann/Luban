@@ -175,7 +175,7 @@ const ABPositionOverlay: React.FC<ABPositionOverlayProps> = (props) => {
                         />
                     </div>
                 </div>
-                {isShowTip && <Alert className="width-percent-100 border-radius-8" message={text} type="warning" showIcon />}
+                {isShowTip && <Alert className="width-percent-100 border-radius-8" title={text} type="warning" showIcon />}
             </>
         );
     };

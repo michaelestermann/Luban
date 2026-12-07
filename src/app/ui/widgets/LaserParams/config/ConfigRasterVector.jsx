@@ -77,7 +77,7 @@ const ConfigRasterVector = ({ disabled }) => {
                                 max={255}
                                 step={1}
                                 onChange={actions.onChangeVectorThreshold}
-                                onAfterChange={actions.onAfterChangeVectorThreshold}
+                                onChangeComplete={actions.onAfterChangeVectorThreshold}
                                 className="padding-right-8"
                             />
                             <Input

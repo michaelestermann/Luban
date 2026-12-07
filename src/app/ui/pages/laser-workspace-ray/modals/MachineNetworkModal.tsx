@@ -221,7 +221,7 @@ const MachineNetworkModal: React.FC<MachineNetworkModalProps> = (props) => {
                     !isConnected && (
                         <Alert
                             type="error"
-                            message={i18n._('key-Workspace/Machine not connected, please connect to the machine first.')}
+                            title={i18n._('key-Workspace/Machine not connected, please connect to the machine first.')}
                         />
                     )
                 }
@@ -256,7 +256,7 @@ const MachineNetworkModal: React.FC<MachineNetworkModalProps> = (props) => {
                                 })
                             }
                         >
-                            <Space direction="vertical" size={16} className="sm-flex-width">
+                            <Space orientation="vertical" size={16} className="sm-flex-width">
                                 <div className="width-320">
                                     <p>{i18n._('Wi-Fi Name')}</p>
                                     <Select

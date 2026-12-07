@@ -42,7 +42,7 @@ declare type ModalProps = AntdModalProps & {
 
     size?: 'sm' | 'md';
 
-    onClose?: (e: React.MouseEvent<HTMLElement>) => void;
+    onClose?: (e?: React.SyntheticEvent<HTMLElement>) => void;
 };
 
 type ModalType = React.FC<ModalProps> & {
@@ -148,9 +148,11 @@ const Modal: ModalType = React.memo((props) => {
                     'tile-modal': tile
                 }
             )}
-            maskStyle={{
-                background: '#2A2C2E30',
-                ...maskStyle
+            styles={{
+                mask: {
+                    background: '#2A2C2E30',
+                    ...maskStyle
+                }
             }}
         >
             {renderSection('modalBody')}

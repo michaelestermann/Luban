@@ -106,7 +106,7 @@ const ConfigGreyscale = ({ disabled }) => {
                                     min={0}
                                     max={100}
                                     onChange={actions.onChangeContrast}
-                                    onAfterChange={actions.onAfterChangeContrast}
+                                    onChangeComplete={actions.onAfterChangeContrast}
                                     className="padding-right-8"
                                 />
                                 <Input
@@ -135,7 +135,7 @@ const ConfigGreyscale = ({ disabled }) => {
                                     min={0}
                                     max={100}
                                     onChange={actions.onChangeBrightness}
-                                    onAfterChange={actions.onAfterChangeBrightness}
+                                    onChangeComplete={actions.onAfterChangeBrightness}
                                     className="padding-right-8"
                                 />
                                 <Input
@@ -164,7 +164,7 @@ const ConfigGreyscale = ({ disabled }) => {
                                     min={0}
                                     max={255}
                                     onChange={actions.onChangeWhiteClip}
-                                    onAfterChange={actions.onAfterChangeWhiteClip}
+                                    onChangeComplete={actions.onAfterChangeWhiteClip}
                                     className="padding-right-8"
                                 />
                                 <Input

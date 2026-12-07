@@ -1,4 +1,4 @@
-import { Menu, Spin } from 'antd';
+import { Spin, type MenuProps } from 'antd';
 import classNames from 'classnames';
 import { isNil, uniqWith } from 'lodash';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -375,22 +375,27 @@ const ConfigurationView: React.FC<{}> = () => {
                 isAllValueDefault = checkIsAllDefault(selectedPresetModel.settings, selectedDefaultSetting);
             }
         }
-        return (
-            <Menu>
-                {isRecommended && !isAllValueDefault && (
-                    <Menu.Item>
+        const menu: MenuProps = {
+            items: [
+                isRecommended && !isAllValueDefault && {
+                    key: 'reset',
+                    label: (
                         <Anchor onClick={actions.resetPreset}>
                             <div className="width-120 text-overflow-ellipsis">{i18n._('key-Printing/LeftBar-Reset')}</div>
                         </Anchor>
-                    </Menu.Item>
-                )}
-                <Menu.Item>
-                    <Anchor onClick={actions.showInputModal}>
-                        <div className="width-120 text-overflow-ellipsis">{i18n._('key-App/Menu-Copy')}</div>
-                    </Anchor>
-                </Menu.Item>
-            </Menu>
-        );
+                    ),
+                },
+                {
+                    key: 'copy',
+                    label: (
+                        <Anchor onClick={actions.showInputModal}>
+                            <div className="width-120 text-overflow-ellipsis">{i18n._('key-App/Menu-Copy')}</div>
+                        </Anchor>
+                    ),
+                },
+            ].filter(Boolean),
+        };
+        return menu;
     };
 
     if (!initialized) {
@@ -499,7 +504,7 @@ const ConfigurationView: React.FC<{}> = () => {
                                                                 <Dropdown
                                                                     placement="bottomRight"
                                                                     style={{ maxWidth: '160px' }}
-                                                                    overlay={renderPresetMenu()}
+                                                                    menu={renderPresetMenu()}
                                                                     trigger={['click']}
                                                                 >
                                                                     <SvgIcon
@@ -569,7 +574,7 @@ const ConfigurationView: React.FC<{}> = () => {
                                                         <Dropdown
                                                             placement="left"
                                                             className="display-inline float-right"
-                                                            overlay={renderPresetMenu()}
+                                                            menu={renderPresetMenu()}
                                                             trigger={['click']}
                                                         >
                                                             <SvgIcon

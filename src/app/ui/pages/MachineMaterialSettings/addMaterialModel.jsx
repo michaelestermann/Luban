@@ -104,9 +104,9 @@ const AddMaterialModel = ({
                                     )}
                                     trigger="click"
                                     placement="bottomRight"
-                                    visible={showColor}
+                                    open={showColor}
                                     className="cancel-content-padding"
-                                    onVisibleChange={(visible) => {
+                                    onOpenChange={(visible) => {
                                         setShowColor(visible);
                                     }}
                                 >

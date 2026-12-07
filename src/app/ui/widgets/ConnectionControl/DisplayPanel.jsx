@@ -7,7 +7,7 @@ import { HEAD_PRINTING, METRIC_UNITS } from '../../../constants';
 import i18n from '../../../lib/i18n';
 import { Button } from '../../components/Buttons';
 import Dropdown from '../../components/Dropdown';
-import Menu from '../../components/Menu';
+import '../../components/Menu/styles.styl';
 import SvgIcon from '../../components/SvgIcon';
 import styles from './styles.styl';
 
@@ -20,25 +20,20 @@ const OperationDropdown = (
     }
 ) => {
     return <Dropdown
-        overlay={(
-            <Menu>
-                {
-                    menus.map((menu) => (
-                        <Menu.Item
-                            onClick={e => onClick(e, menu.isSetOrigin)}
-                            key={menu.key}
-                            disabled={disabled || menu.disabled}
-                        >
-                            <div className={classNames('align-c', 'padding-vertical-4')}>
-                                {menu.title}
-                            </div>
-                        </Menu.Item>
-                    ))
-                }
-            </Menu>
-        )}
+        menu={{
+            items: menus.map((menu) => ({
+                key: menu.key,
+                onClick: e => onClick(e, menu.isSetOrigin),
+                disabled: disabled || menu.disabled,
+                label: (
+                    <div className={classNames('align-c', 'padding-vertical-4')}>
+                        {menu.title}
+                    </div>
+                ),
+            })),
+        }}
         placement="bottomLeft"
-        trigger="click"
+        trigger={['click']}
         disabled={disabled}
     >
         <Button>

@@ -39,6 +39,11 @@
     margin-top: 0;
 }
 
+// antd 4 drew no focus ring on buttons; Luban focuses dialog buttons for its keyboard handling
+.ant-btn:focus-visible, .ant-modal-close:focus-visible {
+    outline: none !important;
+}
+
 .ant-message-custom-content {
     display: flex;
     align-items: center;

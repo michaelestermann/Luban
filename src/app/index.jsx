@@ -1,5 +1,3 @@
-import { ConfigProvider } from 'antd';
-import 'antd/dist/antd.css';
 import series from 'async/series';
 import i18next from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
@@ -22,6 +20,7 @@ import './styles/vendor.styl';
 import workerManager from './lib/manager/workerManager';
 import { startAgentHost } from './lib/agent/host';
 import App from './ui/App';
+import AntdProvider from './ui/AntdProvider';
 
 
 // Electron 32 removed File.path; Luban reads it on dropped and picked files in many places
@@ -121,11 +120,11 @@ series([
     initialize(userId);
 
     createRoot(container).render(
-        <ConfigProvider autoInsertSpaceInButton={false}>
+        <AntdProvider>
             <Provider store={reduxStore}>
                 <App />
             </Provider>
-        </ConfigProvider>
+        </AntdProvider>
     );
 
     // the AI agent channel (luban-mcp) runs the desktop app only

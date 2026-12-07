@@ -1,6 +1,19 @@
 @import "../../../styles/global-var";
 
 button.button-lb {
+    // laid out like antd 4 (inline block, vertical padding): Luban's spacing around buttons is built on it
+    display: inline-block;
+    text-align: center;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    &:global(.ant-btn-sm) {
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+    &:global(.ant-btn-lg) {
+        padding-top: 6.4px;
+        padding-bottom: 6.4px;
+    }
     font-weight: normal;
     border-radius: $px-grade-4;
     padding-left: $px-grade-4;

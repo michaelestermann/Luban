@@ -1,4 +1,3 @@
-import type { CheckboxValueType } from 'antd/es/checkbox/Group';
 import classNames from 'classnames';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -135,7 +134,7 @@ const MachineSettings: React.FC = () => {
         }
     }, [machine]);
 
-    const onCheckMachineModule = useCallback((checkedValues: CheckboxValueType[]) => {
+    const onCheckMachineModule = useCallback((checkedValues: string[]) => {
         setState((previousState) => {
             return Object.assign({}, previousState, { modules: checkedValues });
         });

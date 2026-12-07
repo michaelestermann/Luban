@@ -127,7 +127,7 @@ const EditSupportOverlay = ({ onClose }) => {
                             onChange={(value) => {
                                 setDiameter(value);
                             }}
-                            onAfterChange={() => {
+                            onChangeComplete={() => {
                             }}
                         />
                         <Input

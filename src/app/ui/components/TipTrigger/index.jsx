@@ -38,12 +38,12 @@ const TipTrigger = (props) => {
             className={classNames(
                 styles['popover-wrapper'],
             )}
-            overlayClassName={`popover-content-max-width-${maxWidth}`}
+            classNames={{ root: `popover-content-max-width-${maxWidth}` }}
             autoAdjustOverflow={false}
             zIndex={9999}
             content={content}
             title={title}
-            arrowPointAtCenter
+            arrow={{ pointAtCenter: true }}
             {...rest}
         >
             {children}

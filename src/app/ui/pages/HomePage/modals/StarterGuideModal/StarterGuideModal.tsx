@@ -1,6 +1,5 @@
 import type { Machine } from '@snapmaker/luban-platform';
 import { MachineType } from '@snapmaker/luban-platform';
-import type { CheckboxValueType } from 'antd/es/checkbox/Group';
 import classNames from 'classnames';
 import i18next from 'i18next';
 import Uri from 'jsuri';
@@ -216,7 +215,7 @@ const StarterGuideModal: React.FC<StarterGuideModalProps> = (props) => {
         }
     }, [machine]);
 
-    const onCheckMachineModule = useCallback((checkedValues: CheckboxValueType[]) => {
+    const onCheckMachineModule = useCallback((checkedValues: string[]) => {
         setModules(checkedValues);
     }, []);
 

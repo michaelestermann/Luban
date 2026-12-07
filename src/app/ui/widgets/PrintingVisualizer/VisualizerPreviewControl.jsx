@@ -80,7 +80,7 @@ function GcodeLayout() {
                 }}
             >
                 <Slider
-                    tooltipVisible={false}
+                    tooltip={{ open: false }}
                     className={styles['vertical-slider']}
                     vertical
                     min={0}

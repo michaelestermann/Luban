@@ -4,6 +4,7 @@ import path from 'path';
 import React, { useCallback, useEffect, useRef } from 'react';
 import { shallowEqual, useDispatch, useSelector } from 'react-redux';
 
+import type { MenuProps } from 'antd';
 import { HEAD_PRINTING } from '../../../constants';
 import type { RootState } from '../../../flux/index.def';
 import { actions as printingActions } from '../../../flux/printing';
@@ -16,7 +17,7 @@ import modal from '../../../lib/modal';
 import UniApi from '../../../lib/uni-api';
 import { Button } from '../../components/Buttons';
 import Dropdown from '../../components/Dropdown';
-import Menu from '../../components/Menu';
+import '../../components/Menu/styles.styl';
 import SvgIcon from '../../components/SvgIcon';
 import { toast } from '../../components/Toast';
 import { useOpenWorkspace } from '../../layouts/tab-shell/TabShell';
@@ -141,28 +142,27 @@ const Output: React.FC = () => {
 
 
     const isSlicing = stage === STEP_STAGE.PRINTING_SLICING;
-    const menu = (
-        <Menu>
-            <Menu.Item
-                onClick={actions.onClickLoadGcode}
-                key="Load G-code to Workspace"
-                disabled={workflowState === 'running' || !gcodeFile}
-            >
+    const menu: MenuProps = {
+        items: [{
+            key: 'Load G-code to Workspace',
+            onClick: actions.onClickLoadGcode,
+            disabled: workflowState === 'running' || !gcodeFile,
+            label: (
                 <div className={classNames('align-c', 'padding-vertical-4')}>
                     {i18n._('key-Printing/G-codeAction-Load G-code to Workspace')}
                 </div>
-            </Menu.Item>
-            <Menu.Item
-                key="Export G-code to File"
-                disabled={!gcodeFile}
-                onClick={onClickExportGcode}
-            >
+            ),
+        }, {
+            key: 'Export G-code to File',
+            disabled: !gcodeFile,
+            onClick: onClickExportGcode,
+            label: (
                 <div className={classNames('align-c', 'padding-vertical-4')}>
                     {i18n._('key-Printing/G-codeAction-Export G-code to File')}
                 </div>
-            </Menu.Item>
-        </Menu>
-    );
+            ),
+        }],
+    };
 
     return (
         <div className={classNames('border-radius-8', 'bottom-8', 'background-color-white', 'width-360', 'module-default-shadow', 'print-output-intro')}>
@@ -200,8 +200,8 @@ const Output: React.FC = () => {
                             tabIndex={0}
                         >
                             <Dropdown
-                                overlay={menu}
-                                trigger="click"
+                                menu={menu}
+                                trigger={['click']}
                             >
                                 <Button
                                     type="primary"

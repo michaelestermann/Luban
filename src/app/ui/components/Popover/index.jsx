@@ -10,7 +10,7 @@ const Popover = React.memo((props) => {
             content={content}
             trigger={trigger}
             title={title}
-            overlayClassName={styles[className]}
+            classNames={{ root: styles[className] }}
             {...rest}
         >
             {props.children}

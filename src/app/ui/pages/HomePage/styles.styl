@@ -349,11 +349,16 @@
             width: 6px;
         }
         :global(.ant-carousel .slick-dots  li.slick-active) {
-            width: 48px;
+            width: 48px !important;
         }
         :global(.ant-carousel .slick-dots  li.slick-active button) {
             width: 0;
             background-color: #0C63E2;
+            opacity: 1;
+        }
+        // antd 6 draws its own autoplay progress; Luban animates the button above
+        :global(.ant-carousel .slick-dots  li.slick-active)::after {
+            display: none;
         }
 
         .blocks-wrapper {
@@ -424,7 +429,7 @@
     width: 62.4vw;
     padding-bottom: 20px
 
-    :global(.ant-spin-nested-loading), :global(.ant-spin-container) {
+    :global(.ant-spin), :global(.ant-spin-container) {
         height: 100%
     }
     // :global(.ant-spin-container) {

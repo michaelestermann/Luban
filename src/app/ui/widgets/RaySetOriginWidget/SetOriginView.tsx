@@ -298,7 +298,7 @@ const SetOriginView: React.FC<SetOriginViewProps> = (props) => {
         <div>
             <div className="display-block margin-top-8">
                 <Radio.Group onChange={onChangeCoordinateMode} value={setupCoordinateMethod}>
-                    <Space direction="vertical">
+                    <Space orientation="vertical">
                         <Radio value={SetupCoordinateMethod.Manually}>
                             <span className="display-block font-weight-bold">{i18n._('Manual Mode')}</span>
                             <span className="display-block color-black-3">{i18n._('You need to manually move the toolhead to the desired XY work origin.')}</span>
@@ -315,7 +315,7 @@ const SetOriginView: React.FC<SetOriginViewProps> = (props) => {
                         {/* tip for those who have not update firmware yet */}
                         {
                             !isRayNewVersion && (
-                                <Alert type="warning" showIcon message={i18n._('To access the control mode feature, please consider updating your firmware to version V1.6.8 or higher.')} />
+                                <Alert type="warning" showIcon title={i18n._('To access the control mode feature, please consider updating your firmware to version V1.6.8 or higher.')} />
                             )
                         }
                     </Space>
@@ -345,8 +345,8 @@ const SetOriginView: React.FC<SetOriginViewProps> = (props) => {
                         </div>
                         {
                             isRayNewVersion && (
-                                <Space direction="vertical" className="margin-top-8">
-                                    <Alert type="info" showIcon message={i18n._('Steppers are disabled. You can push XY axes to move the tool head.')} />
+                                <Space orientation="vertical" className="margin-top-8">
+                                    <Alert type="info" showIcon title={i18n._('Steppers are disabled. You can push XY axes to move the tool head.')} />
                                 </Space>
                             )
                         }

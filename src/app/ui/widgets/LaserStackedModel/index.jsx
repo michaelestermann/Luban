@@ -140,7 +140,7 @@ const StackedModel = ({ setStackedModelModalDsiabled }) => {
     return (
         <div className={classNames(styles['model-cut-modal'])}>
             <div className={classNames(styles['model-cut-modal-left'], 'display-inline')}>
-                <Spin spinning={disabled} className={classNames(styles.spin)} tip={i18n._('key-StackedModel/Import-Loading')}>
+                <Spin spinning={disabled} className={classNames(styles.spin)} description={i18n._('key-StackedModel/Import-Loading')}>
                     <div className={classNames(styles['model-viewer-container'])}>
                         <ModelViewer geometry={modelGeometry} coordinateSize={canvasRange} />
                     </div>

@@ -13,7 +13,7 @@ const InsideTooltip = (props) => {
             className={classNames(
                 styles['tooltip-wrapper'],
             )}
-            overlayClassName="tooltip-wrapper"
+            classNames={{ root: 'tooltip-wrapper' }}
             zIndex={9999}
             title={title}
             {...rest}

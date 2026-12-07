@@ -40,7 +40,7 @@ const JogPad: React.FC<JogViewProps> = (props) => {
     return (
         <div className={styles['jog-pad']}>
             <Row className="margin-bottom-8">
-                <Space direction="horizontal" size={4}>
+                <Space orientation="horizontal" size={4}>
                     <JogButton
                         iconName="TopLeft"
                         disabled={disabled}
@@ -75,7 +75,7 @@ const JogPad: React.FC<JogViewProps> = (props) => {
                 </Space>
             </Row>
             <Row className="margin-bottom-8">
-                <Space direction="horizontal" size={4}>
+                <Space orientation="horizontal" size={4}>
                     <JogButton
                         text="X-"
                         disabled={disabled}
@@ -110,7 +110,7 @@ const JogPad: React.FC<JogViewProps> = (props) => {
                 </Space>
             </Row>
             <Row className="margin-bottom-8">
-                <Space direction="horizontal" size={4}>
+                <Space orientation="horizontal" size={4}>
                     <JogButton
                         iconName="BottomLeft"
                         disabled={disabled}

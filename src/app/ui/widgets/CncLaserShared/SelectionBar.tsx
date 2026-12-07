@@ -196,7 +196,7 @@ const SelectionBar: React.FC<SelectionBarProps> = ({ headType, modeBlocked = fal
             id: 'decompose',
             label: () => i18n._('key-CncLaser/MainToolBar-Decompose'),
             fits: () => true,
-            run: () => dispatch(editorActions.decomposeSelectedSVG(headType)),
+            run: async () => dispatch(editorActions.decomposeSelectedSVG(headType)),
         }] : []),
         ...(canRoundCorners ? [ROUND_CORNERS_ACTION] : []),
         ...fittingActions(MORE_ACTIONS, store.getState(), headType),
@@ -297,8 +297,8 @@ const SelectionBar: React.FC<SelectionBarProps> = ({ headType, modeBlocked = fal
             )}
             trigger="click"
             placement="bottom"
-            visible={menuOpen === menu}
-            onVisibleChange={(visible) => setMenuOpen(visible ? menu : null)}
+            open={menuOpen === menu}
+            onOpenChange={(visible) => setMenuOpen(visible ? menu : null)}
         >
             {button}
         </Popover>
@@ -370,8 +370,8 @@ const SelectionBar: React.FC<SelectionBarProps> = ({ headType, modeBlocked = fal
                     content={alignMenu}
                     trigger="click"
                     placement="bottom"
-                    visible={alignOpen}
-                    onVisibleChange={setAlignOpen}
+                    open={alignOpen}
+                    onOpenChange={setAlignOpen}
                 >
                     <span className={styles['tip-wrapper']}>
                         <button type="button" className={classNames(styles['icon-button'], { [styles.open]: alignOpen })} aria-label={alignTitle} title={alignTitle}>

@@ -282,7 +282,7 @@ const AirPurifierSection: React.FC = () => {
                 {
                     filterLife === 0 && (
                         <div className="margin-top-8">
-                            <Alert type="warning" showIcon message={i18n._('key-Workspace/Purifier-You should replace the filter cartridge.')} />
+                            <Alert type="warning" showIcon title={i18n._('key-Workspace/Purifier-You should replace the filter cartridge.')} />
                         </div>
                     )
                 }
@@ -310,14 +310,14 @@ const MachineControlModal: React.FC<MachineControlModalProps> = (props) => {
                     !isConnected && (
                         <Alert
                             type="error"
-                            message={i18n._('key-Workspace/Machine not connected, please connect to the machine first.')}
+                            title={i18n._('key-Workspace/Machine not connected, please connect to the machine first.')}
                         />
                     )
                 }
                 {
                     isConnected && (
                         <div>
-                            <Space direction="vertical" size={8}>
+                            <Space orientation="vertical" size={8}>
                                 <EnclosureSection />
                                 <AirPurifierSection />
                             </Space>

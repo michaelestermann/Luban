@@ -109,7 +109,7 @@ const ConfigHalftone = ({ disabled }) => {
                                 min={5}
                                 max={50}
                                 onChange={actions.onChangeSize}
-                                onAfterChange={actions.onAfterChangeSize}
+                                onChangeComplete={actions.onAfterChangeSize}
                                 className="padding-right-8"
                             />
                             <NumberInput
@@ -137,7 +137,7 @@ const ConfigHalftone = ({ disabled }) => {
                                 min={0}
                                 max={180}
                                 onChange={actions.onChangeAngle}
-                                onAfterChange={actions.onAfterChangeAngle}
+                                onChangeComplete={actions.onAfterChangeAngle}
                                 className="padding-right-8"
                             />
                             <NumberInput
@@ -165,7 +165,7 @@ const ConfigHalftone = ({ disabled }) => {
                                 min={0}
                                 max={255}
                                 onChange={actions.onChangeBWThreshold}
-                                onAfterChange={actions.onAfterChangeBWThreshold}
+                                onChangeComplete={actions.onAfterChangeBWThreshold}
                                 className="padding-right-8"
                             />
                             <NumberInput

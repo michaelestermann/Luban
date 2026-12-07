@@ -36,7 +36,7 @@ const VisualizerBottomLeft = ({ toFront, zoomOut, zoomIn, scale, minScale, maxSc
                         onChange={(value) => {
                             updateScale(value);
                         }}
-                        onAfterChange={() => {
+                        onChangeComplete={() => {
                         }}
                     />
                     <SvgIcon

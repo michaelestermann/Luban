@@ -11,7 +11,7 @@ import { ConnectionType } from '../../../../flux/workspace/state';
 import i18n from '../../../../lib/i18n';
 import { Button } from '../../../components/Buttons';
 import Dropdown from '../../../components/Dropdown';
-import Menu from '../../../components/Menu';
+import '../../../components/Menu/styles.styl';
 import Modal from '../../../components/Modal';
 import Canvas from '../../../components/SMCanvas';
 import SvgIcon from '../../../components/SvgIcon';
@@ -136,34 +136,27 @@ const PreviewModal: React.FC<PreviewModalProps> = (props) => {
                     connectionType === ConnectionType.WiFi && isConnected && workflowStatus === WorkflowStatus.Idle && (
                         <Dropdown
                             className="display-inline"
-                            overlay={() => (
-                                <Menu>
-                                    {
-                                        canSend && (
-                                            <Menu.Item
-                                                onClick={() => {
-                                                    onStartToSendFile();
-                                                    closeModal();
-                                                }}
-                                            >
-                                                <div className="align-c">{i18n._('key-Workspace/WifiTransport-Sending File')}</div>
-                                            </Menu.Item>
-                                        )
-                                    }
-                                    {
-                                        canStartPrint && (
-                                            <Menu.Item onClick={() => {
-                                                onStartToPrint();
-                                                closeModal();
-                                            }}
-                                            >
-                                                <div className="align-c">{i18n._('Start on Luban')}</div>
-                                            </Menu.Item>
-                                        )
-                                    }
-                                </Menu>
-                            )}
-                            trigger="click"
+                            menu={{
+                                items: [
+                                    canSend && {
+                                        key: 'send',
+                                        onClick: () => {
+                                            onStartToSendFile();
+                                            closeModal();
+                                        },
+                                        label: <div className="align-c">{i18n._('key-Workspace/WifiTransport-Sending File')}</div>,
+                                    },
+                                    canStartPrint && {
+                                        key: 'print',
+                                        onClick: () => {
+                                            onStartToPrint();
+                                            closeModal();
+                                        },
+                                        label: <div className="align-c">{i18n._('Start on Luban')}</div>,
+                                    },
+                                ].filter(Boolean),
+                            }}
+                            trigger={['click']}
                         >
                             <Button
                                 suffixIcon={<SvgIcon name="DropdownOpen" type={['static']} color="#d5d6d9" />}

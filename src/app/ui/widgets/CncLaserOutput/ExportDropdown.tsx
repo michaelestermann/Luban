@@ -3,13 +3,14 @@ import { noop } from 'lodash';
 import React, { useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
+import type { MenuProps } from 'antd';
 import { DISPLAYED_TYPE_TOOLPATH } from '../../../constants';
 import { RootState } from '../../../flux/index.def';
 import { logGcodeExport } from '../../../lib/gaEvent';
 import i18n from '../../../lib/i18n';
 import { Button } from '../../components/Buttons';
 import Dropdown from '../../components/Dropdown';
-import Menu from '../../components/Menu';
+import '../../components/Menu/styles.styl';
 import SvgIcon from '../../components/SvgIcon';
 import { exportGcodeFileAndLoad, loadGcodeToWorkspace } from './load-gcode-to-workspace';
 import { useGcodeOutputAvailability } from './use-gcode-output';
@@ -57,20 +58,27 @@ const ExportDropdown: React.FC<ExportDropdownProps> = ({ headType, renderImmedia
         }
     }, [dispatch, headType, gcodeFile, materials?.isRotate, renderImmediately, onOpenWorkspace]);
 
-    const menu = (
-        <Menu>
-            <Menu.Item key="load-to-workspace" disabled={!canUseGcode} onClick={onLoadToWorkspace}>
+    const menu: MenuProps = {
+        items: [{
+            key: 'load-to-workspace',
+            disabled: !canUseGcode,
+            onClick: onLoadToWorkspace,
+            label: (
                 <div className={classNames('align-c', 'padding-vertical-4')}>
                     {i18n._('key-CncLaser/G-codeAction-Load G-code to Workspace')}
                 </div>
-            </Menu.Item>
-            <Menu.Item key="export-to-file" disabled={!canUseGcode} onClick={onExport}>
+            ),
+        }, {
+            key: 'export-to-file',
+            disabled: !canUseGcode,
+            onClick: onExport,
+            label: (
                 <div className={classNames('align-c', 'padding-vertical-4')}>
                     {i18n._('key-CncLaser/G-codeAction-Export G-code to File')}
                 </div>
-            </Menu.Item>
-        </Menu>
-    );
+            ),
+        }],
+    };
 
     return (
         <div
@@ -79,7 +87,7 @@ const ExportDropdown: React.FC<ExportDropdownProps> = ({ headType, renderImmedia
             tabIndex={0}
             className={classNames('position-re', 'height-40', className)}
         >
-            <Dropdown overlay={menu} trigger={['click']}>
+            <Dropdown menu={menu} trigger={['click']}>
                 <Button
                     type="primary"
                     priority="level-one"

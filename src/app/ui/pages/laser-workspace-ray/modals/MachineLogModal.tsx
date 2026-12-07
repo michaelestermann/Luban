@@ -47,7 +47,7 @@ const ExportLogModal: React.FC<ExportLogModalProps> = (props) => {
                     !isConnected && (
                         <Alert
                             type="error"
-                            message={i18n._('key-Workspace/Machine not connected, please connect to the machine first.')}
+                            title={i18n._('key-Workspace/Machine not connected, please connect to the machine first.')}
                         />
                     )
                 }

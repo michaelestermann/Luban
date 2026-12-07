@@ -6,7 +6,6 @@ import { Select, TreeSelect } from 'antd';
 import styles from './styles.styl';
 import i18n from '../../../lib/i18n';
 
-const { Option } = Select;
 const CustomValue = 'new';
 const PARENT_ID = 'parent';
 
@@ -174,12 +173,12 @@ class ChangedReactSelect extends PureComponent {
                         className={classNames(
                             styles[size]
                         )}
-                        onDropdownVisibleChange={this.actions.onDropdownVisibleChange}
+                        onOpenChange={this.actions.onDropdownVisibleChange}
                         treeExpandedKeys={this.state.expandedKeys}
                         value={defaultValue?.definitionId}
                         treeData={treeData}
                         onChange={(option) => this.actions.handleTreeChange(option)}
-                        bordered={bordered}
+                        variant={bordered ? 'outlined' : 'borderless'}
                     />
                 </div>
             );
@@ -197,24 +196,21 @@ class ChangedReactSelect extends PureComponent {
             return (
                 <div className={classNames(styles['override-select'], className)}>
                     <Select
-                        dropdownRender={this.props.dropdownRender}
-                        dropdownStyle={this.props.dropdownStyle}
+                        popupRender={this.props.dropdownRender}
+                        styles={{ popup: { root: this.props.dropdownStyle } }}
                         className={classNames(
                             styles[size]
                         )}
                         value={defaultValue?.value}
                         showSearch={showSearch}
-                        optionFilterProp="children"
+                        optionFilterProp="label"
                         style={{ width: size }}
                         disabled={disabled}
                         onChange={this.actions.handleChange}
-                        bordered={bordered}
+                        variant={bordered ? 'outlined' : 'borderless'}
                         placement={this.props.placement}
-                    >
-                        {(options.map((option) => {
-                            return (<Option key={option.value + option.label} value={option.value}>{i18n._(option.label)}</Option>);
-                        }))}
-                    </Select>
+                        options={options.map((option) => ({ key: option.value + option.label, value: option.value, label: i18n._(option.label) }))}
+                    />
                 </div>
             );
         }

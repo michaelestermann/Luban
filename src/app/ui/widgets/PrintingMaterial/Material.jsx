@@ -176,7 +176,7 @@ function Material({ widgetActions }) {
                         placeholder={i18n._(
                             'key-Printing/PrintingConfigurations-Add Item'
                         )}
-                        bordered={false}
+                        variant="borderless"
                         value={selectorCustomValue}
                         onChange={(event) => {
                             setSelectorCustomValue(event.target.value);

@@ -65,7 +65,7 @@ const JogView: React.FC<JogViewProps> = (props) => {
     return (
         <div>
             <Row>
-                <Space direction="horizontal" size={4}>
+                <Space orientation="horizontal" size={4}>
                     <JogButton
                         iconName="TopLeft"
                         disabled={disabled}
@@ -84,7 +84,7 @@ const JogView: React.FC<JogViewProps> = (props) => {
                 </Space>
             </Row>
             <Row className="margin-top-8">
-                <Space direction="horizontal" size={4}>
+                <Space orientation="horizontal" size={4}>
                     <JogButton
                         text="X-"
                         disabled={disabled}
@@ -103,7 +103,7 @@ const JogView: React.FC<JogViewProps> = (props) => {
                 </Space>
             </Row>
             <Row className="margin-top-8">
-                <Space direction="horizontal" size={4}>
+                <Space orientation="horizontal" size={4}>
                     <JogButton
                         iconName="BottomLeft"
                         disabled={disabled}
@@ -242,34 +242,33 @@ const ControlPanel: React.FC<ControlPanelProps> = (props) => {
                 {
                     standardDistance === -1 && (
                         <div className="margin-top-8">
-                            <Input.Group compat size="small">
-                                <Space size={4}>
-                                    <Input
-                                        type="number"
-                                        addonBefore={(<span>{i18n._('key-Workspace/Custom Step')}</span>)}
-                                        title={i18n._('key-Workspace/Control/JogDistance-Custom distance for every move')}
-                                        min={0}
-                                        max={1000}
-                                        step={1}
-                                        value={customDistance}
-                                        onChange={onChangeCustomDistance}
-                                    />
-                                    <RepeatButton
-                                        size="small"
-                                        title={i18n._('key-Workspace/Control/JogDistance-Increase custom distance by one unit')}
-                                        onClick={onIncreaseCustomDistance}
-                                    >
-                                        <i className="fa fa-plus" />
-                                    </RepeatButton>
-                                    <RepeatButton
-                                        size="small"
-                                        title={i18n._('key-Workspace/Control/JogDistance-Decrease custom distance by one unit')}
-                                        onClick={onDecreaseCustomDistance}
-                                    >
-                                        <i className="fa fa-minus" />
-                                    </RepeatButton>
-                                </Space>
-                            </Input.Group>
+                            <Space size={4}>
+                                <Input
+                                    size="small"
+                                    type="number"
+                                    addonBefore={(<span>{i18n._('key-Workspace/Custom Step')}</span>)}
+                                    title={i18n._('key-Workspace/Control/JogDistance-Custom distance for every move')}
+                                    min={0}
+                                    max={1000}
+                                    step={1}
+                                    value={customDistance}
+                                    onChange={onChangeCustomDistance}
+                                />
+                                <RepeatButton
+                                    size="small"
+                                    title={i18n._('key-Workspace/Control/JogDistance-Increase custom distance by one unit')}
+                                    onClick={onIncreaseCustomDistance}
+                                >
+                                    <i className="fa fa-plus" />
+                                </RepeatButton>
+                                <RepeatButton
+                                    size="small"
+                                    title={i18n._('key-Workspace/Control/JogDistance-Decrease custom distance by one unit')}
+                                    onClick={onDecreaseCustomDistance}
+                                >
+                                    <i className="fa fa-minus" />
+                                </RepeatButton>
+                            </Space>
                         </div>
                     )
                 }
