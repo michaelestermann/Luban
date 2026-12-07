@@ -1,7 +1,9 @@
 import multiparty from 'multiparty';
 import onFinished from 'on-finished';
 import qs from 'qs';
-import typeis from 'type-is';
+import { TypeIs } from 'type-is';
+
+const isMultipartForm = new TypeIs(['multipart/form-data']);
 
 /**
  * Parses multipart/form-data request bodies into `req.body` (fields) and `req.files` (uploaded files).
@@ -26,7 +28,7 @@ export default function multipart(options = {}) {
             next();
             return;
         }
-        if (!typeis(req, 'multipart/form-data')) {
+        if (!isMultipartForm.request(req)) {
             next();
             return;
         }

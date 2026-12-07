@@ -18,7 +18,7 @@ import _ from 'lodash';
 import methodOverride from 'method-override';
 import morgan from 'morgan';
 import path from 'path';
-import rangeCheck from 'range_check';
+import { inRange } from 'range_check';
 import favicon from 'serve-favicon';
 import sessionFileStore from 'session-file-store';
 
@@ -79,6 +79,7 @@ const createApplication = () => {
     app.enable('case sensitive routing'); // Enable case sensitivity, disabled by default, treating "/Foo" and "/foo" as the same
     app.disable('strict routing'); // Enable strict routing, by default "/foo" and "/foo/" are treated the same by the router
     app.disable('x-powered-by'); // Enables the X-Powered-By: Express HTTP header, enabled by default
+    app.set('query parser', 'extended'); // Express 4's default, nested query objects
 
     for (let i = 0; i < settings.view.engines.length; ++i) {
         const extension = settings.view.engines[i].extension;
@@ -97,7 +98,7 @@ const createApplication = () => {
     app.use((req, res, next) => {
         const ipaddr = req.ip || req.connection.remoteAddress;
         const allowedAccess = _.some(IP_WHITELIST, (whitelist) => {
-            return rangeCheck.inRange(ipaddr, whitelist);
+            return inRange(ipaddr, whitelist);
         }) || (settings.allowRemoteAccess);
         const forbiddenAccess = !allowedAccess;
 

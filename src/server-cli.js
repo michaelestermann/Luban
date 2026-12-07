@@ -1,7 +1,7 @@
 /* eslint max-len: 0 */
 /* eslint no-console: 0 */
 import path from 'path';
-import program from 'commander';
+import { program } from 'commander';
 import isElectron from 'is-electron';
 import pkg from './package.json';
 

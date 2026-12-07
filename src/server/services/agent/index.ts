@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import rangeCheck from 'range_check';
+import { inRange } from 'range_check';
 
 import DataStorage from '../../DataStorage';
 import logger from '../../lib/logger';
@@ -40,7 +40,7 @@ export function registerAgent(socketServer: SocketServer, port: number): void {
     const namespace = socketServer.of('/agent');
     namespace.use((socket, next) => {
         const address = socket.handshake.address;
-        const isLocal = LOOPBACK.some(range => rangeCheck.inRange(address, range));
+        const isLocal = LOOPBACK.some(range => inRange(address, range));
         if (!isLocal || socket.handshake.auth?.token !== token) {
             log.warn(`Agent connection refused from ${address}`);
             next(new Error('agent: unauthorized'));

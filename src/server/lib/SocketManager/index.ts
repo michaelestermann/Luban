@@ -1,6 +1,6 @@
 import { Server, Socket } from 'socket.io';
 import socketioJwt from 'socketio-jwt';
-import rangeCheck from 'range_check';
+import { inRange } from 'range_check';
 import EventEmitter from 'events';
 
 import settings from '../../config/settings';
@@ -48,7 +48,7 @@ class SocketServer extends EventEmitter {
         this.io.use((socket, next) => {
             const clientIp = socket.handshake.address;
             const allowedAccess = IP_WHITELIST.some(whitelist => {
-                return rangeCheck.inRange(clientIp, whitelist);
+                return inRange(clientIp, whitelist);
             }) || (settings.allowRemoteAccess);
 
             if (!allowedAccess) {

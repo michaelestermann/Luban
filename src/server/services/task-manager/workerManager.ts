@@ -1,4 +1,4 @@
-import workerpool, { WorkerPool } from 'workerpool';
+import workerpool, { Pool } from 'workerpool';
 import DataStorage from '../../DataStorage';
 
 // Avoid TSC precompiling, at the same time, webpack can collect dependencies
@@ -27,7 +27,7 @@ export type IWorkerManager = {
 }
 
 class WorkerManager {
-    private pool: WorkerPool;
+    private pool: Pool;
 
     public getPool() {
         if (!this.pool) {
@@ -55,7 +55,7 @@ class WorkerManager {
 Object.entries(WorkerMethods).forEach(([, method]) => {
     // eslint-disable-next-line func-names
     WorkerManager.prototype[method] = function (data: unknown[], onmessage?: (payload: unknown) => void) {
-        const pool = this.getPool() as WorkerPool;
+        const pool = this.getPool() as Pool;
         const deliver = (payload) => {
             if (onmessage) {
                 onmessage(payload);
