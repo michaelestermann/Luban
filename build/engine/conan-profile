@@ -11,4 +11,8 @@ tools.build:exelinkflags=['-static-libstdc++', '-static-libgcc']
 tools.build:sharedlinkflags=['-static-libstdc++', '-static-libgcc']
 # some sources rely on headers that clang includes on the way, gcc does not
 tools.build:cxxflags=['-include optional', '-include iomanip']
+
+[platform_tool_requires]
+# the system's pkg-config: pkgconf's own download server refuses GitHub's runners
+pkgconf/2.1.0
 {% endif %}
