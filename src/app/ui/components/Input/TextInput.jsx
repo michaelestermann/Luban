@@ -11,11 +11,19 @@ class TextInput extends PureComponent {
         size: PropTypes.string
     };
 
+    root = React.createRef();
+
+    // the element antd's tooltips and popovers find their target by (React 19 has no findDOMNode)
+    get nativeElement() {
+        return this.root.current;
+    }
+
     render() {
         const { className = '', size = 'middle', ...rest } = this.props;
 
         return (
             <span
+                ref={this.root}
                 style={{ width: size }}
                 className={classNames('display-inline', styles[size], className)}
             >

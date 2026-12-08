@@ -27,6 +27,13 @@ class AnchorUndraggable extends React.PureComponent {
         componentClass: 'a'
     };
 
+    root = React.createRef();
+
+    // the element antd's tooltips and popovers find their target by (React 19 has no findDOMNode)
+    get nativeElement() {
+        return this.root.current;
+    }
+
     actions = {
         handleClick: (event) => {
             const { disabled, href, onClick } = this.props;
@@ -75,6 +82,7 @@ class AnchorUndraggable extends React.PureComponent {
         return (
             <Component
                 {...props}
+                ref={typeof Component === 'string' ? this.root : undefined}
                 draggable={false}
                 role={role}
                 href={href}

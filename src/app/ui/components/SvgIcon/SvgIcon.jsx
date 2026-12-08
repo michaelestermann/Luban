@@ -58,6 +58,13 @@ class SvgIcon extends PureComponent {
         isPressed: false
     };
 
+    root = React.createRef();
+
+    // the element antd's tooltips and popovers find their target by (React 19 has no findDOMNode)
+    get nativeElement() {
+        return this.root.current;
+    }
+
     actions = {
         handleMouseOver: () => {
             this.setState({
@@ -145,6 +152,7 @@ class SvgIcon extends PureComponent {
         }
         return (
             <span
+                ref={this.root}
                 title={title}
                 className={classNames(
                     className,
