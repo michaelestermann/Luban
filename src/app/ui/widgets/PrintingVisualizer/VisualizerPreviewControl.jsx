@@ -18,6 +18,7 @@ import { machineStore } from '../../../store/local-storage';
 import SvgIcon from '../../components/SvgIcon';
 import Checkbox from '../../components/Checkbox';
 
+import StopPointRuler from '../PrintingStopPoints/StopPointRuler';
 import styles from './styles.styl';
 
 // TODO
@@ -102,6 +103,7 @@ function GcodeLayout() {
 
 function VisualizerPreviewControl() {
     const gcodeLine = useSelector(state => state?.printing?.gcodeLine, shallowEqual);
+    const stopPointMode = useSelector(state => state?.printing?.stopPointMode);
     const displayedType = useSelector(state => state?.printing?.displayedType, shallowEqual);
     // TODO, change init
     const gcodeTypeInitialVisibility = useSelector(state => state?.printing?.gcodeTypeInitialVisibility, shallowEqual);
@@ -308,7 +310,8 @@ function VisualizerPreviewControl() {
     return (
         <React.Fragment>
             <div>
-                {showPreviewPanel && (
+                {showPreviewPanel && stopPointMode && <StopPointRuler />}
+                {showPreviewPanel && !stopPointMode && (
                     <div>
                         <GcodeLayout />
                         {renderToggleBtn()}

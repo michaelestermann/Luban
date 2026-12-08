@@ -1,10 +1,13 @@
 import fs from 'fs';
+import path from 'path';
 
 import {
     ERR_BAD_REQUEST,
     ERR_INTERNAL_SERVER_ERROR
 } from '../../constants';
 import DataStorage from '../../DataStorage';
+import logger from '../../lib/logger';
+import { applyStopPoints } from '../../lib/stop-points';
 import { textSerialChannel } from '../machine/channels/TextSerialChannel';
 
 
@@ -115,4 +118,31 @@ export const download = (req, res) => {
 
     res.write(content);
     res.end();
+};
+
+const log = logger('api:gcode');
+
+/**
+ * Writes the stop points of the print into its sliced G-code, see lib/stop-points.
+ */
+export const setStopPoints = async (req, res) => {
+    const { gcodeFilename, stopPoints } = req.body;
+    if (!gcodeFilename || path.basename(gcodeFilename) !== gcodeFilename || !Array.isArray(stopPoints)) {
+        res.status(ERR_BAD_REQUEST).send({ msg: 'Invalid stop points request' });
+        return;
+    }
+    const gcodeFile = `${DataStorage.tmpDir}/${gcodeFilename}`;
+    if (!fs.existsSync(gcodeFile)) {
+        res.status(ERR_BAD_REQUEST).send({ msg: 'G-code file not found' });
+        return;
+    }
+    try {
+        const valid = stopPoints
+            .filter((stopPoint) => Number.isFinite(stopPoint?.height))
+            .map((stopPoint) => ({ height: stopPoint.height, note: String(stopPoint.note || '') }));
+        res.send(await applyStopPoints(gcodeFile, valid));
+    } catch (e) {
+        log.error(e);
+        res.status(ERR_INTERNAL_SERVER_ERROR).send({ msg: 'Failed to write the stop points' });
+    }
 };

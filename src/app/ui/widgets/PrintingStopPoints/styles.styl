@@ -1,0 +1,419 @@
+$stop-color = #e8590c;
+$stop-dark = #b8460a;
+$stop-light = #fde3d3;
+$stop-background = #fff9f5;
+$current-color = #1890ff;
+$text-color = #2a2c2e;
+$secondary-color = #85888c;
+$border-color = #d5d6d9;
+$ruler-color = #9aa3b2;
+
+// the panel, in the place of the print settings
+
+.panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 360px;
+    padding: 16px;
+    overflow-y: auto;
+    background-color: #fff;
+    border-radius: 8px;
+    box-shadow: 0 0 12px -8px #2a2c2e;
+    color: $text-color;
+}
+
+.panel-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+}
+
+.panel-title {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.panel-count, .panel-hint {
+    color: $secondary-color;
+}
+
+.card {
+    padding: 12px;
+    border: 1px solid $border-color;
+    border-radius: 8px;
+}
+
+.card-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.card-clickable {
+    cursor: pointer;
+
+    &:hover {
+        border-color: $stop-color;
+    }
+}
+
+.card-editing {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border: 2px solid $stop-color;
+    background-color: $stop-background;
+}
+
+.badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 14px;
+    background-color: $stop-light;
+    color: $stop-dark;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.badge-editing {
+    background-color: $stop-color;
+    color: #fff;
+}
+
+.card-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.card-title {
+    font-weight: bold;
+}
+
+.card-layer {
+    font-weight: normal;
+    color: $secondary-color;
+}
+
+.card-note {
+    color: $secondary-color;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.from-suggestion {
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background-color: #ccfbf1;
+    color: #0f766e;
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.remove-button {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: $secondary-color;
+    font-size: 18px;
+    cursor: pointer;
+
+    &:hover {
+        background-color: #eeeff0;
+        color: $text-color;
+    }
+}
+
+.field-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.field-label {
+    flex-shrink: 0;
+    width: 52px;
+    color: #545659;
+}
+
+.step-button {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border: 1px solid $border-color;
+    border-radius: 8px;
+    background-color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+
+    &:hover {
+        border-color: $stop-color;
+        color: $stop-dark;
+    }
+}
+
+.height-input, .note-input {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    border: 1px solid $border-color;
+    border-radius: 8px;
+    background-color: #fff;
+
+    &:focus-within, &:focus {
+        border-color: $stop-color;
+        outline: 0;
+    }
+}
+
+.height-input {
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+
+    input {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        outline: 0;
+        background: transparent;
+    }
+
+    span {
+        color: $secondary-color;
+    }
+}
+
+.note-input {
+    padding: 0 10px;
+}
+
+.add-button, .done-button {
+    height: 40px;
+    border: 1px dashed $stop-color;
+    border-radius: 8px;
+    background-color: #fff;
+    color: $stop-dark;
+    font-weight: bold;
+    cursor: pointer;
+
+    &:hover {
+        background-color: $stop-background;
+    }
+}
+
+.done-button {
+    border-style: solid;
+}
+
+.suggestions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid #e7e8e9;
+}
+
+.suggestions-title {
+    font-weight: bold;
+}
+
+.suggestion {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px dashed $border-color;
+    border-radius: 8px;
+}
+
+.apply-button {
+    flex-shrink: 0;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid $border-color;
+    border-radius: 8px;
+    background-color: #fff;
+    color: #545659;
+    cursor: pointer;
+
+    &:hover {
+        border-color: $stop-color;
+    }
+}
+
+.apply-button-strong {
+    border-color: $stop-color;
+    color: $stop-dark;
+    font-weight: bold;
+
+    &:hover {
+        background-color: $stop-background;
+    }
+}
+
+// the ruler, in the place of the layer slider: the line where the slider was, ticks and labels right of it,
+// the stop points, suggestions and the pointer left of it
+
+.ruler {
+    position: relative;
+    width: 26px;
+    height: 448px;
+    padding: 12px 0;
+}
+
+.ruler-track {
+    position: relative;
+    width: 26px;
+    height: 100%;
+    margin-left: -14px;
+}
+
+.ruler-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 2px;
+    background-color: $ruler-color;
+}
+
+.ruler-hit {
+    position: absolute;
+    top: -6px;
+    bottom: -6px;
+    left: -8px;
+    width: 26px;
+    cursor: pointer;
+}
+
+.ruler-tick {
+    position: absolute;
+    left: 2px;
+    width: 5px;
+    height: 0;
+    border-top: 1px solid $ruler-color;
+    pointer-events: none;
+}
+
+.ruler-tick-major {
+    width: 10px;
+}
+
+.ruler-label {
+    position: absolute;
+    left: 15px;
+    transform: translateY(-50%);
+    color: $secondary-color;
+    font-size: 12px;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.ruler-marker {
+    position: absolute;
+    right: 100%;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: $stop-color;
+    transform: translateY(-50%);
+    cursor: pointer;
+
+    svg line {
+        stroke: currentColor;
+    }
+
+    svg path {
+        fill: currentColor;
+    }
+
+    &:hover {
+        color: $stop-dark;
+    }
+}
+
+.ruler-marker-suggestion {
+    color: #64748b;
+
+    &:hover {
+        color: $text-color;
+    }
+}
+
+.ruler-pointer {
+    position: absolute;
+    right: 100%;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    transform: translateY(-50%);
+    cursor: grab;
+    filter: drop-shadow(0 2px 4px rgba(15, 23, 42, .25));
+
+    &:active {
+        cursor: grabbing;
+    }
+
+    &:focus-visible {
+        outline: 0;
+
+        .ruler-pointer-value {
+            box-shadow: 0 0 0 2px #fff, 0 0 0 4px $current-color;
+        }
+    }
+}
+
+.ruler-pointer-value {
+    display: flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 6px 0 0 6px;
+    background-color: $current-color;
+    color: #fff;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.ruler-pointer-tip {
+    width: 0;
+    height: 0;
+    border-top: 14px solid transparent;
+    border-bottom: 14px solid transparent;
+    border-left: 12px solid $current-color;
+}
+
+.ruler-pointer-editing {
+    .ruler-pointer-value {
+        background-color: $stop-color;
+    }
+
+    .ruler-pointer-tip {
+        border-left-color: $stop-color;
+    }
+}
+
+// the toolbar button while the stop points are open
+
+.toolbar-active {
+    color: $stop-dark;
+
+    svg {
+        fill: $stop-color;
+    }
+}

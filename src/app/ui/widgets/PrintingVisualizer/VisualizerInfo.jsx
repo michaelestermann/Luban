@@ -2,6 +2,7 @@ import React from 'react';
 import { useSelector, shallowEqual } from 'react-redux';
 import PropTypes from 'prop-types';
 
+import i18n from '../../../lib/i18n';
 import { humanReadableTime } from '../../../lib/time-utils';
 import Space from '../../components/Space';
 
@@ -14,6 +15,7 @@ const GcodeInfo = () => {
     const printTime = useSelector(state => state?.printing?.printTime, shallowEqual);
     const filamentLength = useSelector(state => state?.printing?.filamentLength, shallowEqual);
     const filamentWeight = useSelector(state => state?.printing?.filamentWeight, shallowEqual);
+    const hasStopPoints = useSelector(state => state?.printing?.stopPoints?.length > 0);
     let filamentLeftDes = `${filamentLength[0].toFixed(1)} m / ${filamentWeight[0].toFixed(1)} g`;
     let filamentRightDes = filamentLength[1] ? `${filamentLength[1].toFixed(1)} m / ${filamentWeight[1].toFixed(1)} g` : '';
 
@@ -29,6 +31,7 @@ const GcodeInfo = () => {
                 <span className="fa fa-clock-o" />
                 <Space width={4} />
                 {printTimeDes}
+                {hasStopPoints && ` · ${i18n._('key-Printing/StopPoints-without the time at the stop points')}`}
             </p>
             <p>
                 <span className="fa fa-bullseye" />

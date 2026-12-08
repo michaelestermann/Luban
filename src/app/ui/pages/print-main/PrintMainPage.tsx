@@ -12,6 +12,7 @@ import { RootState } from '../../../flux/index.def';
 import { actions as machineActions } from '../../../flux/machine';
 import { actions as printingActions } from '../../../flux/printing';
 import sceneActions from '../../../flux/printing/actions-scene';
+import stopPointActions from '../../../flux/printing/actions-stop-points';
 import { actions as projectActions } from '../../../flux/project';
 import { tabsActions } from '../../../flux/project/actions-tabs';
 import i18n from '../../../lib/i18n';
@@ -27,6 +28,8 @@ import PrintingConfigurationsWidget, { PresetInitialization } from '../../widget
 import PrintingOutputWidget from '../../widgets/PrintingOutput';
 import Thumbnail from '../../widgets/PrintingOutput/Thumbnail';
 import PrintingVisualizer from '../../widgets/PrintingVisualizer';
+import StopPointsPanel from '../../widgets/PrintingStopPoints/StopPointsPanel';
+import stopPointStyles from '../../widgets/PrintingStopPoints/styles.styl';
 import { CaseConfigGimbal, CaseConfigPenHolder, CaseConfigSM2Gimbal } from '../HomePage/CaseConfig';
 import MachineMaterialSettings from '../MachineMaterialSettings';
 import { PageMode } from '../PageMode';
@@ -76,6 +79,8 @@ function useRenderMainToolBar(pageMode, setPageMode, profileInitialized = false)
 
     // download
     const canAccessWeb = useSelector((state: RootState) => state.appGlobal?.canAccessWeb);
+    const hasGcode = useSelector((state: RootState) => !!state.printing?.gcodeFile);
+    const stopPointMode = useSelector((state: RootState) => state.printing?.stopPointMode);
 
     const [showMachineMaterialSettings, setShowMachineMaterialSettings] = useState(false);
     const seriesRef = useRef(series);
@@ -275,6 +280,16 @@ function useRenderMainToolBar(pageMode, setPageMode, profileInitialized = false)
                     dispatch(printingActions.updateState({
                         showPrintParameterModifierDialog: LEFT_EXTRUDER,
                     }));
+                },
+            },
+            {
+                title: i18n._('key-Printing/MainToolBar-Stop Points'),
+                disabled: !hasGcode,
+                type: 'button',
+                name: 'MainToolbarStopPoints',
+                iconClassName: stopPointMode && hasGcode ? stopPointStyles['toolbar-active'] : undefined,
+                action: () => {
+                    dispatch(stopPointMode ? stopPointActions.closeStopPoints() : stopPointActions.openStopPoints());
                 },
             },
         ];
@@ -495,16 +510,21 @@ const Printing: React.FC<PrintMainPageProps> = ({ location }) => {
         return (<PrintingManager />);
     }, []);
 
+    const showStopPoints = useSelector((state: RootState) => !!state.printing?.stopPointMode && !!state.printing?.gcodeFile);
     const renderRightView = useCallback(() => {
         return (
             <div className="sm-flex sm-flex-direction-c height-percent-100">
-                <PrintingConfigurationsWidget
-                    className="margin-bottom-8 sm-flex-width"
-                />
+                {showStopPoints ? (
+                    <StopPointsPanel className="margin-bottom-8 sm-flex-width" />
+                ) : (
+                    <PrintingConfigurationsWidget
+                        className="margin-bottom-8 sm-flex-width"
+                    />
+                )}
                 <PrintingOutputWidget />
             </div>
         );
-    }, []);
+    }, [showStopPoints]);
 
     // section - Starter Guide
     const [starterGuideEnabled, setStarterGuideEnabled] = useState(false);

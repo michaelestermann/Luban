@@ -42,6 +42,7 @@ import Checkbox from '../components/Checkbox';
 import Modal from '../components/Modal/tileModal';
 import Space from '../components/Space';
 import SvgIcon from '../components/SvgIcon';
+import StopPointNotifier from '../widgets/PrintingStopPoints/StopPointNotifier';
 import CaseResource from '../pages/CaseResource/index';
 import FirmwareTool from '../pages/global-modals/FirmwareTool';
 import Settings from '../pages/global-modals/settings-modal';
@@ -978,6 +979,7 @@ class AppLayout extends React.PureComponent {
                 {showSavedModal ? this.actions.renderSavedModal() : null}
                 {showArrangeModelsError ? this.actions.renderArrangeModelsError() : null}
                 {this.actions.renderCaseResource()}
+                <StopPointNotifier />
                 <div className={isElectron() ? null : classNames(styles['app-content'])} style={{ border: 'solid 1px transparent' }}>
                     {this.props.children}
                 </div>

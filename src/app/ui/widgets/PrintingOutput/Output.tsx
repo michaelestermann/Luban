@@ -8,6 +8,7 @@ import type { MenuProps } from 'antd';
 import { HEAD_PRINTING } from '../../../constants';
 import type { RootState } from '../../../flux/index.def';
 import { actions as printingActions } from '../../../flux/printing';
+import stopPointActions from '../../../flux/printing/actions-stop-points';
 import { actions as projectActions } from '../../../flux/project';
 import { agentProviders } from '../../../lib/agent/providers';
 import { logGcodeExport } from '../../../lib/gaEvent';
@@ -48,6 +49,7 @@ const Output: React.FC = () => {
         if (!gcodeFile) {
             return;
         }
+        await dispatch(stopPointActions.flushStopPoints());
         if (!gcodeFile.thumbnail) {
             gcodeFile.thumbnail = thumbnail.current?.getDataURL() || defaultThumbnail;
         }
@@ -105,6 +107,7 @@ const Output: React.FC = () => {
 
         // export; 4.17: the saved file is also loaded into the Workspace, which is shown
         const filename = path.basename(gcodeFile?.name);
+        await dispatch(stopPointActions.flushStopPoints());
         const saved: boolean = await dispatch(projectActions.exportFile(filename, gcodeFile?.renderGcodeFileName)) as unknown as boolean;
         if (saved) {
             await loadToWorkspace();

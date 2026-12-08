@@ -109,6 +109,7 @@ function registerApis(app) {
     app.get(urljoin(settings.route, 'api/gcode'), api.gcode.get); // deprecated?
     app.post(urljoin(settings.route, 'api/gcode'), api.gcode.set);
     app.get(urljoin(settings.route, 'api/gcode/download'), api.gcode.download); // deprecated?
+    app.post(urljoin(settings.route, 'api/gcode/stopPoints'), api.gcode.setStopPoints);
 
     // Controllers
     app.get(urljoin(settings.route, 'api/controllers'), api.controllers.get); // deprecated?

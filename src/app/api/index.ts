@@ -128,6 +128,11 @@ const setState = defaultAPIFactory((options) => {
 const unsetState = defaultAPIFactory(({ key }) => request.delete('/api/state').query({ key }));
 
 /**
+ * Writes the stop points (M600 pauses) into a sliced 3D printing G-code file.
+ */
+const setStopPoints = defaultAPIFactory((options) => request.post('/api/gcode/stopPoints').send(options));
+
+/**
  * Load G-code
  *
  * options:
@@ -355,6 +360,7 @@ export default {
 
     // G-code
     loadGCode,
+    setStopPoints,
     fetchGCode,
 
     signin,

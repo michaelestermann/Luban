@@ -8,6 +8,7 @@ import styles from './styles.styl';
 import * as CustomIcons from '../../widgets/CncLaserShared/Icons/AnchorIcons';
 import * as AlignmentIcons from '../../widgets/CncLaserShared/Icons/AlignmentIcons';
 import MainToolbarAbPosition from './Icons/MainToolbarAbPosition';
+import MainToolbarStopPoints from './Icons/MainToolbarStopPoints';
 
 // FIXME: This is just a temporary solution. The correct approach would be to move this component into the xxx dependency library.
 // Avoid mutating the ESM namespace import (Icons). Create a merged icon registry instead.
@@ -15,7 +16,8 @@ const AllIcons = {
     ...Icons,
     ...CustomIcons,
     ...AlignmentIcons,
-    MainToolbarAbPosition
+    MainToolbarAbPosition,
+    MainToolbarStopPoints
 };
 
 

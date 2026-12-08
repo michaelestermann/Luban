@@ -174,6 +174,7 @@ export const actions = {
             envObj.activePresetIds = activePresetIds;
             envObj.helpersExtruderConfig = helpersExtruderConfig;
             envObj.supportExtruderConfig = supportExtruderConfig;
+            envObj.stopPoints = editorState.stopPoints;
 
             envObj.models.push(modelGroup.primeTower.getSerializableConfig());
         }

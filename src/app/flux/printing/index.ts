@@ -80,6 +80,7 @@ import definitionManager from '../manager/DefinitionManager';
 import baseActions from './actions-base';
 import { LoadMeshFileOptions, loadMeshFiles, MeshFileInfo, MeshHelper } from './actions-mesh';
 import sceneActions from './actions-scene';
+import stopPointActions from './actions-stop-points';
 
 // eslint-disable-next-line import/no-cycle
 import { actions as appGlobalActions } from '../app-global';
@@ -225,6 +226,13 @@ const INITIAL_STATE = {
     gcodeLine: null,
     layerCount: 0,
     layerRangeDisplayed: [0, Infinity],
+
+    // stop points: the print pauses (M600) at these heights, see actions-stop-points
+    stopPoints: [],
+    stopPointLayers: null,
+    stopPointSuggestions: [],
+    stopPointMode: false,
+    editingStopPointId: null,
     gcodeTypeInitialVisibility: {
         [LEFT_EXTRUDER]: {
             ...GCODE_VISIBILITY_TYPE
@@ -976,6 +984,7 @@ export const actions = {
 
                 getState().printing.modelGroup.unselectAllModels();
                 dispatch(actions.loadGcode(gcodeFilename));
+                dispatch(stopPointActions.onGcodeSliced());
                 dispatch(actions.setTransformMode(''));
             });
             controller.on('slice:progress', progress => {
@@ -1137,7 +1146,8 @@ export const actions = {
         }
 
         dispatch(actions.updateState({
-            ...restState
+            ...restState,
+            stopPoints: restState.stopPoints || [],
         }));
 
         const { helpersExtruderConfig, supportExtruderConfig } = restState;
@@ -1168,6 +1178,7 @@ export const actions = {
             defaultMaterialIdRight: before.defaultMaterialIdRight,
             helpersExtruderConfig: before.helpersExtruderConfig,
             supportExtruderConfig: before.supportExtruderConfig,
+            stopPoints: before.stopPoints,
         };
 
         await dispatch(actions.initPrintConfig(remount));
