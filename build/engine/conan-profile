@@ -9,4 +9,6 @@ range-v3/0.12.0: range-v3/cci.20261010
 # the user's distribution may ship an older libstdc++ than the build machine
 tools.build:exelinkflags=['-static-libstdc++', '-static-libgcc']
 tools.build:sharedlinkflags=['-static-libstdc++', '-static-libgcc']
+# cura-formulae-engine uses std::optional without including it, which gcc 12 does not forgive
+tools.build:cxxflags=['-include', 'optional']
 {% endif %}
