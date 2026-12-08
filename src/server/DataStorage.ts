@@ -197,6 +197,7 @@ class DataStorage {
 
         if (!reset && !overwriteProfiles) {
             await this.updateEngineDefinitions();
+            await this.updateParameterDocuments();
         }
 
         if (reset || overwriteProfiles) {
@@ -278,10 +279,11 @@ class DataStorage {
         await copyDir(CURA_ENGINE_CONFIG_LOCAL, this.configDir);
     }
 
-    // the slicer reads its defaults from these files, so they must match the bundled engine even without a version change
+    // the slicer reads its defaults from these files and the parameter menus from snapmaker_modify_0,
+    // so they must match the bundled engine even without a version change
     private async updateEngineDefinitions() {
         const bundledDir = path.resolve('../../resources/print-settings', PRINTING_CONFIG_SUBCATEGORY);
-        for (const name of ['fdmprinter.def.json', 'fdmextruder.def.json']) {
+        for (const name of ['fdmprinter.def.json', 'fdmextruder.def.json', 'snapmaker_modify_0.def.json']) {
             const bundled = path.join(bundledDir, name);
             if (!fs.existsSync(bundled)) {
                 continue;
@@ -294,6 +296,31 @@ class DataStorage {
                     await fs.writeFile(target, content);
                 }
             }
+        }
+    }
+
+    // the documents of new parameters, without copying all of them on every start
+    private async updateParameterDocuments() {
+        const bundledDir = path.resolve('../../resources/print-settings-docs');
+        const update = async (relativeDir: string) => {
+            for (const entry of await fs.readdir(path.join(bundledDir, relativeDir), { withFileTypes: true })) {
+                const relativePath = path.join(relativeDir, entry.name);
+                if (entry.name === '.git') {
+                    continue;
+                }
+                if (entry.isDirectory()) {
+                    await update(relativePath);
+                } else {
+                    const src = path.join(bundledDir, relativePath);
+                    const dst = path.join(this.parameterDocumentDir, relativePath);
+                    if (!fs.existsSync(dst) || (await fs.stat(dst)).size !== (await fs.stat(src)).size) {
+                        await fs.copy(src, dst);
+                    }
+                }
+            }
+        };
+        if (fs.existsSync(bundledDir)) {
+            await update('');
         }
     }
 
