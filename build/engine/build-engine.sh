@@ -113,6 +113,10 @@ elif [ "$PLATFORM" = linux ]; then
     done
 else
     cp "$RUNTIME"/*.dll "$OUT/" 2>/dev/null || true
+    # the Visual C++ runtime next to the engine, as the previous engine shipped it: no redistributable to install
+    VS="$("/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe" -latest -property installationPath | tr -d '\r')"
+    CRT="$(find "$(cygpath -u "$VS")/VC/Redist/MSVC" -type d -path '*/x64/Microsoft.VC*.CRT' ! -path '*onecore*' | sort | tail -1)"
+    cp "$CRT"/*.dll "$OUT/"
 fi
 
 "$OUT/$EXE" help 2>&1 | grep -m1 "version" || true
