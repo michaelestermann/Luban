@@ -104,8 +104,18 @@ if [ "$PLATFORM" = macos ]; then
     done
     codesign --force -s - "$OUT"/*.dylib "$OUT/LunarSlicer"
 elif [ "$PLATFORM" = linux ]; then
-    # found next to the engine ($ORIGIN), not in the build machine's conan cache
-    cp -L "$RUNTIME"/*.so* "$OUT/" 2>/dev/null || true
+    # the libraries the engine loads, once each under the name it asks for, found next to it ($ORIGIN)
+    pending=("$OUT/LunarSlicer")
+    while [ ${#pending[@]} -gt 0 ]; do
+        file="${pending[0]}"
+        pending=("${pending[@]:1}")
+        for name in $(readelf -d "$file" | awk '/NEEDED/ {gsub(/[][]/, "", $5); print $5}'); do
+            if [ -e "$RUNTIME/$name" ] && [ ! -e "$OUT/$name" ]; then
+                cp -L "$RUNTIME/$name" "$OUT/$name"
+                pending+=("$OUT/$name")
+            fi
+        done
+    done
     for file in "$OUT/LunarSlicer" "$OUT"/*.so*; do
         if [ -e "$file" ]; then
             patchelf --set-rpath '$ORIGIN' "$file"
