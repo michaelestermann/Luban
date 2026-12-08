@@ -7,7 +7,11 @@ on:
             - main
             - release/*
 jobs:
+    engine:
+        uses: ./.github/workflows/build-engine.yml
+
     build-windows:
+        needs: engine
         name: Build Windows Packages
         runs-on: windows-2022
         steps:
@@ -41,6 +45,19 @@ jobs:
                 run: |
                     npm install -g npm@^9
                     npm install
+            -   name: Download slicer engine
+                uses: actions/download-artifact@v4
+                with:
+                    pattern: engine-windows-*
+                    path: engine-artifacts
+                    merge-multiple: true
+
+            -   name: Unpack slicer engine
+                shell: bash
+                run: |
+                    mkdir -p resources/engine
+                    for f in engine-artifacts/*.tar.gz; do tar -C resources/engine -xzf "$f"; done
+
             -   name: build
                 run: npm run build
 
@@ -82,6 +99,7 @@ jobs:
                     ignore_hash: true
 
     build-macos:
+       needs: engine
        name: Build macOS Packages
 
        # macos-11.7
@@ -116,6 +134,19 @@ jobs:
            -   run: pip install setuptools
            -   run: npm install -g npm@^9
            -   run: npm install
+
+           -   name: Download slicer engine
+               uses: actions/download-artifact@v4
+               with:
+                   pattern: engine-macos-*
+                   path: engine-artifacts
+                   merge-multiple: true
+
+           -   name: Unpack slicer engine
+               shell: bash
+               run: |
+                   mkdir -p resources/engine
+                   for f in engine-artifacts/*.tar.gz; do tar -C resources/engine -xzf "$f"; done
 
            -   run: npm run build
 
@@ -218,6 +249,7 @@ jobs:
                    ignore_hash: true
 
     build-linux:
+        needs: engine
         name: Build Linux Packages
 
         # Ubuntu 20.04: ubuntu-latest or ubuntu-20.04
@@ -254,6 +286,19 @@ jobs:
 
             -   run: npm install -g npm@^9 --unsafe-perm
             -   run: npm install --unsafe-perm
+
+            -   name: Download slicer engine
+                uses: actions/download-artifact@v4
+                with:
+                    pattern: engine-linux-*
+                    path: engine-artifacts
+                    merge-multiple: true
+
+            -   name: Unpack slicer engine
+                shell: bash
+                run: |
+                    mkdir -p resources/engine
+                    for f in engine-artifacts/*.tar.gz; do tar -C resources/engine -xzf "$f"; done
 
             -   run: npm run build
 

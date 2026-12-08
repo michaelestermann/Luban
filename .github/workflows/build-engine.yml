@@ -1,0 +1,81 @@
+name: Build Slicer Engine
+
+# Builds the slicer (build/engine/build-engine.sh) from source for every platform Luban ships.
+# The packaging workflows call it and put the results into resources/engine.
+on:
+    workflow_call:
+    workflow_dispatch:
+    push:
+        paths:
+            - build/engine/**
+            - .github/workflows/build-engine.yml
+
+jobs:
+    engine:
+        name: Engine ${{ matrix.platform }}-${{ matrix.arch }}
+        runs-on: ${{ matrix.runner }}
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    -   platform: macos
+                        arch: arm64
+                        runner: macos-latest
+                    -   platform: macos
+                        arch: x64
+                        runner: macos-latest
+                    -   platform: linux
+                        arch: x64
+                        # oldest supported runner: the engine needs the glibc of the build machine
+                        runner: ubuntu-22.04
+                    -   platform: windows
+                        arch: x64
+                        runner: windows-2022
+        defaults:
+            run:
+                shell: bash
+        env:
+            # short: the conan cache paths get too long for Windows otherwise
+            ENGINE_WORK_DIR: ${{ matrix.platform == 'windows' && 'C:/e' || format('{0}/engine-build', github.workspace) }}
+        steps:
+            -   name: Checkout Code
+                uses: actions/checkout@v4
+
+            -   name: Restore built engine
+                id: cache
+                uses: actions/cache@v4
+                with:
+                    path: resources/engine/${{ matrix.platform }}-${{ matrix.arch }}
+                    key: engine-${{ matrix.platform }}-${{ matrix.arch }}-${{ hashFiles('build/engine/**') }}
+
+            -   name: Set up Python
+                if: steps.cache.outputs.cache-hit != 'true'
+                uses: actions/setup-python@v5
+                with:
+                    python-version: '3.12'
+
+            -   name: Install build tools (macOS)
+                if: steps.cache.outputs.cache-hit != 'true' && matrix.platform == 'macos'
+                run: brew install ninja
+
+            -   name: Install build tools (Linux)
+                if: steps.cache.outputs.cache-hit != 'true' && matrix.platform == 'linux'
+                run: |
+                    sudo apt-get update
+                    sudo apt-get install -y ninja-build patchelf gcc-12 g++-12 autoconf automake libtool pkg-config
+                    echo "CC=gcc-12" >> "$GITHUB_ENV"
+                    echo "CXX=g++-12" >> "$GITHUB_ENV"
+
+            -   name: Build engine
+                if: steps.cache.outputs.cache-hit != 'true'
+                run: build/engine/build-engine.sh ${{ matrix.arch }}
+
+            -   name: Pack engine
+                # a tarball keeps the executable bits
+                run: tar -C resources/engine -czf engine-${{ matrix.platform }}-${{ matrix.arch }}.tar.gz ${{ matrix.platform }}-${{ matrix.arch }}
+
+            -   name: Upload engine
+                uses: actions/upload-artifact@v4
+                with:
+                    name: engine-${{ matrix.platform }}-${{ matrix.arch }}
+                    path: engine-${{ matrix.platform }}-${{ matrix.arch }}.tar.gz

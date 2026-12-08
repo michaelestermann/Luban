@@ -1,7 +1,8 @@
 #!/bin/bash
 # Builds the 3D printing slicer: LunarSlicer (Snapmaker's CuraEngine fork, carried forward by rmcc) merged with CuraEngine 5.14.1,
 # every dependency compiled from source. The result goes to resources/engine/<platform>-<arch>.
-# Needs cmake, ninja, python3 and a C++20 compiler. Usage: build/engine/build-engine.sh [arm64|x64]
+# Needs cmake, ninja, python3 and a C++20 compiler (on Windows: Visual Studio, run from Git Bash).
+# Usage: build/engine/build-engine.sh [arm64|x64]
 set -euo pipefail
 
 __dirname="$(CDPATH= cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -16,27 +17,37 @@ CONAN_CONFIG=https://github.com/ultimaker/conan-config.git
 case "$(uname -s)" in
     Darwin) PLATFORM=macos ;;
     Linux) PLATFORM=linux ;;
+    MINGW*|MSYS*|CYGWIN*) PLATFORM=windows ;;
     *) echo "unsupported platform $(uname -s)"; exit 1 ;;
 esac
 ARCH="${1:-$(uname -m)}"
 case "$ARCH" in
     arm64|aarch64|armv8) ARCH=arm64; CONAN_ARCH=armv8 ;;
-    x64|x86_64) ARCH=x64; CONAN_ARCH=x86_64 ;;
+    x64|x86_64|amd64) ARCH=x64; CONAN_ARCH=x86_64 ;;
     *) echo "unsupported arch $ARCH"; exit 1 ;;
 esac
 
 WORK="${ENGINE_WORK_DIR:-$ROOT/local/engine-build}"
 OUT="$ROOT/resources/engine/$PLATFORM-$ARCH"
 SRC="$WORK/LunarSlicer"
+RUNTIME="$WORK/runtime-$PLATFORM-$ARCH"
 export CONAN_HOME="$WORK/conan"
+
+PYTHON="$(command -v python3 || command -v python)"
+EXE=LunarSlicer
+VENV_BIN=bin
+if [ "$PLATFORM" = windows ]; then
+    EXE=LunarSlicer.exe
+    VENV_BIN=Scripts
+fi
 
 mkdir -p "$WORK"
 
-if [ ! -x "$WORK/venv/bin/conan" ]; then
-    python3 -m venv "$WORK/venv"
-    "$WORK/venv/bin/pip" install -q "conan>=2.7,<3"
+if [ ! -x "$WORK/venv/$VENV_BIN/conan" ] && [ ! -x "$WORK/venv/$VENV_BIN/conan.exe" ]; then
+    "$PYTHON" -m venv "$WORK/venv"
+    "$WORK/venv/$VENV_BIN/python" -m pip install -q "conan>=2.7,<3"
 fi
-CONAN="$WORK/venv/bin/conan"
+CONAN="$WORK/venv/$VENV_BIN/conan"
 
 if [ ! -d "$CONAN_HOME/profiles" ] || [ ! -f "$CONAN_HOME/profiles/cura.jinja" ]; then
     "$CONAN" config install "$CONAN_CONFIG"
@@ -54,26 +65,30 @@ if ! git rev-parse -q --verify luban >/dev/null; then
     git checkout -q -B luban "$LUNAR_COMMIT"
     if ! git -c user.name=luban-build -c user.email=luban-build@localhost merge -q --no-edit "$CURA_TAG"; then
         # the only conflict: LunarSlicer's colour slicing call next to upstream's new timer log line
-        python3 "$__dirname/resolve-merge.py" src/slicer.cpp
+        "$PYTHON" "$__dirname/resolve-merge.py" src/slicer.cpp
         git add src/slicer.cpp
         git -c user.name=luban-build -c user.email=luban-build@localhost commit -q --no-edit
     fi
 fi
 
 # --build='*': no prebuilt binaries from the conan remotes, everything is compiled here
-"$CONAN" build . -pr:h luban -s:h arch="$CONAN_ARCH" --build='*' -s build_type=Release
+# runtime_deploy: the shared libraries of the dependencies, to ship next to the engine
+rm -rf "$RUNTIME"
+"$CONAN" build . -pr:h luban -s:h arch="$CONAN_ARCH" --build='*' -s build_type=Release \
+    --deployer=runtime_deploy --deployer-folder="$RUNTIME"
+
+ENGINE="$(find build -type f -name "$EXE" -path '*Release*' | head -1)"
 
 rm -rf "$OUT"
 mkdir -p "$OUT"
-cp build/Release/LunarSlicer "$OUT/"
+cp "$ENGINE" "$OUT/"
 cp LICENSE "$OUT/LICENSE.LunarSlicer"
 
 if [ "$PLATFORM" = macos ]; then
     # bundle the shared libraries next to the engine
     for lib in $(otool -L "$OUT/LunarSlicer" | awk '/@rpath/ {print $1}'); do
         name="${lib#@rpath/}"
-        found="$(find "$CONAN_HOME/p" -path "*/p/lib/$name" | head -1)"
-        cp -L "$found" "$OUT/$name"
+        cp -L "$RUNTIME/$name" "$OUT/$name"
         chmod u+w "$OUT/$name"
         install_name_tool -id "@rpath/$name" "$OUT/$name"
     done
@@ -88,7 +103,18 @@ if [ "$PLATFORM" = macos ]; then
         install_name_tool -add_rpath @loader_path "$lib"
     done
     codesign --force -s - "$OUT"/*.dylib "$OUT/LunarSlicer"
+elif [ "$PLATFORM" = linux ]; then
+    # found next to the engine ($ORIGIN), not in the build machine's conan cache
+    cp -L "$RUNTIME"/*.so* "$OUT/" 2>/dev/null || true
+    for file in "$OUT/LunarSlicer" "$OUT"/*.so*; do
+        if [ -e "$file" ]; then
+            patchelf --set-rpath '$ORIGIN' "$file"
+        fi
+    done
+else
+    cp "$RUNTIME"/*.dll "$OUT/" 2>/dev/null || true
 fi
 
-"$OUT/LunarSlicer" help 2>&1 | grep -m1 "version"
+"$OUT/$EXE" help 2>&1 | grep -m1 "version" || true
 echo "engine written to $OUT"
+ls -l "$OUT"
