@@ -54,6 +54,10 @@ if [ ! -d "$CONAN_HOME/profiles" ] || [ ! -f "$CONAN_HOME/profiles/cura.jinja" ]
     "$CONAN" profile detect --exist-ok
 fi
 cp "$__dirname/conan-profile" "$CONAN_HOME/profiles/luban"
+# when a project's own download server is unreachable, the same source archive from Conan Center's backup (checked against the recipe's checksum)
+if ! grep -q "core.sources:download_urls" "$CONAN_HOME/global.conf" 2>/dev/null; then
+    echo 'core.sources:download_urls=["origin", "https://c3i.jfrog.io/artifactory/conan-center-backup-sources/"]' >> "$CONAN_HOME/global.conf"
+fi
 
 if [ ! -d "$SRC/.git" ]; then
     git clone "$LUNAR_REPO" "$SRC"
