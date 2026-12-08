@@ -12,8 +12,8 @@ const antdTheme = {
         colorBorderSecondary: '#f0f0f0',
     },
     components: {
-        Segmented: {
-            itemColor: 'rgba(0, 0, 0, 0.85)',
+        Tooltip: {
+            colorBgSpotlight: 'rgba(0, 0, 0, 0.75)',
         },
         Menu: {
             itemBorderRadius: 0,

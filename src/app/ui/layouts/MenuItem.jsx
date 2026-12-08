@@ -9,6 +9,9 @@ import SvgIcon from '../components/SvgIcon';
 import { longLangWithType } from '../../constants';
 // import Anchor from '../components/Anchor';
 
+// antd 4 turned these tips below the toolbar (no room above it in the page); antd 6 only weighs the window
+const TIP_PLACEMENT = 'bottom';
+
 function MenuItem({ menuItem, actions, lang, headType, compact = false, dense = false }) {
     const { type = 'button', name = 'Copy', iconClassName, title, inputInfo, disabled = false } = menuItem;
     const { customRender = noop } = menuItem;
@@ -30,7 +33,7 @@ function MenuItem({ menuItem, actions, lang, headType, compact = false, dense = 
             if (compact) {
                 // icon only, the title is the tooltip (and the accessible name)
                 return (
-                    <Tooltip title={i18n._(title)}>
+                    <Tooltip title={i18n._(title)} placement={TIP_PLACEMENT}>
                         <span aria-label={i18n._(title)} className="display-inline">
                             <SvgIcon
                                 size={24}
@@ -48,7 +51,7 @@ function MenuItem({ menuItem, actions, lang, headType, compact = false, dense = 
             if (dense) {
                 // the labelled row does not fit: icon only, the title stays as tooltip and accessible name
                 return (
-                    <Tooltip title={i18n._(title)}>
+                    <Tooltip title={i18n._(title)} placement={TIP_PLACEMENT}>
                         <span aria-label={i18n._(title)} className="display-inline">
                             <SvgIcon
                                 size={24}
@@ -64,7 +67,7 @@ function MenuItem({ menuItem, actions, lang, headType, compact = false, dense = 
                 );
             }
             return (
-                <Tooltip title={i18n._(title)}>
+                <Tooltip title={i18n._(title)} placement={TIP_PLACEMENT}>
                     <SvgIcon
                         size={24}
                         name={name}

@@ -1,0 +1,48 @@
+// @stylint off
+// antd 4 kept 14.3px between a tooltip and its element and counted it into the 250px max width; antd 6 keeps 8px outside it.
+// The 6.3px left are margin on the arrow (the popup sets its insets inline) and 5.8px padding, so the body meets the arrow's base;
+// side tooltips keep antd 4's 236px of text.
+@css {
+:root:root:root .ant-tooltip-placement-top,
+:root:root:root .ant-tooltip-placement-topLeft,
+:root:root:root .ant-tooltip-placement-topRight {
+  padding-bottom: 5.8137085px;
+}
+:root:root:root .ant-tooltip-placement-top .ant-tooltip-arrow,
+:root:root:root .ant-tooltip-placement-topLeft .ant-tooltip-arrow,
+:root:root:root .ant-tooltip-placement-topRight .ant-tooltip-arrow {
+  margin-bottom: 6.3137085px;
+}
+:root:root:root .ant-tooltip-placement-bottom,
+:root:root:root .ant-tooltip-placement-bottomLeft,
+:root:root:root .ant-tooltip-placement-bottomRight {
+  padding-top: 5.8137085px;
+}
+:root:root:root .ant-tooltip-placement-bottom .ant-tooltip-arrow,
+:root:root:root .ant-tooltip-placement-bottomLeft .ant-tooltip-arrow,
+:root:root:root .ant-tooltip-placement-bottomRight .ant-tooltip-arrow {
+  margin-top: 6.3137085px;
+}
+:root:root:root .ant-tooltip-placement-left,
+:root:root:root .ant-tooltip-placement-leftTop,
+:root:root:root .ant-tooltip-placement-leftBottom {
+  max-width: 241.8137085px;
+  padding-right: 5.8137085px;
+}
+:root:root:root .ant-tooltip-placement-left .ant-tooltip-arrow,
+:root:root:root .ant-tooltip-placement-leftTop .ant-tooltip-arrow,
+:root:root:root .ant-tooltip-placement-leftBottom .ant-tooltip-arrow {
+  margin-right: 6.3137085px;
+}
+:root:root:root .ant-tooltip-placement-right,
+:root:root:root .ant-tooltip-placement-rightTop,
+:root:root:root .ant-tooltip-placement-rightBottom {
+  max-width: 241.8137085px;
+  padding-left: 5.8137085px;
+}
+:root:root:root .ant-tooltip-placement-right .ant-tooltip-arrow,
+:root:root:root .ant-tooltip-placement-rightTop .ant-tooltip-arrow,
+:root:root:root .ant-tooltip-placement-rightBottom .ant-tooltip-arrow {
+  margin-left: 6.3137085px;
+}
+}

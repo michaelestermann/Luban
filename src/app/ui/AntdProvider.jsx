@@ -4,8 +4,11 @@ import React from 'react';
 
 import antdTheme from './antd-theme';
 
+// a number stretches select popups by min-width like antd 4: Luban's styles set their width to auto, so they are at least as wide as their select
+const POPUP_MATCH_SELECT_WIDTH = 0;
+
 const AntdProvider = ({ children }) => (
-    <ConfigProvider button={{ autoInsertSpace: false }} theme={antdTheme}>
+    <ConfigProvider button={{ autoInsertSpace: false }} popupMatchSelectWidth={POPUP_MATCH_SELECT_WIDTH} theme={antdTheme}>
         {children}
     </ConfigProvider>
 );

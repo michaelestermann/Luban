@@ -19,7 +19,8 @@ button.button-lb {
     padding-left: $px-grade-4;
     padding-right: $px-grade-4;
     .inside-button {
-        overflow: hidden;
+        // clip, unlike hidden, keeps the text's baseline as the button's, which the spacing around buttons is built on
+        overflow: clip;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
@@ -43,7 +44,7 @@ button.button-lb {
         opacity: 0;
         animation:none 0 ease 0 1 normal;
     }
-    &[disabled] {
+    :root:root:root &[disabled] {
         border-color: $grey-1 !important;
         color: $black-5 !important;
         .suffix-container {
@@ -56,23 +57,24 @@ button.button-lb {
     }
 }
 
+// the states are lifted above antd 6's (:not(:disabled):hover …), which outrank them otherwise
 .button-lb:global(.ant-btn-primary) {
     border-color: $black-2;
     background: $black-2;
     color: $white;
-    &:hover {
+    :root:root:root &:hover {
         background: $black-3;
         border-color: $black-2;
     }
-    &:focus {
+    :root:root:root &:focus {
         border-color: $black-2;
         background: $black-2;
     }
-    &:active {
+    :root:root:root &:active {
         background: $black-1;
         border-color: $black-1;
     }
-    &[disabled] {
+    :root:root:root &[disabled] {
         background: #F5F5F7;
     }
 }
@@ -80,19 +82,19 @@ button.button-lb {
 .button-lb:global(.ant-btn-default) {
     border-color: $black-2;
     color: $black-2;
-    &:hover {
+    :root:root:root &:hover {
         border-color: $black-4;
         color: $black-4;
     }
-    &:focus {
+    :root:root:root &:focus {
         border-color: $black-2;
         color: $black-2;
     }
-    &:active {
+    :root:root:root &:active {
         border-color: $black-1;
         color: $black-1;
     }
-    &[disabled] {
+    :root:root:root &[disabled] {
         background: $white !important;
     }
 }
@@ -100,34 +102,34 @@ button.button-lb {
 .button-lb:global(.ant-btn-dashed) {
     border-color: $black-5;
     color: $black-3;
-    &:hover {
+    :root:root:root &:hover {
         border-color: $grey-1;
         color: $black-4;
     }
-    &:focus {
+    :root:root:root &:focus {
         border-color: $black-5;
         color: $black-3;
     }
-    &:active {
+    :root:root:root &:active {
         border-color: $black-4;
         color: $black-2;
     }
-    &[disabled] {
+    :root:root:root &[disabled] {
         background: transparent;
     }
 }
 
 .button-lb:global(.ant-btn-link) {
-    &:hover {
+    :root:root:root &:hover {
         color: $blue-3;
     }
-    &:focus {
+    :root:root:root &:focus {
         color: $blue-2;
     }
-    &:active {
+    :root:root:root &:active {
         color: $blue-1;
     }
-    &[disabled] {
+    :root:root:root &[disabled] {
         color: $black-5;
         border-color: transparent !important;
     }
@@ -135,19 +137,19 @@ button.button-lb {
 
 .button-lb:global(.ant-btn-text) {
     color: $black-3;
-     &:hover {
+     :root:root:root &:hover {
         color: $black-4;
         background: transparent !important;
     }
-    &:focus {
+    :root:root:root &:focus {
         color: $black-3;
         background: transparent !important;
     }
-    &:active {
+    :root:root:root &:active {
         color: $black-2;
         background: transparent !important;
     }
-    &[disabled] {
+    :root:root:root &[disabled] {
         color: $black-5;
         border-color: transparent !important;
     }
@@ -155,19 +157,19 @@ button.button-lb {
 .button-lb:global(.ant-btn-default).level-three {
     border-color: $black-5;
     color: $black-3;
-    &:hover {
+    :root:root:root &:hover {
         border-color: $grey-1;
         color: $black-4;
     }
-    &:focus {
+    :root:root:root &:focus {
         border-color: $black-5;
         color: $black-3;
     }
-    &:active {
+    :root:root:root &:active {
         border-color: $black-4;
         color: $black-2;
     }
-    &[disabled] {
+    :root:root:root &[disabled] {
         background: transparent;
     }
 }
