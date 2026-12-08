@@ -20,7 +20,8 @@ jobs:
                 include:
                     -   platform: macos
                         arch: arm64
-                        runner: macos-latest
+                        # cross-compiled: GitHub's arm64 macOS runners are often not available
+                        runner: macos-15-intel
                     -   platform: macos
                         arch: x64
                         runner: macos-15-intel
